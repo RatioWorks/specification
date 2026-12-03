@@ -795,8 +795,57 @@ assessments:
 - **Sullivan's `init`:** choose a scheme for each assessment, write `.schemes.yml`, and record the choice under `assessments` in the project file.
 - **The Workbench:** build validation and forms from the kind and the scheme together, and offer tier as a facet across schemes.
 
+### D22. Moving the spec here: first the move, then 2.0 (RAT-235)
+
+D11–D21 changed the spec in ways that break it, so moving it here and redesigning it are separate steps. Doing both at once would leave a stretch when no version is clearly in force.
+
+**Step 1: move version 1.1 here, unchanged in substance.**
+
+- The principles, terms and change log; the repository, register, project file, identity, requests and formats pages; `register.yml`; the two schemas; and the examples all move here.
+- **The one fix** is `identity.md`'s provenance example (D6).
+- **The consistency checks move too** (`test_register.py`, `test_schemas.py`), and stay in Python. That's the shortest route, and implementations never import them.
+- **From that commit, this repository is in force.** `sullivan/spec/` becomes a README pointing here, CLAUDE.md's "Where things are now" is updated, and the peers update their citations of `sullivan/spec/`.
+
+**Step 2: version 2.0, from D11–D21.**
+
+- It's written here as a draft, and **released when the reference implementation (Needs Must) passes its fixtures.** Its outputs become the expected outputs, after review (D18).
+- The other peers then move to 2.0, each at its own pace.
+- 2.0 is a major version because its keys change: the project file's `project_id` becomes `project-id`, among others (D11). The project file's `version` becomes `"2.0"`.
+
+**The layout after both steps:**
+
+```
+README.md                  principles, terms, change log
+spec/                      the pages: the moved ones, revised for 2.0, plus
+                           serialisation (D5), provenance (D6), definitions (D11–D16),
+                           assessment schemes (D21), graph (D17), versions (D19),
+                           writer operations (D20), conformance (D18)
+register.yml, register.md
+relationships.yml, issues.yml
+kinds/<kind>/<n>.yml       drafted from each owner's _format.md, confirmed by the owner
+schemes/<name>/<n>.yml     neutral schemes only
+schemas/                   project file, request header, definition meta-schema,
+                           scheme meta-schema, case.yml, graph
+fixtures/                  as D18
+docs/decisions.md
+```
+
+`@ratioworks/spec`, the data-only package (D10), is set up in step 2, when there are definitions to ship.
+
+**Moving a project file from 1.1 to 2.0 is Sullivan's job alone.** It renames `project_id`, sets `version`, and keeps the editing rules (targeted edits, under the project lock). A 2.0 plugin that finds a 1.1 project file reads it, doesn't write it, and points to Sullivan. This matches the project file's editing rules, where only Sullivan writes `version`.
+
+**Sullivan after the move:**
+
+- `spec/` and `examples/` are replaced by a pointer here, and its CLAUDE.md no longer claims the spec;
+- `references/sullivan-spec-artefact-model.md`, its copy of the Workbench proposal, is removed;
+- it keeps the arc42 view, `init` and coverage, and owns the intent kinds (`goal`, `quality-goal`, `stakeholder`), whose definitions live here.
+
+**The Workbench:** its proposal (`docs/specs/sullivan-spec-artefact-model.md`) is marked retired, pointing to this log, and its architecture document cites this spec.
+
+**Tracking.** The Specification project has a milestone for each step. Each peer's changes are raised as issues in that peer's own Linear project, collected from D5–D21, so none of the context is lost.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-- **Migrating from Sullivan**, and what it means for the peers: updating paths that cite `sullivan/spec/`, where fixtures come from, Cerberus's `kind`, and the Workbench architecture doc pointing here instead of at the proposal.
+None. Every topic from the reconciliation is settled (D11–D22). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
