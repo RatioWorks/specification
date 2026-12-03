@@ -590,10 +590,77 @@ migration:                     # from version 2
 - **The owners' check scripts:** report older artefacts, and migrate the declared ones with `--fix`.
 - **The Workbench:** show newer and unknown kinds read-only, and offer "migrate, then edit".
 
+### D20. The writer operations (RAT-234)
+
+Every writer, Python and TypeScript alike, implements the same seven operations, with the same results. Their fixtures go in `writer/` (D18).
+
+**A contract every operation shares.**
+
+1. **Check everything before touching anything.** An operation that fails uses no ID, saves no counter, creates no project file, and writes nothing. This generalises the writer's order of operations in the identity rules.
+2. **One operation changes one artefact file,** with an atomic save, and creates a new file exclusively. An action that touches two files is a sequence of operations, and the spec doesn't promise it's atomic across files. Chesterton's supersede is an example: a link on the new ADR, then a transition on the old one.
+3. **A guard against changes made in between.** Every operation on an existing file takes a hash of the content it's based on, and refuses with `conflict` if the file has changed since. This replaces the Workbench's planned `expectedMtime`: a hash works the same in both languages, and can be used in fixtures.
+4. **Every operation has a dry run.** It returns the bytes it would write, its side effects and any issues, and changes nothing. This is the Workbench's patch preview.
+5. **Inputs that would otherwise vary are passed in** (D18): the clock, the source of `uid`s, and the provenance values, including the writer's name.
+6. **Issues come back as codes** from `issues.yml` (D18).
+7. **Confirming `manual-review` fields** (D14). An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it.
+   - In the Workbench, the person editing is the confirmer, and an agent's proposal is confirmed when someone accepts it.
+   - A plugin asks the architect. Needs Must's `--confirm-status` is an example.
+
+**The operations.**
+
+| Operation | Checks | Writes | Side effects |
+| -- | -- | -- | -- |
+| `create` | The payload against the definition. The starting status, or one in `create-statuses` (D12). Qualified references, and allowed target kinds (D13). `manual-review` confirmations | The envelope (D11), with `writer` in provenance when the writer isn't the owner (D6). Defaults and stored derived values (D15). Body fields under their headings, and the top heading. The canonical form (D5 level 3), created exclusively | The ID counter (D4). `_format.md` refreshed. The `plugins` entry, for the owner only |
+| `update` | The artefact is at the current version (D19). No changes to identity, `kind`, derived values or the lifecycle field. The result is valid | Targeted edits only (D5 level 2). A field set to `null` is removed. Stored derived values are recomputed when their inputs change. The top heading is rewritten when the title changes (D11). `updated` and `updated-by` | — |
+| `transition` | The target status is declared, and the move is allowed from the current one. Required fields are present. The move isn't owner-only for this writer (D12) | The lifecycle field, the required fields, `updated` and `updated-by` | — |
+| `link`, `unlink` | It's a link field, the reference is qualified, and the target kind is allowed. A missing target is a warning, not a refusal. A loop in an `acyclic` relationship is refused. A placeholder is accepted only where the field allows them | The reference, or a `-pending` entry. `link` may resolve a placeholder, moving it from `-pending` into the link field. An emptied list's key is removed. The target's file is never touched (D13) | — |
+| `migrate` | The declared migration steps exist. No step is owner-only for this writer (D19) | Each step in turn, then `updated-by.definition` set to the new version. The result lists the `manual-review` fields to confirm | — |
+| `copy` | The source has a valid `uid` | The copy rule in the identity rules: a new `id` and `uid`, the destination's `project-id`, `derived-from` and fresh provenance. The starting status. Declared fields reset, and link fields dropped and reported | The ID counter, and `_format.md` |
+| `check` | Read-only: one file against its definition | Nothing. It returns issues | The index uses it, and so do the check scripts, whose `--fix` applies the operations above |
+
+**What isn't an operation.**
+
+- **Deleting.** Retiring an artefact is a transition. Deleting a file is a person's act, in git.
+- **A separate body update.** Body fields are fields (D11), so `update` covers them. A kind with no declared body fields has one implicit body field holding the whole body except the top heading. Free text sitting between declared sections isn't editable by any operation.
+- **Completing a request.** That stays as the requests page defines it.
+- **`validate`,** in the proposal. It's replaced by the dry run on every operation, and by `check`.
+
+**Writers that aren't the owner** (D3):
+
+- **`_format.md` is generated from the definition alone** (D10). It records the definition's version, not a plugin's version, so every writer produces identical bytes, and any writer may refresh it.
+- **The `plugins` entry in the project file** records what a plugin did. Only the owner writes it. A non-owner's write is recorded in the artefact's provenance (`writer`).
+- **ID counters.** A non-owner allocates against the owner's counters, in the owner's config (D4). It's the one exception to the rule that a plugin reads only its own config.
+- **A repository with no project file.** A writer that isn't a plugin (the Workbench) refuses to write, and points the person to `sullivan init`. The first-run rules, the drift case included, stay with the plugins.
+
+**The change log is standardised.** This replaces D11's rule that it's for its owner only.
+
+- **A definition opts in,** with `change-log: true`.
+- **One table format,** under `## Change log`: `| Date | Change | By |`.
+- **Every writer appends a row on every operation** that changes the file. The wording is defined by the spec, so fixtures can check it: for example "Created", "Status: draft → approved", "Updated: title, owner", "Linked: parents requirement/FR-0003", "Migrated: risk@2 → risk@3".
+- **The table has no version column.** The owner field `version` (D11) stays the owner's, and other writers don't change it.
+
+*Replaced from the Workbench proposal:* the commands `createArtefact`, `updateFields`, `transitionStatus`, `addLink`, `removeLink` and `updateBody` (now the operations above), and the `expectedMtime` guard (now a content hash).
+
+**What the peers must change:**
+
+- **Every writer:**
+  - implement the seven operations with the shared contract;
+  - accept a content hash as a guard;
+  - support a dry run;
+  - require `confirmed-by` for `manual-review` fields.
+- **Needs Must, Chesterton, Whiskey Tango and Cerberus:**
+  - move their change-log tables to the standard format, with the standard wording;
+  - drop the version column (Chesterton bumps `version` in it today);
+  - generate `_format.md` from the definition, without the plugin version.
+- **The Workbench:**
+  - change the commands in `@ratioworks/core/write` to these operations;
+  - use a content hash, not the file's modification time;
+  - refuse to write without a project file;
+  - update §6.5 of the architecture document.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
 - **Assessment schemes** (RAT-248). One meta-model for how an artefact is assessed: scales, factors and their roles, stages, rules, outputs and an organisation-wide tier. Also how a kind declares what it needs from a scheme, and choosing a scheme in the project file.
-- **The writer operations.** Create, update, transition, link, unlink, migrate (D19) and validate: their meaning, and their fixtures.
 - **Migrating from Sullivan**, and what it means for the peers: updating paths that cite `sullivan/spec/`, where fixtures come from, Cerberus's `kind`, and the Workbench architecture doc pointing here instead of at the proposal.
