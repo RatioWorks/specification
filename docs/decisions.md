@@ -658,9 +658,145 @@ Every writer, Python and TypeScript alike, implements the same seven operations,
   - refuse to write without a project file;
   - update §6.5 of the architecture document.
 
+### D21. Assessment schemes (RAT-248)
+
+An **assessment scheme** is pluggable, versioned data that says how an artefact is assessed: its scales, its factors, its stages, and how they combine into an output. Risk is the first use. Maturity, criticality, technical debt, vendor scoring, requirement priority and sizing can use the same model. This settles what D15 left open.
+
+**An example scheme** (from the spec's library, `schemes/generic-5x5/1.yml`):
+
+```yaml
+scheme: generic-5x5
+version: 1
+label: Generic 5×5 risk matrix
+
+scales:
+  five:
+    levels:
+    - {value: 1, label: Rare,           measure: [0, 0.05]}
+    - {value: 2, label: Unlikely,       measure: [0.05, 0.25]}
+    - {value: 3, label: Possible,       measure: [0.25, 0.5]}
+    - {value: 4, label: Likely,         measure: [0.5, 0.8]}
+    - {value: 5, label: Almost certain, measure: [0.8, 1]}
+  impact-5:
+    levels: [...]
+  rating:
+    levels:
+    - {value: low,     tier: 1, guidance: Accept and monitor}
+    - {value: medium,  tier: 2, guidance: Manage within the project}
+    - {value: high,    tier: 4, guidance: Escalate to the steering group}
+    - {value: extreme, tier: 5, guidance: Stop and escalate now}
+  effectiveness: {levels: [...]}
+  confidence:    {levels: [...]}
+
+factors:
+  likelihood:            {scale: five, role: input}
+  impact:                {scale: impact-5, role: input, label: Consequence}
+  control-effectiveness: {scale: effectiveness, role: modifier}
+  confidence:            {scale: confidence, role: annotation}
+
+stages:
+- {name: inherent, assess: [likelihood, impact, confidence]}
+- {name: residual, assess: [likelihood, impact, control-effectiveness], optional: true}
+
+output:
+  field: rating
+  scale: rating
+  method:
+    thresholds:
+      of: {product: [likelihood, impact]}
+      bands: {low: 1, medium: 5, high: 10, extreme: 17}
+
+tables:
+  review-interval: {low: P12M, medium: P6M, high: P3M, extreme: P1M}
+```
+
+**What it stores in an artefact.** The keys are flat and named by stage (D15), and outputs and tiers are stored:
+
+```yaml
+schemes: {risk: generic-5x5@1}
+likelihood: 4
+impact: 3
+confidence: medium
+rating: high
+tier: 4
+residual-likelihood: 2
+residual-control-effectiveness: 3
+residual-rating: medium
+residual-tier: 2
+```
+
+**Scales.** A scale is an ordered list of levels. Each level has a `value` (what's stored), a `label`, and optionally a `measure` (a number, or a range). The order of the levels is the rank. A factor's scale becomes that field's enum, with its labels (D12, D15). **Scales are defined inside the scheme**, so a scheme stands on its own once it's copied into a project. Reuse happens when someone writes a scheme, by copying from a library, not by references between files.
+
+**Factors.** Each factor has an ID (its field name), a scale, an optional `label`, and a role:
+
+- `input`: rated by a person, and feeds the output;
+- `modifier`: an input that only adjusts a later stage (control effectiveness, say);
+- `annotation`: rated, but never used in a calculation. A method that uses one is invalid.
+
+`label` lets a scheme use its domain's word ("Consequence") while the key stays stable (`impact`). A factor may be **assessed per category** (`per-category: [safety, financial, …]` with `aggregate: max`). Each category is stored as `impact-safety`, `impact-financial` and so on, and `impact` itself is stored as a derived value.
+
+**Stages** are ordered. The first has no prefix, and later ones prefix their keys with their name. **Values carry over implicitly:** when a stage's method uses a factor the stage didn't assess, it reads the previous stage's value, so nothing is duplicated. An `optional` stage with no values gives no output and no error.
+
+**The output** is one field, rated on its own scale and computed by a method from D15's catalogue. The method applies to every stage unless a stage gives its own. Each output level may carry a `tier` and `guidance` (appetite, escalation, the action required). Guidance is descriptive text for views and `_format.md`, and is never computed. Each stage's tier is stored beside its output (`tier`, `residual-tier`).
+
+**The tier is a fixed scale, 1 to 5, defined by the spec,** where 1 is the lowest. A project may give the tiers labels. Each scheme maps its outputs onto it, so "tier 4 or above" means the same in every scheme and every project. This is how views across schemes compare risks honestly: the organisation declares the mapping, and nothing is invented (D14).
+
+**What a kind requires.** A kind's definition declares its assessments, and what each one needs:
+
+```yaml
+# kinds/risk/2.yml
+assessments:
+  risk:
+    requires:
+      factors: [likelihood, impact]
+      output: rating
+      first-stage: inherent
+```
+
+- **Every scheme used for an assessment must provide the IDs it requires,** so they're stable keys across schemes. A scheme may add factors, stages and annotations.
+- **The fields come from the scheme, not the kind.** An artefact is checked against its kind and its recorded scheme version together.
+- **A kind may have several assessments** (a requirement's `priority` and `sizing`, say). Their keys must not clash with each other, with the kind's own fields, or with the envelope.
+- **`schemes` joins the envelope (D11),** present only on kinds that have assessments.
+- **For risk, the required IDs are `likelihood`, `impact` and `rating`.**
+
+**Choosing a scheme, and where it lives.**
+
+- **The spec's library** is `schemes/<name>/<n>.yml`. It holds neutral schemes only, and ships in `@ratioworks/spec`. An organisation keeps its own library wherever it likes.
+- **The project file says which scheme each assessment uses:** `assessments: {risk/risk: generic-5x5}`.
+- **The scheme's content lives in `.schemes.yml`** at the repository root, beside the plugin configs. `init` copies it in. The file keeps every version some artefact still records, and the check script reports versions nothing uses any more. It's separate from the project file so the project file stays small, and only the owners and the Workbench read it.
+
+**Moving to a new scheme version, or to another scheme,** is a `migrate` (D19, D20).
+
+- A new version may declare value mappings (from a 5-step scale to a 4-step one, say). They only suggest values.
+- Every factor is `manual-review`, so a person confirms the ratings.
+- Moving to a different scheme works the same way, with or without a mapping.
+- Until it's migrated, an artefact stays valid under the scheme it recorded.
+
+**Stored values.** Outputs and tiers are stored derived values, derived from the artefact's own fields (D15). Any write recomputes them when their inputs change. A mismatch is checked against the scheme the artefact records, never the newest one, so nothing is quietly re-rated.
+
+**The operations.**
+
+- `lookup` takes any number of keys, for ASIL and the AIAG Action Priority table. A lookup table is nested maps in the order of its keys, and must cover every combination.
+- `product`, `sum`, `weighted`, `max` and `thresholds` cover the rest (D15).
+- `quotient` waits until a scheme needs it (WSJF).
+
+**Fixtures** (D18): a 3×3 lookup, a 5×5 with a residual stage, ASIL (three inputs, giving QM or A–D), FMEA (S×O×D with thresholds), and impact per category with `max`.
+
+*Adapted from a reference design:* its nested assessment block becomes flat keys, `expression` is rejected, `external` becomes owner-only, semver becomes an integer version, camelCase keys become kebab-case, and shared libraries of scales are reused by copying rather than referenced.
+
+**What the peers must change:**
+
+- **Whiskey Tango:**
+  - `consequence` becomes `impact`, labelled "Consequence" by its scheme;
+  - `band` becomes `rating`, and `residual_band` becomes `residual-rating`;
+  - record `schemes`, and add tiers;
+  - the heat map leaves the writer and becomes a scheme. Aurecon's becomes an organisation scheme, not the default;
+  - `review-date`'s default reads `review-interval` from the scheme.
+- **Sullivan's `init`:** choose a scheme for each assessment, write `.schemes.yml`, and record the choice under `assessments` in the project file.
+- **The Workbench:** build validation and forms from the kind and the scheme together, and offer tier as a facet across schemes.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-- **Assessment schemes** (RAT-248). One meta-model for how an artefact is assessed: scales, factors and their roles, stages, rules, outputs and an organisation-wide tier. Also how a kind declares what it needs from a scheme, and choosing a scheme in the project file.
 - **Migrating from Sullivan**, and what it means for the peers: updating paths that cite `sullivan/spec/`, where fixtures come from, Cerberus's `kind`, and the Workbench architecture doc pointing here instead of at the proposal.
