@@ -1,0 +1,7 @@
+# Whiskey Tango ran third and adopted the ID from .needs.yml, the first of its
+# PEER_CONFIGS.
+project_id: c9f5f281-0563-44d0-98e5-3cb72fd02776
+output_dir: risks
+plugin_version: 0.1.0
+id_counters:
+  TECH: 1

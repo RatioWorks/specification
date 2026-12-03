@@ -19,7 +19,7 @@ No implementation owns it. Linear project: **Specification** (P-RAT-14, team RAT
 
 ## Where things are now
 
-The spec is still at `~/Development/Aurecon/sullivan/spec/` (version 1.1), with its examples in `sullivan/examples/`. It moves here as a tracked piece of work, not ad hoc. Until it does, the Sullivan copy is the one in force.
+**This repository is in force: version 1.1**, moved from `~/Development/Aurecon/sullivan/spec/` and `sullivan/examples/` (D22, step 1). Sullivan's `spec/` is replaced by a pointer here (RAT-257). Version 2.0 is drafted here next (D22, step 2).
 
 Related material:
 - Peer plugins: `~/Development/Aurecon/<plugin>/`. Needs Must (`needs`) is the reference implementation of the current spec.

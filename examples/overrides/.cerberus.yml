@@ -1,0 +1,9 @@
+# After migration: no project_id, no output_dir. The overlay is set in the
+# project file's overrides, which win over this file.
+overlay: default
+catalogue_version: 0.7.0-draft
+overlay_version: 0.6.0-draft
+facts: docs/cerberus/profiles/reporting-platform.facts.json
+plugin_version: 0.3.0
+id_counters:
+  CTL: 31
