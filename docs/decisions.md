@@ -344,11 +344,71 @@ stakeholders-pending:
 
 **What the peers must change:** in each kind's definition and in its generated `_format.md`, `person: true` becomes `manual-review: true`. The common field names already match what the plugins write.
 
+### D15. Derived values, defaults and labels (RAT-229)
+
+**This replaces D9's bullet on derived values.** The rest of D9 stands. The rule behind it is unchanged: the spec holds data, never code. What loosens is the fixed set of three operations.
+
+**Operations.**
+
+- **Operations are declarative data:** structured trees whose nodes are operations and field names. There are no string expressions, and no code.
+- **The spec keeps a catalogue of operations that grows when the spec changes.** Each new operation comes with its fixtures, so every implementation gives the same results.
+- **An operation may take another derived value as input**, as long as nothing loops.
+- **Anything the catalogue can't express is owner-only.** Only the owning plugin computes it, and other writers leave the field alone. This includes external engines, such as a Monte Carlo or FAIR calculation.
+
+**The catalogue starts with these operations.** Their exact meaning comes with their fixtures:
+
+| Operation | What it gives |
+| -- | -- |
+| `lookup` | A value from a table keyed by one or more fields. A missing key gives no value, never an error |
+| `count` | The number of links of a relationship, its inverse included (D13). It can be narrowed to linking artefacts in one lifecycle category (D12) |
+| `date-offset` | A date field, or `today`, plus an ISO 8601 interval (`P3M`). The interval is a constant or an operation |
+| `via` | One field of the artefact that a single-reference link points to. A placeholder (D13) gives its text. A missing link gives nothing. A missing target gives nothing, with a warning |
+| `product`, `sum`, `weighted`, `max` | Arithmetic over fields, for assessment schemes (RAT-248) |
+| `thresholds` | A number banded into named ranges |
+
+**Stored or computed depends on what a value is derived from.**
+
+- **A value derived only from the artefact's own fields may be stored** (`stored: true`). Then readers see the value without needing to know how it's worked out.
+  - **Any write recomputes it** when its inputs change, and any writer can do that from the definition. A writer never takes a stored derived value from a payload.
+  - **If a stored value disagrees with what its definition computes** (someone edited `likelihood` by hand, say), the check script reports it, and fixes it with `--fix`. The index uses the computed value.
+- **A value derived from other artefacts (`count`, `via`) is never stored.** It changes whenever a different file changes, and storing it would mean writing an artefact because another one changed. Only the index computes it.
+
+**Defaults.** A field may give its `default:` as an operation. The default is applied once, on create or copy. After that, the field is ordinary data that a person may set, and changing its inputs doesn't change it. Whiskey Tango's `review-date` is a field with a default (the write date plus an interval for its rating), not a derived value.
+
+**Labels go on the enum.** An enumerated field (D12) may give a label for each value:
+
+```yaml
+likelihood:
+  type: integer
+  enum: [1, 2, 3, 4, 5]
+  labels: {1: Rare, 2: Unlikely, 3: Possible, 4: Likely, 5: Almost certain}
+```
+
+Labels aren't derived values, and they aren't stored in artefacts. Views and `_format.md` show them.
+
+**Tables, and assessment schemes.** A kind's own tables are data in its definition. Scales and methods that vary by organisation (a risk's matrix, its rating bands, its review intervals) are **assessment schemes**, settled separately (RAT-248). What's agreed so far:
+
+- **The current assessment lives on the artefact,** and git keeps the history. Repeated assessments as artefacts of their own are deferred.
+- **Flat keys named by stage.** The inherent stage has no prefix, and other stages are prefixed (`residual-rating`), so the shape is the same under every scheme.
+- **Each artefact records the scheme and version it was assessed under.** A stored result is never quietly re-rated: changing a scheme re-rates an artefact only when a person asks.
+- **Schemes are copied into the project file at init** from a library. The spec ships neutral schemes only, never one organisation's policy.
+
+*Replaced from the Workbench proposal:* "derived values are never written to the artefact file" (now: values derived from the artefact's own fields may be stored).
+
+**What the peers must change:**
+
+- **Whiskey Tango:**
+  - keep storing `band` and `residual-band`, renamed to kebab-case, until its assessment scheme replaces them (RAT-248);
+  - stop writing `likelihood_label`, `consequence_label` and their residual versions;
+  - `review-date` becomes a field with a default;
+  - the heat map and review intervals stop being built into the writer, and move to an assessment scheme.
+- **Others:** nothing yet.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-- **Derived values.** The three operations, and whether Whiskey Tango keeps storing `band` (and the review date computed from it) or the index computes them. Also an operation that reads a value through a link, so a kind can derive a common field such as `owner` (D14).
+- **Assessment schemes** (RAT-248). One meta-model for how an artefact is assessed: scales, factors and their roles, stages, rules, outputs and an organisation-wide tier. Also how a kind declares what it needs from a scheme, and choosing a scheme in the project file.
 - **Display hints.** These are proposed for a Workbench view config, not the type definitions.
 - **The index cache.** `.ratio-index/graph.json` in the repo, versus a tool cache outside it.
 - **Fixtures.** Aligning the Workbench's `fixtures/sample-repo` with this spec's fixtures. It currently names kinds the register doesn't have (`debt`, `dr-plan`).
