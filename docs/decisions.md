@@ -309,12 +309,46 @@ stakeholders-pending:
   - qualify every reference.
 - **Sullivan:** qualify every reference (its examples already do).
 
+### D14. Common fields, not roles (RAT-228)
+
+**There's no roles mechanism.** The proposal mapped each kind's fields to common roles (`title`, `status`, `priority`, `person`, `category`). Instead:
+
+- **`title`** is settled by D11, and **`status`** by D12.
+- **`category`** duplicates `type-field`, and types belong to their kind, so grouping by type across kinds means little.
+- **Priority doesn't compare across kinds.** A requirement's MoSCoW `priority`, a goal's rank and a risk's derived `band` are different scales, and mapping them onto one would make up an answer. A view across kinds sorts within each kind, by the enum's declared order (D12) or by numeric order.
+- **A person role would blur fields that mean different things.** `owner` and `author` already mean the same in every kind that has them. A stakeholder's `person` and an ADR's `decision-makers` mean something else.
+
+**Common fields.** The spec keeps a short list of them. A kind doesn't have to have any. But if a kind records one of these things, it uses the common name, meaning and form. That way a field with the same name means the same thing in every kind, and views across kinds group by it directly, with no mapping. The spec also guards against the riskier kind of drift: the same name used with different meanings.
+
+| Field | Meaning | Form |
+| -- | -- | -- |
+| `title` | What the artefact is called | Text. A kind may name a different field with `title-field` (D11) |
+| `status` | Its lifecycle field (D12) | An enum. A kind may name a different field with `lifecycle.field` |
+| `owner` | Who is accountable for it | Text: a person or a role, or `TBC` |
+| `author` | Who wrote it down | Text |
+| `source` | Where it came from: a workshop, a document or a conversation | Text |
+| `tags` | Free tags | A list of text |
+| `related` | Related artefacts | A link field (D13) |
+
+- **Only `title` and `status` can be overridden,** because they carry structural meaning: the card heading and the lifecycle. No other common field can.
+- **Priority stays with each kind.** It uses the field and the scale that suit its domain.
+- **People are text.** Users are out of scope (D2). `owner` may later become a reference to an artefact, with placeholders for names not yet recorded (D13).
+- *Future:* **a kind may derive a common field from its own fields.** For example, an ADR might keep a `decision-owner` link and resolve `owner` as text taken from the artefact it points to. This would be a new derived-value operation that reads through a link, and it belongs with derived values (RAT-229). Like any derived value (D9), other writers wouldn't write it.
+
+**The `manual-review` flag.** A field's definition may set `manual-review: true`. That means a person settles its value with the architect, even when a request or a model suggests one. When it's left out, it's false.
+
+- It replaces `person: true` in today's formats, a name that would read as "this field is a person".
+- A person editing in the Workbench satisfies it. A value that only a model or a request supplied doesn't.
+
+*Replaced from the Workbench proposal:* roles (`title`, `status`, `priority`, `person`, `category`).
+
+**What the peers must change:** in each kind's definition and in its generated `_format.md`, `person: true` becomes `manual-review: true`. The common field names already match what the plugins write.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-- **Type definitions: field roles.** What's left of the roles after D11 (the title field) and D12 (the lifecycle field): `priority` and `person`, and whether views need roles at all, or can group by any field.
-- **Derived values.** The three operations, and whether Whiskey Tango keeps storing `band` (and the review date computed from it) or the index computes them.
+- **Derived values.** The three operations, and whether Whiskey Tango keeps storing `band` (and the review date computed from it) or the index computes them. Also an operation that reads a value through a link, so a kind can derive a common field such as `owner` (D14).
 - **Display hints.** These are proposed for a Workbench view config, not the type definitions.
 - **The index cache.** `.ratio-index/graph.json` in the repo, versus a tool cache outside it.
 - **Fixtures.** Aligning the Workbench's `fixtures/sample-repo` with this spec's fixtures. It currently names kinds the register doesn't have (`debt`, `dr-plan`).
