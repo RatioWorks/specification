@@ -12,7 +12,7 @@ No implementation owns it. Linear project: **Specification** (P-RAT-14, team RAT
 ## What belongs here
 
 - **Prose:** the rules, in must/should language.
-- **Data:** YAML and JSON Schema. The register, the relationship vocabulary, every kind's type definition (`kinds/<kind>.yml`, each naming its owner), the meta-schema, and the schemas for the project file and the request header.
+- **Data:** YAML and JSON Schema. The register, the relationship vocabulary, every kind's type definition (`kinds/<kind>/<n>.yml`, one file per version, each naming its owner), the meta-schema, and the schemas for the project file and the request header.
 - **Fixtures:** language-neutral inputs paired with expected outputs, in plain files and JSON.
 
 **No code that an implementation imports.** The test: could a third implementation, in another language, be built from the prose, the data and the fixtures alone? CI here checks only that the spec agrees with itself: the register's page matches its data, every definition passes the meta-schema, and every fixture is well-formed.

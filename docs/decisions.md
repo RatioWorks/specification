@@ -535,11 +535,65 @@ CI here checks that the fixtures are well formed:
   - vendor the fixtures in place of `tests/data/family/`, and write a runner;
   - make its writers accept a fixed clock, `uid` source and provenance values.
 
+### D19. Version skew: read what's newer, migrate what's older (RAT-233)
+
+**An artefact's version** is `updated-by.definition` if that's present, and otherwise `provenance.definition`. Provenance records creation and never changes (D6). `updated-by` has the same keys, so every update records the definition version it was checked against.
+
+**When the version is newer than the writer knows: read it, don't write it.**
+
+- **The writer shows the artefact.** Link fields it knows still produce edges, and fields it doesn't recognise are shown as they are. It reports `newer-definition` as a warning.
+- **It doesn't check the artefact against its older definition,** which would report errors that aren't real (a new enum value, say).
+- **It refuses every write,** and tells the person to update the tool or the spec package.
+- **An artefact of a kind the reader has no definition for** is treated the same way.
+
+**An artefact at an older version stays valid under the version it was written with.**
+
+- **Every released version of every definition is kept, and never changes.** A reader checks an older artefact against its own version, and reports `older-definition` as information.
+- **This replaces D10's `kinds/<kind>.yml`.** Definitions live in `kinds/<kind>/<n>.yml`, one file per version.
+
+**Updating an older artefact requires migrating it first, explicitly.** A migration changes fields nobody asked to change, so doing it silently during an unrelated update would break D5 level 2.
+
+- **`migrate` is a writer operation of its own** (RAT-234). An update to an older artefact is refused until it's migrated.
+- **The Workbench may offer "migrate, then edit"** as one confirmed step, showing the diff.
+- **The owner's check script reports older artefacts,** and migrates them with `--fix` where the migration is declared.
+
+**Migrations are declared as data where possible.** Each new version may declare how to reach it from the one before:
+
+```yaml
+# kinds/risk/3.yml
+version: 3
+migration:                     # from version 2
+  rename: {consequence: impact}
+  remove: [likelihood-label, consequence-label]
+  map: {status: {retired: closed}}
+  set:                         # values for new fields, using D15's operations
+    review-date: { date-offset: { from: updated, interval: P6M } }
+  manual-review: [rating]      # fields a person must confirm afterwards
+```
+
+- **Any conformant writer may apply a declared migration** (D3). Anything that can't be declared is owner-only.
+- **A migration runs one version at a time.** Going from 1 to 3 applies 1→2, then 2→3.
+- **Migrations get their own fixtures,** in `migrate/` (D18).
+
+**When a version is bumped: whenever the set of valid artefacts changes, in either direction.** Adding an enum value counts, because an older writer would otherwise report a valid value as an error. Only changes that affect no artefact's validity leave the version unchanged: labels, descriptions, `summary-fields` and field titles.
+
+**Assessment schemes follow the same rules.** The scheme version recorded on the artefact (D15) plays the part of `definition`. The difference is that re-rating under a new scheme version always needs a person. A declared mapping between versions may suggest values, but a person confirms them (RAT-248).
+
+**The spec's own version follows the same rule, one level up.** A tool that implements an older spec than the project file's `version` (D10) reads the project, but doesn't write the project file.
+
+**What the peers must change:**
+
+- **Every writer:**
+  - record `definition` in `updated-by` on every update;
+  - refuse to write an artefact at a newer version, or of a kind it doesn't know;
+  - refuse to update an older artefact until it's migrated.
+- **The owners' check scripts:** report older artefacts, and migrate the declared ones with `--fix`.
+- **The Workbench:** show newer and unknown kinds read-only, and offer "migrate, then edit".
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
 - **Assessment schemes** (RAT-248). One meta-model for how an artefact is assessed: scales, factors and their roles, stages, rules, outputs and an organisation-wide tier. Also how a kind declares what it needs from a scheme, and choosing a scheme in the project file.
-- **Version skew.** What a writer does with an artefact written against a newer definition than it knows. The proposal is: read it, don't write it.
-- **The writer operations.** Create, update, transition, link, unlink and validate: their meaning, and their fixtures.
+- **The writer operations.** Create, update, transition, link, unlink, migrate (D19) and validate: their meaning, and their fixtures.
 - **Migrating from Sullivan**, and what it means for the peers: updating paths that cite `sullivan/spec/`, where fixtures come from, Cerberus's `kind`, and the Workbench architecture doc pointing here instead of at the proposal.
