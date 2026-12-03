@@ -1,0 +1,41 @@
+# The Ratio specification
+
+The specification that every Ratio implementation conforms to:
+
+- the Claude Code plugins: Sullivan, Needs Must, Chesterton, Whiskey Tango, Cerberus, Ludgate, Armageddon and Soap Dispenser, all in Python today;
+- the Workbench and its TypeScript packages (`@ratioworks/core`, `cli`, `mcp`).
+
+No implementation owns it. Linear project: **Specification** (P-RAT-14, team RAT).
+
+**Start with [docs/decisions.md](docs/decisions.md).** It records what has been agreed and why, and lists what's still open.
+
+## What belongs here
+
+- **Prose:** the rules, in must/should language.
+- **Data:** YAML and JSON Schema. The register, the relationship vocabulary, every kind's type definition (`kinds/<kind>.yml`, each naming its owner), the meta-schema, and the schemas for the project file and the request header.
+- **Fixtures:** language-neutral inputs paired with expected outputs, in plain files and JSON.
+
+**No code that an implementation imports.** The test: could a third implementation, in another language, be built from the prose, the data and the fixtures alone? CI here checks only that the spec agrees with itself: the register's page matches its data, every definition passes the meta-schema, and every fixture is well-formed.
+
+## Where things are now
+
+The spec is still at `~/Development/Aurecon/sullivan/spec/` (version 1.1), with its examples in `sullivan/examples/`. It moves here as a tracked piece of work, not ad hoc. Until it does, the Sullivan copy is the one in force.
+
+Related material:
+- Peer plugins: `~/Development/Aurecon/<plugin>/`. Needs Must (`needs`) is the reference implementation of the current spec.
+- Workbench architecture: `~/Development/Ratioworks/workbench/docs/architecture/workbench-architecture.md`
+- The Workbench's artefact-model proposal, the starting point for this work: `~/Development/Ratioworks/workbench/docs/specs/sullivan-spec-artefact-model.md`. It isn't normative. Where it conflicts with the decisions log, the log wins.
+
+## Conventions
+
+- **YAML files use `.yml`**, never `.yaml`, unless a tool requires otherwise.
+- **Say "the project file"** (`.project.yml`), never "the profile".
+- **Use the spec's words.** A **kind** is a class of artefact (`requirement`, `risk`). A **type** is a sub-class within a kind (`functional`, `TECH`). Never call a kind a "type".
+- **The repository a project keeps is a neutral store.** Directories are named after kinds, never numbered, and views hold the context. Check every proposed directory or key against the repository rules.
+- **Change the spec deliberately.** Update the page, the data, the schemas, the fixtures and the checks together, and add a row to the change log.
+
+## Working agreement
+
+- **Discuss design before writing anything.** Give analysis and recommendations, and wait for an explicit go-ahead before changing files, Linear, or the peer repos.
+- Each open topic has a Linear issue in P-RAT-14. When a topic is settled, add the decision to `docs/decisions.md`, and note what the peers must change.
+- Commit or push only when asked.
