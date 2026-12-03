@@ -844,8 +844,39 @@ docs/decisions.md
 
 **Tracking.** The Specification project has a milestone for each step. Each peer's changes are raised as issues in that peer's own Linear project, collected from D5–D21, so none of the context is lost.
 
+## 2026-12-04
+
+### D23. Using version 1.1 from here: a tag, citations, and Sullivan's vendored copy (RAT-235)
+
+D22 left out two things. Sullivan's scripts read `spec/register.yml` when they run, so replacing `spec/` with a pointer would break `init`. And a citation needs something stable to point at.
+
+**This repository is tagged `v1.1`.** The tag marks version 1.1 as moved (RAT-249) and checked (RAT-250). From the tag, 1.1 is frozen: a correction goes into 2.0, not into a new 1.1. Each later release gets its own tag (`v2.0`).
+
+**The peers cite the tag, not a path.** For example: `RatioWorks/specification@v1.1, spec/identity.md`. As a link: `https://github.com/RatioWorks/specification/blob/v1.1/spec/identity.md`. A path like `../specification/` works only on one machine, and a link to `main` changes under the citer. The repository is private, so the citations are for members of the RatioWorks organisation.
+
+**Sullivan vendors a pinned copy of what it runs on.** This is D10's model for Python plugins, used early:
+
+- **`register.yml`**, which `init` writes into project files and `Arc42ViewTest` checks the view against. It's kept outside any `spec/` directory, so it can't be mistaken for the spec.
+- **`examples/intent/`**, which Sullivan's tests compare with what `write-intent.py` produces.
+- **A pin file** records the tag, and a SHA-256 hash for each vendored file. A test fails if a vendored file doesn't match its recorded hash, which catches hand edits. A refresh copies the files from the tag and rewrites the pin.
+
+How a peer holds its pins is the peer's own business, until step 2 brings in vendored definitions and fixtures (D10, D18).
+
+**This replaces D22's first bullet under "Sullivan after the move".** Sullivan's `spec/` and `examples/` are replaced by a README pointing here, plus the vendored copy. The rest of D22 stands.
+
+**What the peers change:**
+
+- **Sullivan (RAT-257):**
+  - vendor `register.yml` and `examples/intent/`, with the pin and its test;
+  - point `REGISTER_PATH` at the vendored copy;
+  - keep `Arc42ViewTest` and the intent check, reading the vendored copy;
+  - delete the checks that moved here;
+  - cite the tag in its scripts' comments and in `skills/init/SKILL.md`.
+- **Needs Must, Chesterton, Cerberus and Whiskey Tango (RAT-258 to RAT-261):** cite `RatioWorks/specification@v1.1` wherever they now cite `sullivan/spec/` or `sullivan/examples/`. Their hand-copied fixtures, such as Needs Must's `tests/data/family/`, stay until step 2.
+- **The Workbench (RAT-262):** its architecture document cites the tag.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D22). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D23). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
