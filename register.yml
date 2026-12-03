@@ -1,0 +1,243 @@
+# The default register of directories and kinds (family specification 1.1).
+#
+# This file is the data behind register.md. Where they differ, this file wins.
+# It gives the defaults a plugin uses when the project file doesn't say
+# otherwise, and what `sullivan init` writes out into a project file.
+#
+# status: agreed    decided, and peers should implement it
+#         proposed  a working default that its owner still has to confirm
+#         undecided the owner, or the kinds, haven't been chosen
+#
+# A kind's `types` maps each ID code to the canonical type name. `folders`
+# maps each code to the type folder under the kind's directory; it's absent
+# for a kind with no type folders. `type_field` is the front-matter field
+# that holds the type.
+#
+# A directory's `data_files` lists name patterns (with * wildcards) of the
+# non-artefact files its owner keeps at the top of the directory (spec
+# repository.md, "Data files"). Added in 1.1.
+
+version: "1.1"
+
+plugins:
+  needs:
+    name: Needs Must
+  chesterton:
+    name: Chesterton
+  whiskey-tango:
+    name: Whiskey Tango
+  cerberus:
+    name: Cerberus
+  ludgate:
+    name: Ludgate
+  armageddon:
+    name: Armageddon
+  soap-dispenser:
+    name: Soap Dispenser
+  sullivan:
+    name: Sullivan
+
+directories:
+
+  requirements:
+    owner: needs
+    status: agreed
+    kinds:
+      requirement:
+        subdirectory: .
+        status: agreed
+        type_field: type
+        types:
+          FR: functional
+          UR: usability
+          RR: reliability
+          PR: performance
+          SR: supportability
+          SEC: security
+          DR: data
+          IR: interface
+          CR: constraint
+          BR: business-rule
+        folders:
+          FR: functional
+          UR: usability
+          RR: reliability
+          PR: performance
+          SR: supportability
+          SEC: security
+          DR: data
+          IR: interface
+          CR: constraint
+          BR: business-rule
+
+  assumptions-constraints-dependencies:
+    owner: needs
+    status: agreed
+    kinds:
+      acd:
+        subdirectory: .
+        status: agreed
+        type_field: type
+        types:
+          ASM: assumption
+          CON: constraint
+          DEP: dependency
+        folders:
+          ASM: assumptions
+          CON: constraints
+          DEP: dependencies
+
+  architecture-decisions:
+    owner: chesterton
+    status: agreed
+    kinds:
+      adr:
+        subdirectory: .
+        status: agreed
+        types:
+          ADR: adr
+
+  risks:
+    owner: whiskey-tango
+    status: agreed
+    kinds:
+      risk:
+        subdirectory: .
+        status: agreed
+        type_field: category
+        types:
+          TECH: technical
+          INTG: integration
+          SEC: security
+          COMP: compliance
+          VND: vendor
+          OPS: operational
+          DEL: delivery
+        folders:
+          TECH: technical
+          INTG: integration
+          SEC: security
+          COMP: compliance
+          VND: vendor
+          OPS: operational
+          DEL: delivery
+
+  technical-debt:
+    owner: ludgate
+    status: agreed
+    kinds:
+      # RAT-192 settles the kind name (technical-debt or debt), the code and
+      # whether there are type folders.
+      technical-debt:
+        subdirectory: .
+        status: proposed
+        types:
+          TD: technical-debt
+
+  security:
+    owner: cerberus
+    status: agreed
+    # The facts and profile for the solution are data files, not kinds (1.1).
+    data_files: ["*.facts.json", "*.profile.json"]
+    kinds:
+      # Cerberus settles the code and fields for threat (THR proposed).
+      control:
+        subdirectory: controls
+        status: agreed
+        types:
+          CTL: control
+      threat:
+        subdirectory: threats
+        status: agreed
+
+  quality-requirements:
+    # Parked in RAT-191: arc42 quality scenarios and the quality tree. All
+    # requirements stay in requirements/. The kind quality-scenario (QS) is
+    # only proposed.
+    owner: null
+    status: undecided
+    kinds: {}
+
+  assessments:
+    # Several kinds share the directory, one subdirectory per kind, each kind
+    # with one owner.
+    owner: null
+    status: agreed
+    kinds:
+      business-impact-assessment:
+        subdirectory: business-impact
+        owner: null
+        status: undecided
+
+  costs:
+    owner: null
+    status: undecided
+    kinds: {}
+
+  # Sullivan's core architecture directories. RAT-190 defines their kinds;
+  # introduction-goals is settled by RAT-222.
+  introduction-goals:
+    # The project's statement of intent (sullivan:intent). overview.md is a
+    # short narrative of purpose and context: a data file, not an artefact.
+    owner: sullivan
+    status: agreed
+    data_files: ["overview.md"]
+    kinds:
+      goal:
+        subdirectory: goals
+        status: agreed
+        types:
+          GOAL: goal
+      quality-goal:
+        subdirectory: quality-goals
+        status: agreed
+        types:
+          QG: quality-goal
+      stakeholder:
+        subdirectory: stakeholders
+        status: agreed
+        types:
+          STK: stakeholder
+  context-scope:
+    owner: sullivan
+    status: agreed
+    kinds: {}
+  solution-strategy:
+    owner: sullivan
+    status: agreed
+    kinds: {}
+  building-block-view:
+    owner: sullivan
+    status: agreed
+    kinds: {}
+  runtime-view:
+    owner: sullivan
+    status: agreed
+    kinds: {}
+  deployment-view:
+    owner: sullivan
+    status: agreed
+    kinds: {}
+  principles-concepts:
+    # Holds architecture principles and cross-cutting concepts, one
+    # subdirectory per kind (RAT-190).
+    owner: sullivan
+    status: agreed
+    kinds: {}
+  glossary:
+    owner: sullivan
+    status: agreed
+    kinds: {}
+
+# Directories under discussion, not committed. Plugins must not create them
+# from the register; a project may still register them itself.
+not_committed:
+  - continuity-recovery
+  - operations
+  - retirement
+
+# Codes that two kinds share. A reference across kinds is always qualified
+# (risk/SEC-0001), so a shared code is unambiguous. A new code should avoid
+# every code here.
+shared_codes:
+  SEC: [requirement, risk]

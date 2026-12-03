@@ -1,0 +1,5 @@
+# paths are relative to base, never absolute
+project_id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
+directories:
+  requirements:
+    path: /srv/requirements

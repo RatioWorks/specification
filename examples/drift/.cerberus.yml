@@ -1,0 +1,6 @@
+# Cerberus ran last and adopted the ID from .needs.yml.
+project_id: c9f5f281-0563-44d0-98e5-3cb72fd02776
+output_dir: cerberus
+plugin_version: 0.0.1
+id_counters:
+  CTL: 2

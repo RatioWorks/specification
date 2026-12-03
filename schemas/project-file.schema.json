@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/sullivan/project-file-1.0.schema.json",
+  "title": "The project file (.project.yml), version 1.0",
+  "description": "The Ratioworks family project file. Only project_id is required. Readers ignore keys they don't recognise, so additional keys are allowed at every level. See spec/project-file.md.",
+  "type": "object",
+  "required": [
+    "project_id"
+  ],
+  "properties": {
+    "project_id": {
+      "description": "The project's UUID, in canonical hyphenated form. Stamped on every artefact as project-id. Never changed.",
+      "$ref": "#/$defs/uuid"
+    },
+    "version": {
+      "description": "The project file's version, MAJOR.MINOR. Absent means 1.0. Quoted, so YAML keeps it a string.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "project_name": {
+      "description": "A name for people.",
+      "type": "string",
+      "minLength": 1
+    },
+    "base": {
+      "description": "The folder that directory paths are relative to, relative to the root. Default '.'.",
+      "$ref": "#/$defs/relativePath"
+    },
+    "directories": {
+      "description": "The directories, keyed by their name in the register.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/directory"
+      }
+    },
+    "plugins": {
+      "description": "What each plugin recorded about itself on its first write. Each plugin writes only its own entry.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/plugin"
+      }
+    },
+    "overrides": {
+      "description": "Settings that override a plugin's own config, keyed by plugin name. Each plugin reads only its own entry.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "project_id"
+              ]
+            },
+            {
+              "required": [
+                "id_counters"
+              ]
+            },
+            {
+              "required": [
+                "output_dir"
+              ]
+            },
+            {
+              "required": [
+                "acd_output_dir"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "name": {
+      "description": "A lower-kebab-case name: a directory, kind or plugin.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      ]
+    },
+    "relativePath": {
+      "description": "A relative path with '/' separators: not absolute, no '..' segment, no trailing '/'. '.' means the folder itself.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      ]
+    },
+    "directory": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Where the directory is, relative to base. Defaults to the directory's name.",
+          "$ref": "#/$defs/relativePath"
+        },
+        "owner": {
+          "description": "The plugin that owns the directory's kinds, or null when undecided or when kinds have different owners.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kinds": {
+          "description": "Each kind the directory holds, mapped to its subdirectory: '.' when the directory holds one kind.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "const": "."
+              },
+              {
+                "$ref": "#/$defs/name"
+              }
+            ]
+          }
+        },
+        "materialisations": {
+          "description": "Names registered as materialisations in this directory, in addition to the reserved ones.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/]+$"
+          },
+          "uniqueItems": true
+        },
+        "data_files": {
+          "description": "Name patterns (with * wildcards) of the data files the owner keeps at the top of this directory. Added in 1.1.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/]+$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "plugin": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The plugin version that last wrote the entry.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kinds": {
+          "description": "Each kind the plugin owns, mapped to the path where it writes that kind, relative to base.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/relativePath"
+          }
+        }
+      }
+    }
+  }
+}

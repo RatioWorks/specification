@@ -1,0 +1,66 @@
+# An existing project, migrated by hand. Its artefacts stay where the plugins
+# first wrote them, under docs/, and the project file maps each directory to
+# its old location instead of moving any files.
+
+version: "1.0"
+project_id: 017cf7e6-145c-4e05-9607-14c55073a8b7
+project_name: Reporting Platform
+base: docs
+
+directories:
+  requirements:
+    path: requirements          # unchanged: docs/requirements
+    owner: needs
+    kinds:
+      requirement: .
+  assumptions-constraints-dependencies:
+    path: acds                  # Needs Must's old default
+    owner: needs
+    kinds:
+      acd: .
+  architecture-decisions:
+    path: adrs                  # Chesterton's old default
+    owner: chesterton
+    kinds:
+      adr: .
+  risks:
+    path: risks
+    owner: whiskey-tango
+    kinds:
+      risk: .
+  security:
+    path: cerberus              # Cerberus's old folder
+    owner: cerberus
+    kinds:
+      control: controls
+    # The facts file stays at cerberus/profiles/, where .cerberus.yml names it;
+    # new projects keep it at the top of security/ as a data file (1.1).
+  # A directory the register doesn't have. It's allowed; the family can see
+  # its context because it's registered here.
+  interface-specifications:
+    path: interface-specifications
+    owner: null
+    kinds: {}
+
+plugins:
+  needs:
+    version: 0.2.0
+    kinds:
+      requirement: requirements
+      acd: acds
+  chesterton:
+    version: 0.2.0
+    kinds:
+      adr: adrs
+  whiskey-tango:
+    version: 0.4.0
+    kinds:
+      risk: risks
+  cerberus:
+    version: 0.3.0
+    kinds:
+      control: cerberus/controls
+
+overrides:
+  cerberus:
+    overlay: aurecon

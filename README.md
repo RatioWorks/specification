@@ -1,0 +1,73 @@
+# The Ratioworks family specification
+
+**Version 1.1.** This is the version of the project file (`.project.yml`) that it describes. Only the project file is versioned (see [versioning](spec/project-file.md#versioning)).
+
+**Status.** First issue, 30 Nov 2026 (RAT-188). It replaces the Linear document *Cerberus: interop, identity and request conventions*, which was its seed, and takes identity from *Document ID mechanism* (Needs Must). Where they differ from this specification, this specification wins.
+
+The plugins of the Ratioworks family (Needs Must, Chesterton, Whiskey Tango, Cerberus, Ludgate, Armageddon, Soap Dispenser and Sullivan) share one project repository. This specification is what they agree on. Each plugin works on its own and needs to build in only three things from it:
+
+1. how to read the project file, `.project.yml` ([project-file.md](spec/project-file.md))
+2. the identity and reference conventions ([identity.md](spec/identity.md))
+3. the request header ([requests.md](spec/requests.md))
+
+Everything else a plugin learns from the project file as data, or from the formats that other plugins publish ([formats.md](spec/formats.md)).
+
+## Contents
+
+| Document | What it covers |
+| -- | -- |
+| [repository.md](spec/repository.md) | The repository model, its five rules, and local materialisations |
+| [register.md](register.md) | The default register of directories and kinds, and who owns them. The data is in [register.yml](register.yml) |
+| [project-file.md](spec/project-file.md) | The project file: its keys, how it's created and edited, precedence, versioning and migration |
+| [identity.md](spec/identity.md) | `id`, `uid`, `project-id`, `derived-from`, ID allocation, the copy rule and references |
+| [requests.md](spec/requests.md) | `working/`, request files and their fixed header, and the request lifecycle |
+| [formats.md](spec/formats.md) | `_format.md`, the format each owner publishes for each of its kinds |
+| [schemas/project-file.schema.json](schemas/project-file.schema.json) | JSON Schema for `.project.yml` |
+| [schemas/request-header.schema.json](schemas/request-header.schema.json) | JSON Schema for a request file's front matter |
+
+Outside the specification, but in this repository:
+
+- [examples/](examples/): example project files and request files for peers' tests.
+
+Outside this repository:
+
+- [views/arc42.yml](https://github.com/brettgullan/sullivan/blob/main/views/arc42.yml), in Sullivan: Sullivan's arc42 view, which maps the directories to arc42 §1–12. It isn't part of the specification, and no project repository stores it.
+
+## Principles
+
+1. **Artefacts are the interface, not skills.** Each plugin owns its kinds. Any plugin can read them, and writes go through the owner.
+2. **Skills know domains, not other skills.** A plugin knows that requirements, risks and ADRs exist. It doesn't know or assume which skill, if any, manages them.
+3. **Skill-to-skill invocation is a convenience.** It's model-mediated, so nothing critical depends on it. The file is the contract.
+4. **Links are one-way by default.** An artefact cites what it depends on, and back-links are found by query. A plugin that needs a strict audit trail may also write back-links, but only in its own artefacts.
+5. **Working files are transient.** Everything in `working/` should eventually be redundant, with its content carried into formal artefacts.
+6. **Humans decide.** People accept risks, approve ADRs and approve requirements. Plugins propose.
+7. **Surface, don't resolve.** A plugin reports conflicts and gaps to the architect and to the owner. It doesn't fix another domain's artefacts.
+8. **IDs are immutable once issued**, and never reused.
+9. **Each plugin works on its own first.** A project with one plugin and no project file is valid. Being in a team is a gradient, not a switch.
+
+## Words used here
+
+| Term | Meaning |
+| -- | -- |
+| **artefact** | A formal file a plugin writes, with identity (`id`, `uid`, `project-id`) in its front matter |
+| **kind** | A named class of artefact, such as `requirement`, `adr` or `control`. Each kind has exactly one owner |
+| **type** | A sub-class within a kind, such as `functional` for a requirement. It decides the artefact's sub-directory, if the kind has sub-directories |
+| **owner** | The plugin that writes a kind. Only the owner creates or changes its artefacts |
+| **directory** | A top-level directory of the repository, named after the class of artefact it holds |
+| **the project file** | `.project.yml` at the repository root. Never "the profile": that's a Cerberus term |
+| **materialisation** | A derived file kept inside the directory it summarises, such as `index.md` or `_format.md` |
+| **data file** | A file an owner keeps at the top of its directory that isn't an artefact, such as Cerberus's facts file. Not derived, so it's committed and never regenerated |
+| **request** | A file in `working/<domain>/` asking a domain's owner to create an artefact |
+
+The words **must**, **must not**, **should** and **may** carry their usual specification meanings.
+
+## Change log
+
+| Version | Date | Change |
+| -- | -- | -- |
+| 1.0 | 2026-11-30 | First issue (RAT-188) |
+| 1.1 | 2026-11-30 | Data files: non-artefact files an owner keeps at the top of its directory, registered by name pattern (`data_files`, optional in the project file). Rule 4 allows them. Cerberus's `fact` and `profile` kinds become data files (`*.facts.json`, `*.profile.json`), so `security/` has two kinds, `control` and `threat` (RAT-207) |
+| 1.1 | 2026-12-01 | Creating the project file: a plugin checks only its own config for a `project_id`, never another plugin's. Only Sullivan reads older plugin configs, to report IDs and map paths during migration. States the trade-off, and the drift example now gives each plugin's behaviour. No change to the project file's keys (RAT-218) |
+| 1.1 | 2026-12-01 | Clarification, no change in behaviour: each kind's format belongs to its owner, published in `_format.md`. Sullivan's schemas cover only the project file and the request header |
+| 1.1 | 2026-12-01 | `introduction-goals/` gets its kinds: `goal` (`GOAL`), `quality-goal` (`QG`) and `stakeholder` (`STK`), one subdirectory each, and the data file `overview.md`. A markdown data file is registered by its exact name and never has `id` or `uid`. No change to the project file's keys (RAT-222) |
+| 1.1 | 2026-12-04 | Moved from Sullivan to the specification repository (D22). `identity.md`'s provenance example now shows `plugin` as one string (`plugin: needs v0.2.0`), as the writers write it (D6). No change to the project file's keys (RAT-249) |

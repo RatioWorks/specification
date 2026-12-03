@@ -1,0 +1,10 @@
+# After migration: no project_id, no output_dir.
+plugin_version: 0.4.0
+id_counters:
+  TECH: 2
+  INTG: 1
+  SEC: 3
+  COMP: 1
+  VND: 0
+  OPS: 0
+  DEL: 1

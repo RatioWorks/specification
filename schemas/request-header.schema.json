@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/sullivan/request-header-1.0.schema.json",
+  "title": "Request file front matter, version 1.0",
+  "description": "The fixed header of a request in working/<domain>/. The location gives the domain; these are the required front-matter fields. Any other field is free and readers ignore it. See spec/requests.md.",
+  "type": "object",
+  "required": [
+    "raised-for",
+    "project-id",
+    "status",
+    "completed-artefact",
+    "declined-by",
+    "declined-reason"
+  ],
+  "properties": {
+    "raised-for": {
+      "description": "The formal artefacts that led to the request, as qualified references.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/qualifiedReference"
+      },
+      "uniqueItems": true
+    },
+    "project-id": {
+      "description": "The project's ID, from .project.yml.",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "status": {
+      "enum": [
+        "open",
+        "completed",
+        "declined"
+      ]
+    },
+    "completed-artefact": {
+      "description": "The artefact the handler created. Set together with status completed.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/qualifiedReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "declined-by": {
+      "description": "Who declined the request. Set together with status declined.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "declined-reason": {
+      "description": "Why the request was declined. Set together with status declined.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "open"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "completed-artefact": {
+            "type": "null"
+          },
+          "declined-by": {
+            "type": "null"
+          },
+          "declined-reason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "completed-artefact": {
+            "$ref": "#/$defs/qualifiedReference"
+          },
+          "declined-by": {
+            "type": "null"
+          },
+          "declined-reason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "declined"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "completed-artefact": {
+            "type": "null"
+          },
+          "declined-by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "declined-reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "qualifiedReference": {
+      "description": "[<project-id>/]<kind>/<id>, with the kind always given.",
+      "type": "string",
+      "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,68 @@
+# The default register
+
+The register lists the family's directories, the kinds each one holds, and who owns them. It gives the defaults a plugin uses when the project file doesn't say otherwise, and it's what `sullivan init` writes into a project file.
+
+The data is in [register.yml](register.yml). Where this page and the data differ, the data wins.
+
+## Directories
+
+| Directory | Kinds (subdirectory) | Owner | Status |
+| -- | -- | -- | -- |
+| `requirements/` | `requirement` | Needs Must | Agreed |
+| `assumptions-constraints-dependencies/` | `acd` | Needs Must | Agreed |
+| `architecture-decisions/` | `adr` | Chesterton | Agreed |
+| `risks/` | `risk` | Whiskey Tango | Agreed |
+| `technical-debt/` | `technical-debt` (name proposed) | Ludgate (RAT-192) | Agreed |
+| `security/` | `control` (`controls/`), `threat` (`threats/`). Data files: `*.facts.json`, `*.profile.json` | Cerberus | Agreed |
+| `quality-requirements/` | none yet (`quality-scenario` proposed) | Undecided (RAT-191) | Undecided |
+| `assessments/` | `business-impact-assessment` (`business-impact/`) | Per kind, undecided | Directory agreed |
+| `costs/` | none yet | Undecided | Undecided |
+| `introduction-goals/` | `goal` (`goals/`), `quality-goal` (`quality-goals/`), `stakeholder` (`stakeholders/`). Data file: `overview.md` | Sullivan (RAT-222) | Agreed |
+| `context-scope/` | defined in RAT-190 | Sullivan | Agreed |
+| `solution-strategy/` | defined in RAT-190 | Sullivan | Agreed |
+| `building-block-view/` | defined in RAT-190 | Sullivan | Agreed |
+| `runtime-view/` | defined in RAT-190 | Sullivan | Agreed |
+| `deployment-view/` | defined in RAT-190 | Sullivan | Agreed |
+| `principles-concepts/` | principles and concepts, one subdirectory each (RAT-190) | Sullivan | Agreed |
+| `glossary/` | defined in RAT-190 | Sullivan | Agreed |
+
+**Not committed:** `continuity-recovery/` (expected to belong to Armageddon), `operations/` and `retirement/`. Soap Dispenser owns no directory: its output is transient, in `working/soap/`. A project may register any of these itself.
+
+A directory may also register **data files**: files its owner writes at the top of the directory that aren't artefacts ([repository.md](spec/repository.md#data-files)). Two directories have them today: `security/` (Cerberus's facts and profile for the solution) and `introduction-goals/` (`overview.md`, the narrative of the project's purpose and context).
+
+Where a directory or kind hasn't been decided, the register says so rather than guessing. RAT-190 (Sullivan), RAT-191 (§10), RAT-192 (Ludgate) and RAT-207 (Cerberus) settle the gaps.
+
+## Kinds and ID codes
+
+| Kind | Owner | Codes and types | Type folders | Type field |
+| -- | -- | -- | -- | -- |
+| `requirement` | Needs Must | `FR` functional, `UR` usability, `RR` reliability, `PR` performance, `SR` supportability, `SEC` security, `DR` data, `IR` interface, `CR` constraint, `BR` business-rule | The type name (`functional/`) | `type` |
+| `acd` | Needs Must | `ASM` assumption, `CON` constraint, `DEP` dependency | The plural (`assumptions/`) | `type` |
+| `adr` | Chesterton | `ADR` | None (flat) | none |
+| `risk` | Whiskey Tango | `TECH` technical, `INTG` integration, `SEC` security, `COMP` compliance, `VND` vendor, `OPS` operational, `DEL` delivery | The type name (`technical/`) | `category` (holds the code) |
+| `technical-debt` | Ludgate | `TD` (proposed) | To be decided | To be decided |
+| `control` | Cerberus | `CTL` | None | none |
+| `threat` | Cerberus | To be settled by Cerberus (`THR` proposed) | None | To be settled |
+| `goal` | Sullivan | `GOAL` | None | none |
+| `quality-goal` | Sullivan | `QG` | None | none |
+| `stakeholder` | Sullivan | `STK` | None | none |
+
+**Codes.**
+
+- Within one plugin, codes are unique, so an ID identifies its kind.
+- Across plugins, one code is shared today: `SEC` is both a requirement and a risk. That's safe because a reference across kinds is always qualified (`requirement/SEC-0001`, `risk/SEC-0001`; see [identity.md](spec/identity.md#references)).
+- A new code should avoid every code in this table. `REQ` is reserved and unused, because it reads as "requirement".
+
+## Plugin names
+
+`needs`, `chesterton`, `whiskey-tango`, `cerberus`, `ludgate`, `armageddon`, `soap-dispenser` and `sullivan`. A plugin's name is its `working/<plugin>/` directory and its key in the project file. It must never be the same as a kind name, singular or plural.
+
+## Changing the register
+
+The register changes through Sullivan. To add a kind or directory:
+
+1. Check it against the rules in [repository.md](spec/repository.md).
+2. Choose codes that clash with none in use.
+3. Add it to `register.yml` and this page, with its status.
+
+A project can add directories and kinds of its own in its project file without changing the register.
