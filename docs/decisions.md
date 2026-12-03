@@ -404,12 +404,42 @@ Labels aren't derived values, and they aren't stored in artefacts. Views and `_f
   - the heat map and review intervals stop being built into the writer, and move to an assessment scheme.
 - **Others:** nothing yet.
 
+### D16. Display hints go in views, and definitions keep what a kind means (RAT-230)
+
+The proposal's `display` block mixed three things: one product's way of presenting things (`icon`, `colorToken`), the settings of a view (`card`, `tableColumns`, `facets`, `defaultSort`), and what a kind means (`label`, `labelPlural`). Only the last belongs in a type definition.
+
+**Presentation and view settings go in views, outside the spec.** Icons, colours, card fields, table columns, facets and default sorting go in the **Workbench view config**, keyed by kind. That config is the product's defaults, and saved views and URL state sit on top of it. This is the repository principle that context lives in views, like Sullivan's arc42 view. A neutral spec doesn't name an icon set or one product's design tokens. Whether a project can have its own Workbench settings is a Workbench question, related to RAT-231.
+
+**The definition keeps what a kind means:**
+
+- the kind's name for people: `label`, `label-plural` and `description`;
+- field titles and descriptions, in the JSON Schema;
+- enum value labels (D15), and the order of enum values (D12);
+- **`summary-fields`** (optional): an ordered list of the fields that best sum up an artefact of the kind (`[rating, category, owner]` for a risk). It says which fields matter, not how to show them. Cards, default table columns, exports and AI summaries can all use it. It also lets a tool with no config for a kind, such as a new plugin's, show it sensibly. When it's left out, a tool shows the title and the lifecycle field.
+
+**Views work out the rest from the definition**, with no hints:
+
+- facets come from enumerated fields, the lifecycle field and its categories (D12), link fields (D13) and the common fields (D14);
+- sort order comes from the declared order of enum values (D12);
+- a board that mixes kinds uses D12's categories as its columns, and a kind with no categories doesn't appear on it.
+
+*Replaced from the Workbench proposal:* the `display` block (`icon`, `colorToken`, `card`, `tableColumns`, `facets`, `defaultSort`). Also `labelPlural`, now `label-plural`.
+
+**What the peers must change:**
+
+- **The Workbench architecture document**, §6.4 and §7:
+  - views read the Workbench view config, not `display.*`;
+  - each kind's icon and colour token move into the view config;
+  - board columns for mixed kinds come from D12's categories;
+  - the common field set is D14's;
+  - "type" becomes "kind" (D7).
+- **Owner plugins:** nothing. Each definition gains `label`, `label-plural`, `description` and, optionally, `summary-fields` when it's written.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
 - **Assessment schemes** (RAT-248). One meta-model for how an artefact is assessed: scales, factors and their roles, stages, rules, outputs and an organisation-wide tier. Also how a kind declares what it needs from a scheme, and choosing a scheme in the project file.
-- **Display hints.** These are proposed for a Workbench view config, not the type definitions.
 - **The index cache.** `.ratio-index/graph.json` in the repo, versus a tool cache outside it.
 - **Fixtures.** Aligning the Workbench's `fixtures/sample-repo` with this spec's fixtures. It currently names kinds the register doesn't have (`debt`, `dr-plan`).
 - **Version skew.** What a writer does with an artefact written against a newer definition than it knows. The proposal is: read it, don't write it.
