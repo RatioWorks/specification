@@ -435,12 +435,52 @@ The proposal's `display` block mixed three things: one product's way of presenti
   - "type" becomes "kind" (D7).
 - **Owner plugins:** nothing. Each definition gains `label`, `label-plural`, `description` and, optionally, `summary-fields` when it's written.
 
+### D17. The index is never part of the repository, and the spec defines the graph format (RAT-231)
+
+**Where an index goes.** An index or a cache is never part of the repository. The Workbench proposal's `.ratio-index/graph.json` isn't an artefact, a materialisation or a data file. If it were committed, it would change on every write, cause merge conflicts and go stale.
+
+- **A tool's cache lives in the user's cache folder** (`~/.cache/ratioworks/…`, or the platform's equivalent), keyed by `project-id` together with the checkout's path, because two checkouts of one project can differ.
+- **`ratio index` writes to stdout, or to a path given with `--out`.** CI and exporters pipe the output or name a file, so there's no default file in the repository.
+- **Tools ignore dot-directories at the repository root.** Sullivan's coverage report doesn't list them, so a gitignored cache that someone adds stays harmless. The dot-files the family already keeps at the root (`.project.yml`, each plugin's config) are unaffected.
+- **A tool's settings for a project**, such as Workbench views (D16), are tool state and are kept outside the repository too. Shared views for a team are a later topic.
+
+**The graph format is part of the spec.** The "repo → graph" fixtures (D8) need a defined output. Exporters (Jira, ServiceNow, Backstage) need a format that a single product release can't change under them, and the Python plugins can read and produce it as well. The spec defines it with a JSON Schema, versioned with the spec:
+
+- **Nodes for artefacts:**
+  - `uid`, `kind`, `id`, `project-id` and `path`;
+  - the front matter as written, with its flat keys (D11);
+  - body fields (D11);
+  - derived values, including those that are never stored (D15);
+  - the lifecycle category (D12);
+  - any issues found when checking it.
+- **Other nodes:** placeholders (D13), and nodes outside the project for references across projects.
+- **Edges:**
+  - `from` and `to` (as `uid`s), and `relationship`;
+  - `declared` or `derived` (an inverse);
+  - the layer: `artefact`, `request` (transient, D13) or `lineage` (`derived-from`).
+- **Left out:**
+  - definitions, which consumers read from `@ratioworks/spec` or the vendored copy (D10);
+  - a generation timestamp, so that the same repository always gives the same bytes and fixtures can compare them.
+- **Extras:** a tool's own format, such as the Workbench's `RatioIndex`, may be a superset, with its extras under a key carrying its own namespace. A tool may add a timestamp there.
+
+The format's exact shape comes with its fixtures (RAT-232).
+
+*Replaced from the Workbench proposal:* `.ratio-index/graph.json` in the repository. Also §1.10's index output, which was "informative" and is now normative: `generatedAt` is gone, `id` is replaced by `uid` as the node key (D11), and `type` is replaced by `kind` (D7).
+
+**What the peers must change:**
+
+- **The Workbench:**
+  - the CLI drops `.ratio-index/`, for `--out` or stdout plus the user's cache folder;
+  - `RatioIndex` follows the spec's graph format, with any extras under a namespaced key;
+  - its golden files move to the spec's "repo → graph" fixtures;
+  - the architecture document is updated to match.
+- **Sullivan:** the coverage report skips dot-directories at the root.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
 - **Assessment schemes** (RAT-248). One meta-model for how an artefact is assessed: scales, factors and their roles, stages, rules, outputs and an organisation-wide tier. Also how a kind declares what it needs from a scheme, and choosing a scheme in the project file.
-- **The index cache.** `.ratio-index/graph.json` in the repo, versus a tool cache outside it.
 - **Fixtures.** Aligning the Workbench's `fixtures/sample-repo` with this spec's fixtures. It currently names kinds the register doesn't have (`debt`, `dr-plan`).
 - **Version skew.** What a writer does with an artefact written against a newer definition than it knows. The proposal is: read it, don't write it.
 - **The writer operations.** Create, update, transition, link, unlink and validate: their meaning, and their fixtures.
