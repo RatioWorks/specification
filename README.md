@@ -28,6 +28,7 @@ Everything else a plugin learns from the project file as data, or from the forma
 Outside the specification, but in this repository:
 
 - [examples/](examples/): example project files and request files for peers' tests.
+- [tests/](tests/): the checks that the specification agrees with itself: the register and its page, the schemas, the examples, and every relative link. Implementations don't import them.
 
 Outside this repository:
 

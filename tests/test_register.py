@@ -1,0 +1,145 @@
+"""The default register is consistent with the spec's rules, and its page lists it."""
+
+import os
+import re
+import unittest
+
+import jsonschema
+
+from helpers import REPO_ROOT, load_register, load_schema
+
+NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*\Z")
+CODE_RE = re.compile(r"^[A-Z]+\Z")
+STATUSES = {"agreed", "proposed", "undecided"}
+
+# The 14 directory names fixed on RAT-188 (comment of 29 Nov 2026).
+AGREED_NAMES = {
+    "architecture-decisions", "assumptions-constraints-dependencies", "building-block-view",
+    "context-scope", "deployment-view", "glossary", "introduction-goals", "principles-concepts",
+    "quality-requirements", "requirements", "risks", "runtime-view", "solution-strategy",
+    "technical-debt",
+}
+
+
+def all_kinds(register):
+    for dname, directory in register["directories"].items():
+        for kname, kind in directory["kinds"].items():
+            yield dname, directory, kname, kind
+
+
+class RegisterTest(unittest.TestCase):
+    def setUp(self):
+        self.register = load_register()
+
+    def test_version(self):
+        self.assertEqual(self.register["version"], "1.1")
+        with open(os.path.join(REPO_ROOT, "README.md"), encoding="utf-8") as f:
+            self.assertIn("**Version 1.1.**", f.read())
+
+    def test_data_files_are_name_patterns_in_owned_directories(self):
+        found = False
+        for dname, directory in self.register["directories"].items():
+            patterns = directory.get("data_files")
+            if patterns is None:
+                continue
+            found = True
+            with self.subTest(dname):
+                self.assertIsNotNone(directory["owner"], "a data file needs the directory's owner")
+                self.assertEqual(len(patterns), len(set(patterns)))
+                for pattern in patterns:
+                    self.assertNotIn("/", pattern)
+                    if pattern.endswith(".md"):  # spec/repository.md: exact names only
+                        self.assertNotIn("*", pattern, "a .md data file is registered by its exact name")
+        self.assertTrue(found)
+
+    def test_cerberus_kinds(self):
+        self.assertEqual(set(self.register["directories"]["security"]["kinds"]), {"control", "threat"})
+
+    def test_agreed_names_are_all_present(self):
+        self.assertLessEqual(AGREED_NAMES, set(self.register["directories"]))
+
+    def test_names(self):
+        names = list(self.register["directories"]) + list(self.register["plugins"])
+        names += [k for _, _, k, _ in all_kinds(self.register)]
+        for name in names:
+            self.assertRegex(name, NAME_RE)
+
+    def test_owners_are_plugins(self):
+        plugins = set(self.register["plugins"])
+        for dname, directory in self.register["directories"].items():
+            self.assertIn(directory["status"], STATUSES, dname)
+            if directory["owner"] is not None:
+                self.assertIn(directory["owner"], plugins, dname)
+        for dname, _, kname, kind in all_kinds(self.register):
+            self.assertIn(kind["status"], STATUSES, kname)
+            if kind.get("owner") is not None:
+                self.assertIn(kind["owner"], plugins, kname)
+
+    def test_kinds_are_unique_and_never_plugin_names(self):
+        kinds = [k for _, _, k, _ in all_kinds(self.register)]
+        self.assertEqual(len(kinds), len(set(kinds)))
+        plugins = set(self.register["plugins"])
+        for kind in kinds:
+            self.assertNotIn(kind, plugins)
+            self.assertNotIn(kind + "s", plugins)
+
+    def test_one_kind_per_directory_or_one_subdirectory_per_kind(self):
+        for dname, directory in self.register["directories"].items():
+            subs = [k["subdirectory"] for k in directory["kinds"].values()]
+            with self.subTest(dname):
+                if "." in subs:
+                    self.assertEqual(subs, ["."], "a directory holding its kind directly holds only that kind")
+                self.assertEqual(len(subs), len(set(subs)))
+                for sub in subs:
+                    if sub != ".":
+                        self.assertRegex(sub, NAME_RE)
+
+    def test_kind_in_a_shared_directory_has_no_type_folders(self):
+        for dname, _, kname, kind in all_kinds(self.register):
+            if kind["subdirectory"] != ".":
+                self.assertNotIn("folders", kind, f"{dname}/{kname}")
+
+    def test_codes(self):
+        owner_codes = {}
+        code_kinds = {}
+        for _, directory, kname, kind in all_kinds(self.register):
+            owner = kind.get("owner", directory["owner"])
+            types = kind.get("types") or {}
+            for code, type_name in types.items():
+                self.assertRegex(code, CODE_RE)
+                self.assertRegex(type_name, NAME_RE)
+                self.assertNotIn(code, owner_codes.setdefault(owner, set()),
+                                 f"{code} is used twice by {owner}")
+                owner_codes[owner].add(code)
+                code_kinds.setdefault(code, []).append(kname)
+            if "folders" in kind:
+                self.assertEqual(set(kind["folders"]), set(types), kname)
+                self.assertIn("type_field", kind, kname)
+        shared = {c: sorted(k) for c, k in code_kinds.items() if len(k) > 1}
+        self.assertEqual(shared, {c: sorted(k) for c, k in self.register["shared_codes"].items()})
+        self.assertNotIn("REQ", code_kinds)
+
+    def test_not_committed_directories_are_not_registered(self):
+        for name in self.register["not_committed"]:
+            self.assertNotIn(name, self.register["directories"])
+
+    def test_register_page_lists_every_directory(self):
+        with open(os.path.join(REPO_ROOT, "register.md"), encoding="utf-8") as f:
+            page = f.read()
+        for name in self.register["directories"]:
+            self.assertIn(f"`{name}/`", page)
+        for _, _, kname, _ in all_kinds(self.register):
+            self.assertIn(f"`{kname}`", page)
+
+    def test_register_as_a_project_file_is_valid(self):
+        """What init would write from the register passes the project-file schema."""
+        doc = {"version": self.register["version"], "project_id": "7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13",
+               "directories": {n: {"path": n, "owner": d["owner"],
+                                   "kinds": {k: v["subdirectory"] for k, v in d["kinds"].items()}}
+                               for n, d in self.register["directories"].items()}}
+        jsonschema.validate(doc, load_schema("project-file.schema.json"),
+                            cls=jsonschema.Draft202012Validator)
+
+
+if __name__ == "__main__":
+    unittest.main()
