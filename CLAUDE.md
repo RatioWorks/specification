@@ -17,6 +17,12 @@ No implementation owns it. Linear project: **Specification** (P-RAT-14, team RAT
 
 **No code that an implementation imports.** The test: could a third implementation, in another language, be built from the prose, the data and the fixtures alone? CI here checks only that the spec agrees with itself: the register's page matches its data, every definition passes the meta-schema, and every fixture is well-formed.
 
+**The checks** are in `tests/`, in Python, and CI runs them on every push to `main` and every pull request. Run them with:
+
+```
+uv run --no-project --with pyyaml --with jsonschema python3 -m unittest discover -s tests
+```
+
 ## Where things are now
 
 **This repository is in force: version 1.1**, moved from `~/Development/Aurecon/sullivan/spec/` and `sullivan/examples/` (D22, step 1). Sullivan's `spec/` is replaced by a pointer here (RAT-257). Version 2.0 is drafted here next (D22, step 2).
