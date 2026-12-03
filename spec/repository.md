@@ -11,7 +11,7 @@
 
 ## The rules
 
-1. **An artefact's path can be computed from its own front matter.** Given the artefact's kind and type, and the project file, anyone can say which directory it belongs in. This is the test for whether a grouping is inherent. (How the kind and type are read is set out below.)
+1. **An artefact's path can be computed from its own front matter.** Given the artefact's kind and type, the kind's definition and the project file, anyone can say which directory it belongs in. This is the test for whether a grouping is inherent.
 2. **A shared class comes before a domain.** An artefact goes in the directory of its class when that class spans domains. A security requirement goes in `requirements/security/`, and a security risk in `risks/security/`. A domain directory such as `security/` holds only kinds that exist only in that domain, such as controls and threats.
 3. **At most one sub-type level under a top-level directory.** `requirements/functional/` is fine, but `requirements/functional/approval/` is not.
 4. **One kind per directory.** A directory holds artefacts of one kind. A directory shared by several kinds holds only one subdirectory per kind, plus materialisations and data files. In a shared directory, the kind's subdirectory is the one level that rule 3 allows, so a kind there has no type subdirectories.
@@ -27,9 +27,9 @@ An artefact's path is:
 
 - `<base>` and `<directory path>` come from the project file ([project-file.md](project-file.md)), or from the default register when the project file doesn't give them.
 - `<kind subdirectory>` is `.` for a directory that holds one kind, and the kind's subdirectory in a shared directory (`security/controls/`).
-- `<type folder>` is the folder for the artefact's type, if its kind has type folders (`requirements/functional/`). The owner declares the mapping from type to folder in its published format ([formats.md](formats.md)), and the default register records it for the existing kinds.
-- **The kind** is the front matter's `kind` field where it's present. Otherwise it's identified by the plugin named in the provenance block together with the ID's code: codes are unique within one plugin. Writers should add `kind` to new artefacts.
-- **The type** is read from the field the owner's format names (for example `type` for requirements and ACDs, and `category` for risks).
+- `<type folder>` is the folder for the artefact's type, if its kind has type folders (`requirements/functional/`). The kind's definition declares the mapping from type to folder, and the default register records it for the existing kinds.
+- **The kind** is the front matter's `kind` field, which every artefact must have ([identity.md](identity.md#identity-fields)). A reader never works it out from anything else.
+- **The type** is read from the field the kind's definition names in `type-field` (for example `type` for requirements and ACDs, and `category` for risks).
 
 Files a person adds that aren't artefacts (notes, images, attachments) may sit beside the artefacts they belong to. Tools ignore them, and Sullivan's coverage report lists them.
 
@@ -63,6 +63,21 @@ A **data file** is a file the owner of a directory writes that holds data rather
 - **Only the owner writes it.** Any plugin may read it. Its format is the owner's, and the owner may describe it in its published formats ([formats.md](formats.md)).
 
 Sullivan's coverage report counts data files separately from artefacts and from unrecognised files.
+
+## Files at the root
+
+Beside the directories, the root holds a few files and folders that aren't artefacts. They're always at the root, never under `base`:
+
+| Name | What it is | Written by |
+| -- | -- | -- |
+| `.project.yml` | The project file ([project-file.md](project-file.md)) | The first plugin to run, Sullivan, each plugin's own entry, and the architect |
+| `.needs.yml`, `.chesterton.yml` and so on | Each plugin's own config: its ID counters and private settings | The plugin |
+| `.schemes.yml` | The content of the assessment schemes the project uses, in every version an artefact still records | `sullivan init`, which copies schemes in from a library. Only the owners of kinds with assessments, and the Workbench, read it |
+| `working/` | Transient work between sessions and plugins (below) | Requesters, handlers, and each plugin for its own state |
+
+**Tools ignore dot-directories at the root.** A folder such as `.cache/` or `.git/` is never part of the repository's content: no reader treats it as a directory of artefacts, and Sullivan's coverage report doesn't list it. The dot-files above are unaffected.
+
+**An index or a cache is never part of the repository.** It would change on every write, cause merge conflicts and go stale. A tool keeps its cache in the user's cache folder (`~/.cache/ratioworks/…`, or the platform's equivalent), keyed by `project-id` together with the checkout's path, because two checkouts of one project can differ. A tool's settings for a project, such as its views, are kept outside the repository too. A graph of the repository is written to stdout, or to a path the person gives (`graph.md`).
 
 ## `working/`
 

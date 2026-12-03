@@ -892,8 +892,21 @@ How a peer holds its pins is the peer's own business, until step 2 brings in ven
 - **Every 2.0 plugin:** rename its config keys to kebab-case, `id_counters` to `id-counters` included. When it creates a project file, write `version` as well as `project-id`.
 - **Sullivan:** when moving a project file to 2.0, rename `project_name` and `data_files` as well as `project_id`, and ask the architect to confirm first.
 
+### D25. Details settled while writing the 2.0 pages: identity, serialisation and provenance (RAT-251)
+
+Writing slice 2 of the 2.0 pages turned up gaps that D5, D6, D11, D13 and D18 didn't settle.
+
+- **New issue codes**, beside D18's: `missing-uid` (error), `kind-mismatch` (error: `kind` disagrees with the ID's code), `duplicate-id` (error), `disallowed-target` (error: a reference to a kind the link field doesn't allow) and `malformed-reference` (error). They go into `issues.yml`.
+- **Issues have three levels: `error`, `warning` and `info`.** This refines D18, which named two. D19 reports `older-definition` as information.
+- **The canonical key order** (D5 level 3) is `provenance`; `id`, `uid`, `project-id`, `derived-from`; `kind`; `created`, `updated`, `updated-by`, `schemes`; then the kind's own fields in the order its definition declares them.
+- **On update** (D5 level 2), a new key goes where the canonical order would put it among the keys already there. A key set to `null` is removed, with its line (D20).
+- **Body fields on create** are written in the order the definition declares them, each as `## <heading>`, a blank line, the value and a blank line.
+- **Provenance keys:** `plugin` and `definition` are required. `architect`, `session` and `source` are *should*, and `agent` is *may* (D6).
+
+**What the peers must change:** nothing beyond D5, D6 and D11. Writers follow the key order and the body layout when they create a file.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D24). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D25). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

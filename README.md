@@ -19,7 +19,9 @@ Everything else a plugin learns from the project file as data, or from the forma
 | [repository.md](spec/repository.md) | The repository model, its five rules, and local materialisations |
 | [register.md](register.md) | The default register of directories and kinds, and who owns them. The data is in [register.yml](register.yml) |
 | [project-file.md](spec/project-file.md) | The project file: its keys, how it's created and edited, precedence, versioning and migration |
-| [identity.md](spec/identity.md) | `id`, `uid`, `project-id`, `derived-from`, ID allocation, the copy rule and references |
+| [identity.md](spec/identity.md) | `id`, `uid`, `project-id`, `derived-from` and `kind`, ID allocation, the copy rule and references |
+| [provenance.md](spec/provenance.md) | The provenance block, `updated-by`, and an artefact's version |
+| [serialisation.md](spec/serialisation.md) | How front matter and body are written: parsing the same in YAML 1.1 and 1.2, updates that change only what's changing, the canonical form, the top heading and body fields |
 | [requests.md](spec/requests.md) | `working/`, request files and their fixed header, and the request lifecycle |
 | [formats.md](spec/formats.md) | `_format.md`, the format each owner publishes for each of its kinds |
 | [schemas/project-file.schema.json](schemas/project-file.schema.json) | JSON Schema for `.project.yml` |
@@ -72,4 +74,4 @@ The words **must**, **must not**, **should** and **may** carry their usual speci
 | 1.1 | 2026-12-01 | Clarification, no change in behaviour: each kind's format belongs to its owner, published in `_format.md`. Sullivan's schemas cover only the project file and the request header |
 | 1.1 | 2026-12-01 | `introduction-goals/` gets its kinds: `goal` (`GOAL`), `quality-goal` (`QG`) and `stakeholder` (`STK`), one subdirectory each, and the data file `overview.md`. A markdown data file is registered by its exact name and never has `id` or `uid`. No change to the project file's keys (RAT-222) |
 | 1.1 | 2026-12-04 | Moved from Sullivan to the specification repository (D22). `identity.md`'s provenance example now shows `plugin` as one string (`plugin: needs v0.2.0`), as the writers write it (D6). No change to the project file's keys (RAT-249) |
-| 2.0 | draft | Every key is kebab-case, plugin configs included: `project-id`, `project-name`, `data-files`, `id-counters` and the register's keys (D11, D24). The project file requires `version`, now `"2.0"`, and gains `assessments` (D21). A 2.0 plugin reads a 1.x project file under 1.1 and doesn't write it. Only Sullivan moves it to 2.0, once the architect confirms (D22, D24) (RAT-251) |
+| 2.0 | draft | Every key is kebab-case, plugin configs included: `project-id`, `project-name`, `data-files`, `id-counters` and the register's keys (D11, D24). The project file requires `version`, now `"2.0"`, and gains `assessments` (D21). A 2.0 plugin reads a 1.x project file under 1.1 and doesn't write it. Only Sullivan moves it to 2.0, once the architect confirms (D22, D24). Every artefact must have `kind` and `uid`, and every stored reference is qualified; a bare ID is reported (D11, D13). New pages: serialisation (D5) and provenance (D6, D19). Requests form a separate layer in a graph (D13). The root's dot-directories are ignored, and no index is kept in the repository (D17) (RAT-251) |

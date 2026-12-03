@@ -77,6 +77,18 @@ If a handler created the artefact without marking the request, the requester can
 
 Links are one-way by default: the new artefact cites its origin, and the reverse is found by query. A requester that needs a strict audit trail may write the back-link when it closes the request, in its own artefact only. It may also record, in its own artefact, that a request was declined, by whom and why, so the decision outlives the request file.
 
+## Requests in a graph
+
+A request isn't an artefact, and `raised-for` and `completed-artefact` aren't relationships between artefacts. Requests are transient, and nothing references them.
+
+- **They aren't in the relationship vocabulary,** and they never produce edges between artefacts.
+- **A graph may show them as a separate layer** of transient edges: from the request to each `raised-for` artefact, and to its `completed-artefact`. A request has no `uid`, so it's keyed by its file path, relative to the root (`working/risks/cerberus-CTL-0031-data-held-in-sweden.md`).
+- **A request in the graph changes nothing about the lifecycle below.** When the file is deleted, its edges go with it.
+
+## Requests for placeholders
+
+A link field may record an artefact that should exist but doesn't yet, as a placeholder: a stakeholder named in a workshop, say, before anyone has written one up (`definitions.md`). The owner of the artefact that holds the placeholder may raise a request for it, to the owner of the target kind, with `raised-for` set to the artefact holding the placeholder. When the handler creates the artefact, the owner's check script finds the placeholder that matches its title, and resolves it into a reference.
+
 ## How a request reaches its handler
 
 Nothing invokes skills formally. The guarantee is that **each owner checks `working/` for its own domain when it starts**. If no owner is installed, the request waits for a person.
