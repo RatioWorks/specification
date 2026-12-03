@@ -1,3 +1,4 @@
 # a trailing newline inside the value must not pass as a UUID
-project_id: |
+version: "2.0"
+project-id: |
   7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13

@@ -44,8 +44,8 @@ type: functional
 
 ### `project-id`
 
-- Read from `project_id` in `.project.yml`, and stamped on every artefact as `project-id`.
-- Created by the first plugin to run ([project-file.md](project-file.md#creating-the-project-file)), unless its own config already holds a `project_id`: then it stops and the architect migrates by hand. A plugin reads only its own config, never another plugin's, and never adopts a project ID from one. Only Sullivan reads older plugin configs, to report their IDs during migration ([project-file.md](project-file.md#only-sullivan-reads-older-plugin-configs)).
+- Read from `project-id` in `.project.yml`, and stamped on every artefact as `project-id`.
+- Created by the first plugin to run ([project-file.md](project-file.md#creating-the-project-file)), unless its own config still holds a `project_id` from before the project file existed: then it stops and the architect migrates by hand. A plugin reads only its own config, never another plugin's, and never adopts a project ID from one. Only Sullivan reads older plugin configs, to report their IDs during migration ([project-file.md](project-file.md#only-sullivan-reads-older-plugin-configs)).
 - A value that's present but malformed is an error and is never replaced.
 - Never copy a project's `.project.yml` into another project.
 
@@ -61,15 +61,15 @@ A list holding the `uid` of the immediate source. A copy of a copy points at its
 
 ### Allocating an ID
 
-The owner's config (`.needs.yml` and so on) holds `id_counters`: one integer per code, the last number used. The counters stay in the plugin's config, not in the project file. Each plugin owns its own counters.
+The owner's config (`.needs.yml` and so on) holds `id-counters`: one integer per code, the last number used. The counters stay in the plugin's config, not in the project file. Each plugin owns its own counters.
 
 As one step, under an exclusive lock on the project root folder:
 
 ```
-current = id_counters[code]
+current = id-counters[code]
 on_disk = the highest number among filenames matching ^<CODE>-(\d+)(-|\.md$) in that code's folder
 next    = max(current, on_disk) + 1
-id_counters[code] = next       (atomic save)
+id-counters[code] = next       (atomic save)
 return  <CODE>-<next, zero-padded to 4>
 ```
 
@@ -86,7 +86,7 @@ Checks that can fail come before anything that uses up state, so a rejected writ
 1. Validate the payload.
 2. Resolve the root, and read `.project.yml` and the plugin's config.
 3. Resolve the output folder from the project file ([project-file.md](project-file.md#where-a-kind-lives)), and refuse any path inside the plugin's own tree.
-4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project_id`.
+4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project-id`.
 5. Allocate the ID, under the lock.
 6. Build the front matter: `id`, a new `uid`, `project-id`, then the rest.
 7. Create the file exclusively. Fail rather than overwrite.

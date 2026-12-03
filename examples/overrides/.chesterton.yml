@@ -1,5 +1,5 @@
-# After migration: no project_id, no output_dir.
+# After migration: no project-id, no output-dir.
 architect: Jane Citizen
-plugin_version: 0.2.0
-id_counters:
+plugin-version: 0.2.0
+id-counters:
   ADR: 7

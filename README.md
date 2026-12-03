@@ -1,6 +1,6 @@
 # The Ratioworks family specification
 
-**Version 1.1.** This is the version of the project file (`.project.yml`) that it describes. Only the project file is versioned (see [versioning](spec/project-file.md#versioning)).
+**Version 2.0, draft.** Not in force: version 1.1 is, at the [`v1.1` tag](https://github.com/RatioWorks/specification/tree/v1.1). Version 2.0 is released when the reference implementation, Needs Must, passes its fixtures. The project file's `version` is the version of the specification that introduced its keys (see [versioning](spec/project-file.md#versioning)).
 
 **Status.** First issue, 30 Nov 2026 (RAT-188). It replaces the Linear document *Cerberus: interop, identity and request conventions*, which was its seed, and takes identity from *Document ID mechanism* (Needs Must). Where they differ from this specification, this specification wins.
 
@@ -72,3 +72,4 @@ The words **must**, **must not**, **should** and **may** carry their usual speci
 | 1.1 | 2026-12-01 | Clarification, no change in behaviour: each kind's format belongs to its owner, published in `_format.md`. Sullivan's schemas cover only the project file and the request header |
 | 1.1 | 2026-12-01 | `introduction-goals/` gets its kinds: `goal` (`GOAL`), `quality-goal` (`QG`) and `stakeholder` (`STK`), one subdirectory each, and the data file `overview.md`. A markdown data file is registered by its exact name and never has `id` or `uid`. No change to the project file's keys (RAT-222) |
 | 1.1 | 2026-12-04 | Moved from Sullivan to the specification repository (D22). `identity.md`'s provenance example now shows `plugin` as one string (`plugin: needs v0.2.0`), as the writers write it (D6). No change to the project file's keys (RAT-249) |
+| 2.0 | draft | Every key is kebab-case, plugin configs included: `project-id`, `project-name`, `data-files`, `id-counters` and the register's keys (D11, D24). The project file requires `version`, now `"2.0"`, and gains `assessments` (D21). A 2.0 plugin reads a 1.x project file under 1.1 and doesn't write it. Only Sullivan moves it to 2.0, once the architect confirms (D22, D24) (RAT-251) |

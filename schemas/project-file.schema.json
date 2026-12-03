@@ -1,23 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ratioworks.systems/schemas/sullivan/project-file-1.0.schema.json",
-  "title": "The project file (.project.yml), version 1.0",
-  "description": "The Ratioworks family project file. Only project_id is required. Readers ignore keys they don't recognise, so additional keys are allowed at every level. See spec/project-file.md.",
+  "$id": "https://ratioworks.systems/schemas/specification/project-file-2.0.schema.json",
+  "title": "The project file (.project.yml), version 2.0",
+  "description": "The Ratio project file, version 2.x. version and project-id are required. Readers ignore keys they don't recognise, so additional keys are allowed at every level. See spec/project-file.md. A 1.x project file is read under version 1.1 of the specification.",
   "type": "object",
   "required": [
-    "project_id"
+    "version",
+    "project-id"
   ],
   "properties": {
-    "project_id": {
+    "version": {
+      "description": "The project file's version, MAJOR.MINOR: a 2.x version here. Quoted, so YAML keeps it a string.",
+      "type": "string",
+      "pattern": "^2\\.[0-9]+$"
+    },
+    "project-id": {
       "description": "The project's UUID, in canonical hyphenated form. Stamped on every artefact as project-id. Never changed.",
       "$ref": "#/$defs/uuid"
     },
-    "version": {
-      "description": "The project file's version, MAJOR.MINOR. Absent means 1.0. Quoted, so YAML keeps it a string.",
-      "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+$"
-    },
-    "project_name": {
+    "project-name": {
       "description": "A name for people.",
       "type": "string",
       "minLength": 1
@@ -47,7 +48,7 @@
       }
     },
     "overrides": {
-      "description": "Settings that override a plugin's own config, keyed by plugin name. Each plugin reads only its own entry.",
+      "description": "Settings that override a plugin's own config, keyed by plugin name. Each plugin reads only its own entry. They can't set the project ID, ID counters or paths.",
       "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/name"
@@ -58,26 +59,37 @@
           "anyOf": [
             {
               "required": [
-                "project_id"
+                "project-id"
               ]
             },
             {
               "required": [
-                "id_counters"
+                "id-counters"
               ]
             },
             {
               "required": [
-                "output_dir"
+                "output-dir"
               ]
             },
             {
               "required": [
-                "acd_output_dir"
+                "acd-output-dir"
               ]
             }
           ]
         }
+      }
+    },
+    "assessments": {
+      "description": "The assessment scheme each assessment uses, keyed <kind>/<assessment> (risk/risk). The scheme's content is in .schemes.yml.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*/[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/name"
       }
     }
   },
@@ -158,8 +170,8 @@
           },
           "uniqueItems": true
         },
-        "data_files": {
-          "description": "Name patterns (with * wildcards) of the data files the owner keeps at the top of this directory. Added in 1.1.",
+        "data-files": {
+          "description": "Name patterns (with * wildcards) of the data files the owner keeps at the top of this directory.",
           "type": "array",
           "items": {
             "type": "string",

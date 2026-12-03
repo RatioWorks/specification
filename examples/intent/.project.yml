@@ -1,6 +1,6 @@
-version: "1.1"
-project_id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
-project_name: Finance close modernisation
+version: "2.0"
+project-id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
+project-name: Finance close modernisation
 base: .
 
 # Every directory, written out in full: its path (relative to base), its
@@ -37,7 +37,7 @@ directories:
     kinds:
       control: controls
       threat: threats
-    data_files: ["*.facts.json", "*.profile.json"]
+    data-files: ["*.facts.json", "*.profile.json"]
   quality-requirements:
     path: quality-requirements
     owner: null          # undecided
@@ -58,7 +58,7 @@ directories:
       goal: goals
       quality-goal: quality-goals
       stakeholder: stakeholders
-    data_files: ["overview.md"]
+    data-files: ["overview.md"]
   context-scope:
     path: context-scope
     owner: sullivan

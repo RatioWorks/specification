@@ -1,10 +1,10 @@
-# The project file (family specification 1.1, spec/project-file.md).
+# The project file (family specification 2.0, spec/project-file.md).
 # Commit it. It holds the project ID; never copy it into another project.
 # Plugins edit only their own lines, so comments you add here survive.
 
-version: "1.1"
-project_id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
-project_name: PDS Data Gateway
+version: "2.0"
+project-id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
+project-name: PDS Data Gateway
 base: .
 
 # Every directory written out in full: where it is, who owns it, the kinds it
@@ -41,7 +41,7 @@ directories:
     kinds:
       control: controls
       threat: threats
-    data_files: ["*.facts.json", "*.profile.json"]
+    data-files: ["*.facts.json", "*.profile.json"]
   quality-requirements:
     path: quality-requirements
     owner: null          # undecided (RAT-191)
@@ -62,7 +62,7 @@ directories:
       goal: goals
       quality-goal: quality-goals
       stakeholder: stakeholders
-    data_files: ["overview.md"]
+    data-files: ["overview.md"]
   context-scope:
     path: context-scope
     owner: sullivan

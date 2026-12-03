@@ -875,8 +875,25 @@ How a peer holds its pins is the peer's own business, until step 2 brings in ven
 - **Needs Must, Chesterton, Cerberus and Whiskey Tango (RAT-258 to RAT-261):** cite `RatioWorks/specification@v1.1` wherever they now cite `sullivan/spec/` or `sullivan/examples/`. Their hand-copied fixtures, such as Needs Must's `tests/data/family/`, stay until step 2.
 - **The Workbench (RAT-262):** its architecture document cites the tag.
 
+### D24. Kebab-case keys in plugin configs too, and moving a project file to 2.0 (RAT-251)
+
+**Every 2.0 plugin uses kebab-case keys in its own config as well.** This replaces D11's sentence "A plugin's own config (`.needs.yml` and so on) is the plugin's to name". One rule for every key is simpler to state, check and follow than one with an exception.
+
+- **The counters are `id-counters`**, and it's the one key the spec fixes in a plugin's config. A writer that isn't the owner allocates against the owner's counters (D20), so it has to know the name.
+- **Inside `overrides`**, each entry's keys are that plugin's config keys, so they're kebab-case too. `overrides` can't set `project-id`, `id-counters` or paths (`output-dir`, `acd-output-dir`).
+- **Configs from before the project file** keep their older keys (`project_id`, `output_dir`), because they're older forms. A plugin checks its own for `project_id` when it creates the project file, and only Sullivan reads the others. A plugin renames the snake_case keys left in its own config, as it brings any older file up to date (D11).
+
+**The 2.0 project file requires `version`.** A file without one is version 1.0, so a 2.0 file has to say so. The first plugin to run writes `version` and `project-id`, and the schema accepts only `2.x`.
+
+**1.1 promised that every major version keeps `project_id`, and 2.0 breaks that promise** by renaming it. A 1.1 plugin can't find the project ID in a 2.0 file. So before Sullivan moves a project file to 2.0 (D22), it lists the plugins recorded under `plugins`, warns that any still on 1.1 will no longer find the project ID, and moves the file only when the architect confirms. A 2.0 plugin reads a 1.x file under the 1.1 rules, may write artefacts stamped with its ID, and doesn't write the project file, its own `plugins` entry included.
+
+**What the peers must change:**
+
+- **Every 2.0 plugin:** rename its config keys to kebab-case, `id_counters` to `id-counters` included. When it creates a project file, write `version` as well as `project-id`.
+- **Sullivan:** when moving a project file to 2.0, rename `project_name` and `data_files` as well as `project_id`, and ask the architect to confirm first.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D23). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D24). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
