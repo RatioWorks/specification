@@ -213,11 +213,106 @@ lifecycle:
 
 **What the peers must change:** nothing yet. Each owner declares its lifecycle, categories included, when its kind's definition is written (`kinds/<kind>.yml`). Chesterton's transitions in `adr-status.py`, and Needs Must's confirmation rule, are recorded there as data.
 
+### D13. Link fields and the relationship vocabulary (RAT-227)
+
+**A link field is the relationship.** Each kind declares its link fields, and each one names a relationship from the vocabulary. By default the relationship is the field's own name (the convention in D11). A field holds one reference or a list of them, as its schema says.
+
+```yaml
+# kinds/risk.yml
+links:
+  related:
+    targets: any
+  requirements:
+    relationship: threatens
+    targets: [requirement]
+```
+
+**The vocabulary is one file, `relationships.yml`.** Each entry gives its inverse or says it's symmetric. An entry marked `acyclic` must never loop, and a loop is an error.
+
+```yaml
+parents:      { inverse: children, acyclic: true }
+related:      { symmetric: true }
+supersedes:   { inverse: superseded-by, acyclic: true }
+stakeholders: { inverse: stakeholder-of }
+threatens:    { inverse: threatened-by, owner: whiskey-tango }
+```
+
+- **The core entries** are `parents`, `related`, `supersedes` and `stakeholders`. An entry that only one plugin uses names its owner.
+- **Reuse before adding.** A new relationship needs a reason in the change log. The proposal's rule against `related` is dropped, because every plugin already writes it.
+- **`derived-from` stays an envelope key** (D11). It holds `uid`s and may point across projects. The graph shows it as lineage, not as a relationship from the vocabulary.
+
+**Each relationship is written in one direction only, and the inverse is always derived.** The index works out the inverse, and views show it. Fields that only hold an inverse aren't written. A reader of the raw file loses the back-link. In return the two ends can never disagree, and writing a link never touches the file at the other end.
+
+*Rejected:* mirrored pairs (both fields declared, kept in step by the writer, merged by the index, with a warning when they disagree). It keeps back-links readable in plain files, at the cost of a rule both writers must follow, and a whole class of errors.
+
+**Every stored reference is qualified,** as `<kind>/<id>`. A bare ID is an older form: it's reported, and the owner's check script qualifies it. A reference then resolves without reading any definition.
+
+- **Qualified references are enough. Link fields don't hold `uid`s.** Within a project, `<kind>/<id>` names one artefact:
+  - a human ID is never reused or renumbered (D4);
+  - the path is computed, so moving a file doesn't break a reference;
+  - the index turns each reference into a `uid` when it builds the graph.
+
+  `uid`s would make links unreadable to people and AI, and a writer would need the index to write one. A renamed kind is a breaking change with its own migration. A reference to a duplicate human ID is reported as ambiguous, and the duplicate is already an error.
+- **Across projects**, `<project-id>/<kind>/<id>` is the readable form, and `uid` stays the canonical identity. Such a reference is a node outside this project in the graph.
+- **A target that doesn't exist** is a warning, because it may still be in flight. **A target of a kind the field doesn't allow** is an error.
+
+**A link field holds only references to artefacts.** Anything else is an ordinary field, and isn't in the graph:
+
+- references that point outside the project (Whiskey Tango's `compliance`, a list of `{framework, control}`);
+- free text about things that have no kind yet (Needs Must's `satisfies`, design elements, and `verified-by`, tests or checks). Each can become a link field once its target kind is in the register.
+
+Whether a field resets when an artefact is copied is declared on its own, not implied by its being a link field.
+
+**Placeholders.** A link field may record an artefact that should exist but doesn't yet, such as a stakeholder named in a workshop before anyone has written one up.
+
+```yaml
+# in the definition
+links:
+  stakeholders:
+    targets: [stakeholder]
+    placeholders: true
+
+# in the artefact
+stakeholders:
+- stakeholder/STK-0001
+stakeholders-pending:
+- Head of Procurement
+```
+
+- **Only a link field with exactly one target kind** can allow placeholders, so the placeholder's kind is known without being written down.
+- **Placeholders go in a companion field, `<field>-pending`,** as a list of plain text. The link field itself holds only references, so a malformed reference is still caught. The JSON Schema subset also has no `oneOf` to mix value types in one list. The suffix `-pending` is reserved: a kind can't declare a field that ends in it.
+- **The graph shows each placeholder as an unresolved node** of the target kind, labelled with its text.
+- **Resolving.** When an artefact of the target kind exists whose title field (D11) matches a placeholder's text, the owner's check script reports it. With `--fix`, the script moves the entry out of `-pending` and into the link field, as a reference.
+- **A placeholder can trigger a request.** The owner of the artefact that holds the link may raise a request to the target kind's owner, with `raised-for` set to that artefact.
+
+*Rejected:* mixing placeholders and references in one field (a malformed reference would quietly become a placeholder), and creating draft stub artefacts (a plugin can write only the kinds it owns).
+
+**Requests form a separate layer.** `raised-for` and `completed-artefact` aren't relationships between artefacts: requests are transient, and nothing references them. The index may read `working/` and show them as a separate layer of transient edges, keyed by the request's file path, since a request has no `uid`. The requests page defines these fields, and they aren't in `relationships.yml`.
+
+**Links carry no properties of their own.** The proposal allowed a `note` on an edge, and that's gone. A link that needs properties should be an artefact.
+
+*Replaced from the Workbench proposal:* the generic `links: [{rel, to}]` list (now named link fields), bare IDs as targets (now qualified references), `from`/`to` in the vocabulary (now `targets` on each link field), `cardinality` (now the field's schema), the envelope's `parent` (now the `parents` link field), and notes on edges.
+
+**What the peers must change:**
+
+- **Needs Must:**
+  - stop writing `children`;
+  - `stakeholders` holds only references, with names in `stakeholders-pending`;
+  - `satisfies` and `verified-by` become text fields;
+  - separate resetting on a copy from being a link field;
+  - qualify every reference.
+- **Chesterton:** stop writing `superseded-by`. Supersede still moves the old ADR to `superseded` as a transition (D12). Qualify every reference.
+- **Whiskey Tango:** qualify every reference, including bare IDs in `related`.
+- **Cerberus:**
+  - its catalogue control ID moves from `derived-from` to `catalogue.control`, so `derived-from` means only lineage;
+  - its generic `links` field becomes a named relationship, with the name chosen by Cerberus's owner (`addressed-by` is a working name);
+  - qualify every reference.
+- **Sullivan:** qualify every reference (its examples already do).
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-- **Type definitions: links.** Link fields declared as a map (`rel`, `inverse`, target kinds), and a core vocabulary in `relationships.yml`. Back-links (Needs Must's `children`). Links that aren't references to artefacts: Needs Must's free-text `stakeholders`, and Cerberus's catalogue IDs in `derived-from`. Requests as an overlay of transient edges.
 - **Type definitions: field roles.** What's left of the roles after D11 (the title field) and D12 (the lifecycle field): `priority` and `person`, and whether views need roles at all, or can group by any field.
 - **Derived values.** The three operations, and whether Whiskey Tango keeps storing `band` (and the review date computed from it) or the index computes them.
 - **Display hints.** These are proposed for a Workbench view config, not the type definitions.
