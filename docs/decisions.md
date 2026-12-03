@@ -162,13 +162,63 @@ A file with no `kind` or no `uid` fails validation. If `kind` disagrees with the
 - **Cerberus:** `type: control` becomes `kind: control` (D7).
 - **Each owner's check script:** report files without `kind` or `uid`, and files with snake_case keys, and fix them.
 
+### D12. Enumerated fields, and at most one lifecycle field (RAT-226)
+
+The spec doesn't force every kind into one lifecycle. Some kinds have no real lifecycle, and those that do need their own. Instead it follows the pattern that GitHub Projects, Airtable, Notion, Linear and Jira all reach: enumerated fields are first-class, at most one of them is the status, and views across kinds work through a small fixed set of categories, not a shared lifecycle.
+
+**Enumerated fields.** A kind declares zero or more of them, with `enum` from the JSON Schema subset (D9).
+
+- **The order of the values is meaningful.** It's the order of columns and of sorting.
+- **A list whose items are an enum** (fixed tags, say) counts as well. A card shows in each column it matches.
+- **A definition doesn't mark which fields can be grouped.** A view can group by any single-value field, using its distinct values. What an enum adds is columns known in advance, in order, including empty ones. Which field a view groups by is a setting of the view (RAT-230).
+
+**At most one lifecycle field.** A kind may name one enumerated field as its lifecycle, which gives it extra meaning. A kind without one is still valid.
+
+```yaml
+lifecycle:
+  field: status              # optional: the default is status (the convention in D11)
+  starting-status: draft
+  create-statuses: [draft, proposed]   # optional
+  categories:                # optional
+    draft: proposed
+    approved: active
+    verified: done
+    rejected: retired
+  transitions:               # optional: when absent, any move is allowed
+    draft:
+    - to: proposed
+    - to: approved
+      requires: [status-confirmed-by]
+    - to: rejected
+```
+
+- **`starting-status`** is the status a new artefact gets. **`create-statuses`** lists the others an artefact may be created with (Chesterton allows `accepted` and `rejected`). When it's left out, a new artefact always starts at `starting-status`.
+- **Categories are optional, from a fixed set:** `proposed`, `active`, `done` and `retired`. If a kind gives categories, it gives one for every status. A kind that gives none just doesn't appear in views that group across kinds by category. Each owner maps its own statuses in its kind's definition.
+- **Transitions are optional.** When they're declared, a writer may make only the moves listed.
+  - A transition may list the fields it **requires**: Chesterton's `supersede` needs the replacing ADR, and Needs Must's confirmation needs whoever confirmed it. The writer refuses the move without them.
+  - A transition may be **owner-only**, like a derived value (D9): only the owning plugin makes it. Chesterton's `supersede` also changes the ADR it replaces.
+  - What a writer does to carry out a transition (change-log rows, links, side effects) is for the writer operations (RAT-234).
+- **A kind's other state fields stay ordinary enums.** Examples are a control's `implementation-status` and `applicability`, and an ACD's `validation-status`.
+
+**Checking a file, and edits by hand.** A file holds only its current status, not the one it came from, so a file edited by hand can't be checked against the transitions.
+
+- **Checking a file** confirms that the lifecycle field holds a declared status. A status that isn't declared is an error.
+- **Transitions bind writers, never edits by hand.** A writer checks a move against the status on disk. A status a person set by hand becomes the starting point for the next move.
+- **A writer won't move an artefact whose status isn't declared.** A person corrects it first.
+- **Only the transition operation changes the lifecycle field.** An update never does.
+
+*Replaced from the Workbench proposal:* a required lifecycle for every kind, the required `status` envelope key (already removed by D11), `initial` (now `starting-status`), and stages required for every status (now optional categories).
+
+*Effect on field roles (RAT-228):* the `status` role is now the lifecycle field, and the `category` role overlaps with `type-field`. That leaves `priority` and `person`, and the topic may reduce to "a view can group by any field".
+
+**What the peers must change:** nothing yet. Each owner declares its lifecycle, categories included, when its kind's definition is written (`kinds/<kind>.yml`). Chesterton's transitions in `adr-status.py`, and Needs Must's confirmation rule, are recorded there as data.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-- **Type definitions: lifecycle.** Each status mapped to one of four stages (proposed, active, done, retired), and optional transitions.
 - **Type definitions: links.** Link fields declared as a map (`rel`, `inverse`, target kinds), and a core vocabulary in `relationships.yml`. Back-links (Needs Must's `children`). Links that aren't references to artefacts: Needs Must's free-text `stakeholders`, and Cerberus's catalogue IDs in `derived-from`. Requests as an overlay of transient edges.
-- **Type definitions: field roles.** `title`, `status`, `priority`, `person` and `category`, so the Workbench can sort and filter across kinds without forcing a shared envelope on the artefacts.
+- **Type definitions: field roles.** What's left of the roles after D11 (the title field) and D12 (the lifecycle field): `priority` and `person`, and whether views need roles at all, or can group by any field.
 - **Derived values.** The three operations, and whether Whiskey Tango keeps storing `band` (and the review date computed from it) or the index computes them.
 - **Display hints.** These are proposed for a Workbench view config, not the type definitions.
 - **The index cache.** `.ratio-index/graph.json` in the repo, versus a tool cache outside it.
