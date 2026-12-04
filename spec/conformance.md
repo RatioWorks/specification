@@ -1,6 +1,6 @@
 # Conformance
 
-An implementation conforms to this specification when it passes the specification's fixtures for everything it implements. The fixtures are language-neutral: plain files and YAML, which each implementation reads with a runner of its own. Nothing here is code an implementation imports.
+An implementation conforms to this specification when it passes the specification's fixtures for everything it implements. Correctness is the specification's: an expected output is part of it once a person has reviewed it, and no implementation is correct just because it produced the output first. The fixtures are language-neutral: plain files and YAML, which each implementation reads with a runner of its own. Nothing here is code an implementation imports.
 
 Rules that a schema can't express (allocating IDs, computing paths, resolving references, serialisation, the writer operations) are written in prose on the other pages, and pinned down by fixtures here.
 
@@ -57,7 +57,7 @@ expect:
 | `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, the ID; for `resolve`, the path of the file found, relative to the repository's root; for `derive`, the value, compared as a number where it's one; `null` for none; for `migrate`, the fields the result lists for a person to confirm, in any order), `graph` (a JSON file), `pending` (below), and `issues`, always |
 
 - **Paths are relative to the case's directory.** `file` is relative to the repository.
-- **`pending: true`** marks a case whose expected output, `files` or `graph`, isn't written yet: it waits on the reference implementation ([below](#where-expected-outputs-come-from)). A pending case gives neither, but still gives `result` and `issues`, which the specification already fixes. A runner reports it as pending, never as a pass.
+- **`pending: true`** marks a case whose expected output, `files` or `graph`, isn't written yet: it waits on the core library's runner ([below](#where-expected-outputs-come-from)). A pending case gives neither, but still gives `result` and `issues`, which the specification already fixes. A runner reports it as pending, never as a pass.
 - **Only the files under `files` may change.** Any other change to the repository fails the case.
 - **Issues are compared in any order,** by code, level and, where the case gives one, `path`.
 
@@ -69,6 +69,16 @@ expect:
 ### Runners
 
 Each implementation writes its own runner. It reads each `case.yml`, sets up the inputs, runs the operation with the fixed values, and compares the result. An implementation that doesn't implement an operation skips its cases, and says so: it conforms for what it implements.
+
+### Testing in parts
+
+The specification defines every kind, but each kind is implemented by its owner, so no single run tests the whole specification. It's tested in parts:
+
+- **The core** runs every case, for every kind, with the kinds' definitions as data. A case about requirements tests `create` with `kinds/requirement/1.yml` as its input, and needs no plugin's code. For the Python plugins, the core is one library, owned by Sullivan, which each peer vendors, pinned. The Workbench implements its own core, in TypeScript.
+- **Each owner** runs the cases about its own kinds through its own writer, which shows that its layer over the core doesn't change what the core does. It tests what it does beyond its definition itself: its older forms, the requests it handles, and anything it derives that no definition describes.
+- **Behaviour across plugins** is tested as rules in the core: owner-only fields, another writer allocating against the owner's counter, link targets. The sample repository checks that the parts fit together: every owner's check script passes over it.
+
+**A plugin conforms to a version** when it passes the cases about its own kinds, on a core that implements that version. It says which version of the core it passed with.
 
 ## Issues
 
@@ -107,10 +117,10 @@ Kinds that aren't in the register stay out of it until an owner registers them. 
 
 ## Where expected outputs come from
 
-- **The reference implementation**, Needs Must, produces the first expected outputs for what it covers.
+- **The core library's runner produces the first expected outputs,** for every case, with the kinds' definitions as data. There's no reference implementation.
 - **A person reviews them.** They're never regenerated without review.
 - **Once reviewed, an expected output is part of the specification.** Changing one is a change to the specification, with a row in the change log.
-- **A version is released only when the reference implementation passes its fixtures,** and no case is still pending.
+- **A version is released when the core library passes every fixture,** and no case is still pending. Releasing it doesn't wait for every plugin to conform.
 
 ## Getting the fixtures
 

@@ -3,7 +3,7 @@
 A small, realistic project at version 2.0: the monthly close of a finance team,
 moving from spreadsheets to a managed platform ([conformance.md](../../spec/conformance.md#the-sample-repository)).
 It's the input to the main graph fixture (`case.yml` here, pending until the
-reference implementation produces the graph), and the project the Workbench
+core library's runner produces the graph), and the project the Workbench
 develops and demonstrates against.
 
 **It has no errors.** Each error case is a small repository of its own, in the
