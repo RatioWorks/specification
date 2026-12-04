@@ -348,9 +348,9 @@ thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, hi
 ```
 
 - **An operand** is a field name, a number, or another operation. `product`, `sum` and `max` take two or more.
-- **`lookup`** takes `table`, written in the definition, or `scheme-table`, a table from the scheme the project chose for one of the kind's assessments ([assessment-schemes.md](assessment-schemes.md)). Each key must be an enumerated field, or a field the assessment adds, and a `table` must cover every combination of the keys' values.
+- **`lookup`** takes `table`, written in the definition, or `scheme-table`, a table from the scheme the project chose for one of the kind's assessments ([assessment-schemes.md](assessment-schemes.md)). Each key must be an enumerated field, or a field the assessment adds, and a `table` must cover every combination of the keys' values. A `scheme-table` that the chosen scheme doesn't have gives no value, never an error, just as a missing key doesn't.
 - **`count`** names a relationship from the vocabulary, or an inverse (`children` counts the artefacts whose `parents` name this one).
-- **`date-offset`** starts `from` a date field or `today`. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one.
+- **`date-offset`** starts `from` a date field or `today`. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one. If the operation gives no value, neither does the `date-offset`, so a default that uses it isn't applied.
 - **`via`** follows a link field that holds a single reference.
 - **`thresholds`** gives each band its lower bound, in ascending order. A value takes the highest band whose bound it reaches. A value below every bound gets no band.
 
