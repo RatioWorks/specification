@@ -22,5 +22,5 @@ input:
     title: Rerun one failed reconciliation
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

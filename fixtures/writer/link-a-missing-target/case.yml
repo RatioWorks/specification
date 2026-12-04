@@ -22,7 +22,7 @@ input:
   reference: adr/ADR-0009
 expect:
   result: ok
-  pending: true
+  files: expected
   issues:
   - code: broken-reference
     level: warning

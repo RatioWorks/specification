@@ -23,7 +23,7 @@ input:
     statement: The system exports the trial balance as CSV at the end of each close.
 expect:
   result: ok
-  pending: true
+  files: expected
   issues:
   - code: stale-config-key
     level: info

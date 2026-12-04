@@ -23,5 +23,5 @@ input:
   pending: Financial controller
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

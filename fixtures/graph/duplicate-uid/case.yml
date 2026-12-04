@@ -3,7 +3,7 @@ description: 'Two files share a uid: a file copied by hand. Each is keyed by its
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: duplicate-uid
     level: error

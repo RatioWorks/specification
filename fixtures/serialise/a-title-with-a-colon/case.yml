@@ -35,5 +35,5 @@ input:
     acceptance-criteria: '- [ ] Each entity shows its steps and their status.'
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

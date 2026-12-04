@@ -22,5 +22,5 @@ input:
     related: null
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

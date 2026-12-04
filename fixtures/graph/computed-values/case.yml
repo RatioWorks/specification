@@ -3,5 +3,5 @@ description: requirement@2, a fixture's own, counts each requirement's children 
 definitions:
 - requirement@2
 expect:
-  pending: true
+  graph: expected.json
   issues: []
