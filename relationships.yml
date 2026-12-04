@@ -37,6 +37,11 @@ relationships:
 
   # Used by one plugin only
 
+  addressed-by:
+    inverse: addresses
+    owner: cerberus
+    description: Each target was raised to address the control, as an ADR records an alternative or a risk records a gap.
+
   threatens:
     inverse: threatened-by
     owner: whiskey-tango
