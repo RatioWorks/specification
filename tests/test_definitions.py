@@ -88,7 +88,7 @@ class DefinitionFixturesTest(unittest.TestCase):
 
 
 class KindsTest(unittest.TestCase):
-    """Every released definition. There are none until RAT-253; then these check each one."""
+    """Every definition in kinds/, and the register and CODEOWNERS beside them."""
 
     def setUp(self):
         self.validator = meta_schema()
@@ -131,6 +131,21 @@ class KindsTest(unittest.TestCase):
                 self.assertEqual(codes, set(entry.get("types", {})))
                 self.assertEqual(d.get("type-field"), entry.get("type-field"))
                 self.assertEqual(d.get("folders"), entry.get("folders"))
+
+    def test_every_agreed_kind_with_codes_has_a_definition(self):
+        defined = {os.path.basename(os.path.dirname(path)) for path in definition_files()}
+        for kind, entry in self.register.items():
+            if entry.get("status") == "agreed" and entry.get("types"):
+                with self.subTest(kind):
+                    self.assertIn(kind, defined)
+
+    def test_codeowners_names_every_kind(self):
+        with open(os.path.join(REPO_ROOT, ".github", "CODEOWNERS"), encoding="utf-8") as f:
+            lines = [line.split("#")[0].split() for line in f]
+        owned = {line[0] for line in lines if line}
+        for kind in sorted({os.path.basename(os.path.dirname(path)) for path in definition_files()}):
+            with self.subTest(kind):
+                self.assertIn(f"/kinds/{kind}/", owned)
 
 
 if __name__ == "__main__":

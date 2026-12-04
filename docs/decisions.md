@@ -1103,8 +1103,66 @@ Writing `schemas/graph.schema.json` and `schemas/case.schema.json` settled these
 - **The Workbench:** key an artefact without a usable `uid` by its path, and draw no edge for an ambiguous reference.
 - **Every implementation's runner:** read `case.yml` in this shape.
 
+### D34. Each kind's first definition (RAT-253)
+
+Writing `kinds/<kind>/1.yml` for the eight agreed kinds settled these, beside D9–D16, D21 and D29.
+
+**Each definition records what its owner writes today, translated to 2.0. It isn't a redesign.** Each owner can change its kind in version 2.
+- **Envelope keys aren't declared.** Every other key is kebab-case: `review_date` becomes `review-date`, and `open_questions` becomes `open-questions`.
+- **Body sections become body fields**, each with `body: <heading>`. A section the owner shows as `_None._` when empty gets `empty-text: _None._`.
+- **A kind that keeps a change log** has `change-log: true`, with the Date, Change and By columns (D28).
+- **A field the owner marks as a person's decision** (`person: true`) is `manual-review`. Required fields are those the owner's writer requires.
+- **A field lives in one place.** Where the front matter held a brief copy of a body section (the requirement's `rationale`, and the ACD's `rationale` and `impact`), only the body field is kept.
+- **The `version` field is dropped** from requirement, ACD, ADR and risk. The change log and git record that history, and the name is easily confused with the definition's version.
+- **A field that holds only an inverse is dropped** (D29): `children` (Needs Must) and `superseded-by` (Chesterton).
+- **Free text stays an ordinary field** (D13): `satisfies` and `verified-by` (Needs Must), and Cerberus's `met-by`, which mixes text with references. `stakeholders` is a link field to `stakeholder` that allows placeholders.
+- **Each `description`** comes from the owner's guidance: what the kind is, what makes a good one, and what a request should give.
+- **Turning existing 1.x files into 2.0 artefacts** is each owner's own script. It isn't a `migration` in these definitions, since each starts at version 1.
+
+**Status, confirmation and transitions.**
+- **A status that's a person's decision** is `manual-review` on the lifecycle field, so every change to it carries `confirmed-by`. That holds for every kind except the ACD, whose status isn't a person's decision today. A risk's is, because only a person accepts a risk.
+- **`create-statuses`:** a requirement, goal, quality goal or stakeholder can be created in any status, with a confirmation, and an ADR as `accepted` or `rejected`.
+- **Transitions are declared only where the owner enforces them today,** which is only the ADR (Chesterton's `adr-status.py`). A superseded ADR can be reinstated as accepted, `owner-only`, because the condition (its successor was rejected) can't be declared.
+- **Lifecycle categories:**
+
+  | Kind | proposed | active | done | retired |
+  | -- | -- | -- | -- | -- |
+  | requirement | draft, proposed, deferred | approved, implemented | verified | rejected, obsolete |
+  | acd | draft | confirmed, validated | resolved | superseded |
+  | adr | proposed | accepted | — | rejected, deprecated, superseded |
+  | risk | — | open, mitigated, accepted | closed | retired |
+  | control | draft | confirmed | — | — |
+  | goal | draft | agreed | achieved | dropped |
+  | quality-goal | draft | agreed | — | dropped |
+  | stakeholder | — | active | — | inactive |
+
+  This settles RAT-226's open points: `deferred` is postponed, not dead, so proposed; a mitigated or accepted risk is still monitored, so active; and a resolved ACD's question was answered, so done.
+
+**Each kind.**
+- **requirement:** `parents` targets requirements and goals. `acceptance-criteria-ref` stays, because Needs Must writes it.
+- **acd:** the Validation section is the body field `validation-notes`, without the **Status:** and **Owner:** lines that repeat `validation-status` and `validation-owner`.
+- **adr:** one body field for each MADR section. "Decision Outcome", with its Consequences and Confirmation subsections, is the single field `outcome`. `decision-makers`, `consulted` and `informed` are free text.
+- **risk:** `likelihood`, `impact` and `rating` come from the project's scheme through `assessments.risk`, whose first stage is `inherent` (D21). `consequence`, `band` and the `*_label` fields are gone. `review-date` defaults through the scheme's `review-interval` table. `treatment` is a person's decision. An organisation's own heat map is a scheme of its own, and stays out of the neutral library.
+- **control:** what comes from the catalogue (`title`, `domain`, `catalogue`, `applicability` and `applies-because`) is `owner-only`. The catalogue control ID moves from `derived-from` to `catalogue.control` (D13). `catalogue.parameters` is an open map, because it's nested deeper than the schema subset allows. Cerberus doesn't write `_None._`, so its body fields have no `empty-text`.
+- **goal, quality-goal and stakeholder:** a stakeholder's title is its `role`. `open-questions` stays in the front matter, as a list, as Sullivan writes it.
+
+**Two relationships join the vocabulary:**
+- **`threatens`** (inverse `threatened-by`, owner `whiskey-tango`): a risk's `requirements` field, the requirements it threatens. It says more than `related`.
+- **`addressed-by`** (inverse `addresses`, owner `cerberus`): Cerberus's `links`, the ADRs, risks, requirements and ACDs raised to address a control. `technical-debt` becomes a target once RAT-192 names it.
+
+**Two kinds wait.** `threat` waits until Cerberus writes threats: its skill is a placeholder, so there are no fields to draft from. `technical-debt` waits on RAT-192. The checks require a definition for every kind the register marks agreed with codes, so each must arrive with its codes.
+
+**CODEOWNERS** (`.github/CODEOWNERS`) has a line for each `kinds/<kind>/` folder, naming who approves a change to it and, in a comment, the owning plugin. The checks require a line for every kind that has a definition.
+
+**What the peers must change:**
+- **Needs Must:** drop `version`, `children` and the front-matter copies of `rationale` and `impact`; drop the repeated lines in the ACD's Validation section; keep only references in `stakeholders`, with other names in `stakeholders-pending`; move to the Date, Change and By change log.
+- **Chesterton:** stop writing `version` and `superseded-by`; move to the new change log.
+- **Whiskey Tango:** rename `consequence` to `impact` and `band` to `rating`; drop the label fields and `version`; make the other keys kebab-case; read `review-interval` from the scheme; move to the new change log.
+- **Cerberus:** rename `links` to `addressed-by`; move `derived-from` into `catalogue.control`; write `kind` and drop `type`.
+- **Sullivan:** write the top heading as `# <id> — <title>`, with an em dash; rename `open_questions` to `open-questions`.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D33). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D34). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
