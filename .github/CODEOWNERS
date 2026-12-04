@@ -1,0 +1,13 @@
+# Who approves a change to each kind's definition (spec/definitions.md).
+#
+# One line for each kind in kinds/. The plugin that owns the kind is named in
+# the comment. Change a line when that plugin's maintainer changes.
+
+/kinds/requirement/   @brettgullan  # needs
+/kinds/acd/           @brettgullan  # needs
+/kinds/adr/           @brettgullan  # chesterton
+/kinds/risk/          @brettgullan  # whiskey-tango
+/kinds/control/       @brettgullan  # cerberus
+/kinds/goal/          @brettgullan  # sullivan
+/kinds/quality-goal/  @brettgullan  # sullivan
+/kinds/stakeholder/   @brettgullan  # sullivan

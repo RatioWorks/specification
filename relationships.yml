@@ -34,3 +34,15 @@ relationships:
   stakeholders:
     inverse: stakeholder-of
     description: Each target is a stakeholder in the artefact.
+
+  # Used by one plugin only
+
+  addressed-by:
+    inverse: addresses
+    owner: cerberus
+    description: Each target was raised to address the control, as an ADR records an alternative or a risk records a gap.
+
+  threatens:
+    inverse: threatened-by
+    owner: whiskey-tango
+    description: The risk threatens each target, a requirement that may not be met if the risk happens.

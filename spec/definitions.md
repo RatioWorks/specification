@@ -12,7 +12,7 @@ Every kind has a **definition**: data that says what an artefact of that kind ho
 
 ## An example
 
-An abridged definition of a risk, to show the parts. It isn't Whiskey Tango's real definition, and its `threatens` relationship joins the vocabulary only with that definition.
+An abridged definition of a risk, to show the parts. It isn't Whiskey Tango's real definition, which is `kinds/risk/1.yml`.
 
 ```yaml
 kind: risk
