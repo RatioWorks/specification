@@ -1,0 +1,9 @@
+operation: check-request
+description: project-id is required.
+input:
+  repo: repo
+  request: repo/working/risks/cerberus-CTL-0031-request.md
+expect:
+  issues:
+  - code: invalid-request
+    level: error

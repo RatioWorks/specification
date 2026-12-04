@@ -1,0 +1,29 @@
+operation: create
+description: Chesterton finds its own, different project_id, and stops the same way. Neither plugin can tell the project has two IDs.
+definitions:
+- adr@1
+fixed:
+  today: '2026-12-05'
+  uids:
+  - 5b8e2f4a-9c1d-4e7b-a3f6-0d2c8e91b475
+  confirmed-by: Jane Citizen
+  provenance:
+    plugin: chesterton v0.3.0
+input:
+  kind: adr
+  payload:
+    title: Host the data gateway in a container
+    status: proposed
+    author: Jane Citizen
+    owner: Sam Lee
+    source: close workshop, 3 Dec 2026
+    context: The gateway must survive a host failure.
+    options: '- Managed VM
+
+      - Container instance'
+    outcome: 'Chosen option: container instance, because it restarts on another host.'
+expect:
+  result: refused
+  issues:
+  - code: project-id-in-config
+    level: error

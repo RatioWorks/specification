@@ -68,11 +68,11 @@ Everything else, an implementation learns as data: from the project file, the re
 | [schemas/graph.schema.json](schemas/graph.schema.json) | JSON Schema for a repository's graph |
 | [schemas/case.schema.json](schemas/case.schema.json) | JSON Schema for a fixture's `case.yml` |
 
-Still to come in 2.0: the definitions of `threat` and `technical-debt`, once Cerberus and RAT-192 settle them, and the rest of `fixtures/` (RAT-255). The [definitions/](fixtures/definitions/) and [schemes/](fixtures/schemes/) fixtures are started: valid definitions and schemes, and an invalid one for each rule.
+Still to come in 2.0: the definitions of `threat` and `technical-debt`, once Cerberus and RAT-192 settle them, and the rest of `fixtures/` (RAT-255). The [definitions/](fixtures/definitions/), [schemes/](fixtures/schemes/), [project-files/](fixtures/project-files/), [requests/](fixtures/requests/) and [drift/](fixtures/drift/) fixtures are written.
 
 Outside the specification, but in this repository:
 
-- [examples/](examples/): example project files and request files. They become fixtures in 2.0.
+- [examples/](examples/): the 1.x statement-of-intent example, until it becomes fixtures (RAT-255).
 - [tests/](tests/): the checks that the specification agrees with itself. Implementations don't import them.
 - [docs/decisions.md](docs/decisions.md): the decisions behind the specification, and why.
 

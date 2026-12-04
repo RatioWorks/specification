@@ -1,0 +1,8 @@
+operation: check-project-file
+description: A directory name is lower-kebab-case.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

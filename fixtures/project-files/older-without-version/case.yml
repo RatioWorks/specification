@@ -1,0 +1,8 @@
+operation: check-project-file
+description: A file without version is version 1.0. It is read under the 1.1 rules, and not written.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: older-project-file
+    level: warning

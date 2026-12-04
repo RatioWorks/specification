@@ -1,6 +1,6 @@
 # The project file: `.project.yml`
 
-The project file sits at the root of the project repository and is called `.project.yml`. It's the only home of the project ID, and the only authority for where each directory is. Its schema is [schemas/project-file.schema.json](../schemas/project-file.schema.json), and [examples/](../examples/) has four sample projects.
+The project file sits at the root of the project repository and is called `.project.yml`. It's the only home of the project ID, and the only authority for where each directory is. Its schema is [schemas/project-file.schema.json](../schemas/project-file.schema.json), and the [project-files/](../fixtures/project-files/) fixtures hold valid and invalid project files.
 
 It's called **the project file**, never "the profile".
 
@@ -15,7 +15,7 @@ project-id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
 ```
 
 ```yaml
-# A full one (abridged; see examples/full/.project.yml)
+# A full one (abridged; see fixtures/project-files/valid-full/.project.yml)
 version: "2.0"
 project-id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
 project-name: PDS Data Gateway
@@ -159,7 +159,7 @@ The project file is the only way a plugin learns anything about its peers. A plu
 
 Only Sullivan (`sullivan init`) reads the older plugin configs, to help migrate a project. It reads `.needs.yml`, `.chesterton.yml`, `.cerberus.yml` and `.risks.yml`, and uses them for two things only: to report every `project_id` it finds (and stop, as in step 1), and to map existing output folders to `directories.<name>.path` overrides. It never adopts an ID from them, and never changes them. The list is closed: no new names are added to it.
 
-**The trade-off.** In a project with no project file, where only a peer's config holds a `project_id`, a plugin that runs first doesn't see that ID. It creates a project file with a new ID, and the project then has two. To avoid this, create the project file before running any other plugin on an existing project: migrate by hand, or run `sullivan init`, which stops and reports every ID it finds. The [drift example](../examples/drift/) shows what each plugin does.
+**The trade-off.** In a project with no project file, where only a peer's config holds a `project_id`, a plugin that runs first doesn't see that ID. It creates a project file with a new ID, and the project then has two. To avoid this, create the project file before running any other plugin on an existing project: migrate by hand, or run `sullivan init`, which stops and reports every ID it finds. The [drift fixtures](../fixtures/drift/) show what each plugin does.
 
 ## Editing the project file
 
@@ -204,9 +204,9 @@ A plugin's own config (`.needs.yml`, `.chesterton.yml` and so on) keeps its ID c
 
 Existing projects are migrated by hand. No plugin, and not `sullivan init`, moves a project ID or a file automatically. Migrate before any plugin writes, so that none of them creates a project file with a new ID ([the trade-off](#only-sullivan-reads-older-plugin-configs)). `sullivan init` collects the IDs for step 1 and makes the path overrides for step 3.
 
-1. Collect the `project_id` values in the existing configs. If they differ (the [drift case](../examples/drift/)), choose the one that most artefacts carry, and treat artefacts with the other value as foreign copies to be adopted with the owner's derive or check script.
+1. Collect the `project_id` values in the existing configs. If they differ (the [drift case](../fixtures/drift/)), choose the one that most artefacts carry, and treat artefacts with the other value as foreign copies to be adopted with the owner's derive or check script.
 2. Create `.project.yml` with `version: "2.0"` and that ID as `project-id`.
-3. Map existing output with `directories.<name>.path` overrides rather than moving files: `path: acds`, `path: adrs`, `path: cerberus` ([the overrides example](../examples/overrides/)).
+3. Map existing output with `directories.<name>.path` overrides rather than moving files: `path: acds`, `path: adrs`, `path: cerberus` ([the overrides fixture](../fixtures/project-files/valid-overrides/)).
 4. Remove `project_id` and `output_dir` (and Needs Must's `acd_output_dir`) from the plugin configs, and rename the keys left to kebab-case (`id_counters` to `id-counters`).
 
 If a plugin finds both a project file and a `project_id` in its own config, and they're the same, it carries on and suggests removing the old key (`stale-config-key`). If they differ, it stops and reports both (`project-id-mismatch`).

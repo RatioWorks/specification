@@ -1,0 +1,8 @@
+operation: check-project-file
+description: A 2.1 project file is read by a 2.0 tool, which does not write it.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: newer-project-file
+    level: warning

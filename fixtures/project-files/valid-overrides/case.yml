@@ -1,0 +1,6 @@
+operation: check-project-file
+description: 'An existing project migrated by hand: base docs, old folders mapped by path, and an unregistered directory. See its README.'
+input:
+  project-file: .project.yml
+expect:
+  issues: []

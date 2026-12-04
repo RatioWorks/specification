@@ -1,0 +1,8 @@
+operation: check-project-file
+description: Paths are set in directories, never in overrides.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error
