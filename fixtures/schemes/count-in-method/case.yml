@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A scheme's method uses lookup, product, sum, weighted, max and thresholds only.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: invalid-operation, level: error}

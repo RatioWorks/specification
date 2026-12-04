@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A level's value is a number or a kebab-case string.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: scheme-schema, level: error}

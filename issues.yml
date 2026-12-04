@@ -134,7 +134,7 @@ issues:
   undeclared-value:
     level: error
     page: definitions.md
-    summary: A label, a type folder or the type field names a value or code the definition doesn't declare.
+    summary: A label, a type folder or the type field names a value or code the definition doesn't declare; or a scheme's band, table entry or mapping isn't a level of its scale.
   invalid-lifecycle:
     level: error
     page: definitions.md
@@ -150,7 +150,7 @@ issues:
   invalid-operation:
     level: error
     page: definitions.md
-    summary: An operation's arguments don't fit it, or a value derived from other artefacts is stored.
+    summary: An operation's arguments don't fit it, a value derived from other artefacts is stored, or a scheme uses an operation schemes can't.
   derived-loop:
     level: error
     page: definitions.md
@@ -158,7 +158,7 @@ issues:
   incomplete-table:
     level: error
     page: definitions.md
-    summary: A lookup table doesn't cover every combination of its keys' levels.
+    summary: A lookup table doesn't cover every combination of its keys' levels, or a scheme's table misses an output level.
   key-clash:
     level: error
     page: definitions.md
@@ -266,3 +266,27 @@ issues:
     level: info
     page: assessment-schemes.md
     summary: .schemes.yml holds a scheme version that no artefact records any more.
+  invalid-schemes-file:
+    level: error
+    page: assessment-schemes.md
+    summary: .schemes.yml doesn't match its schema, or holds a scheme version twice.
+  scheme-schema:
+    level: error
+    page: assessment-schemes.md
+    summary: The scheme doesn't match the scheme meta-schema.
+  undeclared-scheme-reference:
+    level: error
+    page: assessment-schemes.md
+    summary: A key names a scale or factor the scheme doesn't declare.
+  invalid-scale:
+    level: error
+    page: assessment-schemes.md
+    summary: A scale repeats a value, an output level has no tier, or another scale's level has a tier or guidance.
+  invalid-stage:
+    level: error
+    page: assessment-schemes.md
+    summary: Stage names repeat, the first stage is optional or rates a modifier, a factor is never assessed, or a method reads a factor no stage has assessed yet.
+  annotation-in-method:
+    level: error
+    page: assessment-schemes.md
+    summary: A method uses a factor whose role is annotation.

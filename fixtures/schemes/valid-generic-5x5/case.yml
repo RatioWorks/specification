@@ -1,0 +1,6 @@
+operation: check-scheme
+description: 'The example on the assessment-schemes page, in full: a residual stage, a modifier, an annotation and a table.'
+input:
+  scheme: scheme.yml
+expect:
+  issues: []

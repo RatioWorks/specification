@@ -1,0 +1,7 @@
+operation: check-scheme
+description: An annotation is rated, but never used in a calculation.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: annotation-in-method, level: error}

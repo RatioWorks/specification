@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/schemes-file-2.0.schema.json",
+  "title": "A project's .schemes.yml, version 2.0",
+  "description": "The content of the schemes a project uses, in every version some artefact still records, and optional labels for the tiers. See spec/assessment-schemes.md, \"Choosing a scheme\". Validate the file's JSON form, where map keys are strings.",
+  "type": "object",
+  "required": ["schemes"],
+  "additionalProperties": false,
+  "properties": {
+    "tier-labels": {
+      "description": "A label for each tier, 1 to 5.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"enum": ["1", "2", "3", "4", "5"]},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "schemes": {
+      "description": "Whole scheme documents. Each scheme and version appears once.",
+      "type": "array",
+      "items": {"$ref": "https://ratioworks.systems/schemas/specification/scheme-2.0.schema.json"}
+    }
+  }
+}

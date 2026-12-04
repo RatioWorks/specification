@@ -16,6 +16,7 @@ fixtures/
   resolve/          reference + repository → path, or an issue
   derive/           fields → the value each operation gives
   definitions/      valid and invalid definitions
+  schemes/          valid and invalid assessment schemes
   artefacts/        definition + artefact → valid, or which issues
   graph/            repository → graph
   project-files/    project files, valid and invalid

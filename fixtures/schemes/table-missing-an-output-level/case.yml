@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A table in tables has an entry for every output level.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: incomplete-table, level: error}

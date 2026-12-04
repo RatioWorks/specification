@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A tier is an integer from 1 to 5.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: scheme-schema, level: error}

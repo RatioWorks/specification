@@ -1,0 +1,33 @@
+scheme: categorised-3x3
+version: 2
+label: Categorised 3×3 matrix
+description: Impact rated for safety and for money, taking the worse, with the rating read from a table.
+scales:
+  three:
+    levels:
+    - {value: 1, label: Low}
+    - {value: 2, label: Medium}
+    - {value: 3, label: High}
+  rating:
+    levels:
+    - {value: low, label: Low, tier: 1}
+    - {value: medium, label: Medium, tier: 3}
+    - {value: high, label: High, tier: 5}
+factors:
+  likelihood: {scale: three, role: input}
+  impact: {scale: three, role: input, per-category: [safety, financial], aggregate: max}
+stages:
+- {name: inherent, assess: [likelihood, impact]}
+output:
+  field: rating
+  scale: rating
+  method:
+    lookup:
+      keys: [likelihood, impact]
+      table:
+        1: {1: low, 2: low, 3: medium}
+        2: {1: low, 2: medium, 3: high}
+        3: {1: medium, 2: high, 3: high}
+migration:
+  map:
+    likelihood: {4: 3, 5: 3}

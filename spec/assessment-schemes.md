@@ -4,7 +4,7 @@ An **assessment scheme** is versioned data that says how an artefact is assessed
 
 ## An example
 
-From the spec's library, `schemes/generic-5x5/1.yml` (abridged):
+From the spec's library, `schemes/generic-5x5/1.yml` (abridged). The `schemes/` fixtures hold it in full:
 
 ```yaml
 scheme: generic-5x5
@@ -24,10 +24,10 @@ scales:
     levels: […]
   rating:
     levels:
-    - {value: low,     tier: 1, guidance: Accept and monitor}
-    - {value: medium,  tier: 2, guidance: Manage within the project}
-    - {value: high,    tier: 4, guidance: Escalate to the steering group}
-    - {value: extreme, tier: 5, guidance: Stop and escalate now}
+    - {value: low,     label: Low,     tier: 1, guidance: Accept and monitor}
+    - {value: medium,  label: Medium,  tier: 2, guidance: Manage within the project}
+    - {value: high,    label: High,    tier: 4, guidance: Escalate to the steering group}
+    - {value: extreme, label: Extreme, tier: 5, guidance: Stop and escalate now}
   effectiveness: {levels: […]}
   confidence:    {levels: […]}
 
@@ -80,8 +80,8 @@ residual-tier: 2
 | `factors` | **yes** | What's rated |
 | `stages` | **yes** | The order in which it's rated |
 | `output` | **yes** | The field it produces, and how |
-| `tables` | no | Other tables, which a kind's defaults may read (`review-interval`, say) |
-| `migration` | no | Value mappings from the version before, which suggest values when an artefact moves |
+| `tables` | no | Other tables, which a kind's defaults may read (`review-interval`, say). Each is keyed by the output's levels, with an entry for every one |
+| `migration` | no | Value mappings from the version before, which suggest values when an artefact moves: under `map`, each factor or the output, mapping old values to this version's |
 
 The meta-schema, `schemas/scheme.schema.json`, says what a valid scheme is.
 
@@ -139,6 +139,8 @@ Schemes use the operations catalogue ([definitions.md](definitions.md#derived-va
 
 - **`lookup` takes any number of keys,** for tables such as ASIL's and the AIAG Action Priority table. A lookup table is nested maps, one level per key, in the order of the keys, and **it must cover every combination** of the keys' levels. A table that doesn't is invalid.
 - **`product`, `sum`, `weighted`, `max` and `thresholds`** cover the rest. `quotient` waits until a scheme needs it.
+- **A scheme's methods use only these six.** `count`, `via` and `date-offset` read other artefacts or dates, and a scheme rates one artefact. A `lookup` in a scheme takes a `table`, never a `scheme-table`.
+- **Operands are factor keys**, without a stage's prefix: the stage applies it.
 
 ## What an artefact holds
 
@@ -171,6 +173,26 @@ Schemes use the operations catalogue ([definitions.md](definitions.md#derived-va
   ```
 - **`sullivan init` writes `.schemes.yml`**, copying each chosen scheme in from a library, and records the choice under `assessments`. Each owner's check script reports scheme versions that no artefact records any more (`unused-scheme-version`).
 
+- **Its schema is `schemas/schemes-file.schema.json`.** Each scheme in it matches the scheme meta-schema, and each scheme and version appears once. A file that breaks either is invalid (`invalid-schemes-file`).
+
+## When a scheme is invalid
+
+**A scheme that doesn't match the meta-schema**, `schemas/scheme.schema.json`, is invalid (`scheme-schema`). The meta-schema checks its shape: the keys, each level's `value` and `label`, tiers from 1 to 5, factors' roles, `per-category` together with `aggregate`, and the operations' forms.
+
+**A scheme that matches it** is still invalid when one part disagrees with another:
+
+| Rule | Issue |
+| -- | -- |
+| Every scale a factor or the output names, every factor a stage assesses, every factor a method reads, and every field a migration maps, is declared | `undeclared-scheme-reference` |
+| A scale's values don't repeat. Every output level has a `tier`, and no other scale's levels have a `tier` or `guidance` | `invalid-scale` |
+| Stage names don't repeat. The first stage isn't `optional`, and assesses no modifier. Every factor is assessed in some stage. A stage's method reads only factors assessed in that stage or an earlier one | `invalid-stage` |
+| A method uses no factor whose role is `annotation` | `annotation-in-method` |
+| A method uses only the six operations above, and `thresholds` gives its bounds in ascending order | `invalid-operation` |
+| A `lookup` table covers every combination of its keys' levels. A table in `tables` has an entry for every output level | `incomplete-table` |
+| Every band in `thresholds`, and every value a `lookup` table gives, is an output level. Every value a migration maps to is a level of that factor's scale, or the output's | `undeclared-value` |
+
+A scheme is checked against the meta-schema first, because only a valid shape can be checked further. The `schemes/` fixtures hold valid schemes, and an invalid one for each rule.
+
 ## Moving to a new version, or another scheme
 
 Moving an artefact to a new scheme version, or to a different scheme, is a `migrate` ([versions.md](versions.md)).
@@ -181,4 +203,4 @@ Moving an artefact to a new scheme version, or to a different scheme, is a `migr
 
 ## Fixtures
 
-The library's schemes double as fixtures (`derive/`): a 3×3 lookup, a 5×5 with a residual stage, ASIL (three inputs, giving QM or A–D), FMEA (S×O×D, banded by thresholds), and impact assessed per category, with `max`.
+The library's schemes double as fixtures (`derive/`): a 3×3 lookup, a 5×5 with a residual stage, ASIL (three inputs, giving QM or A–D), FMEA (S×O×D, banded by thresholds), and impact assessed per category, with `max`. The `schemes/` fixtures check the schemes themselves: valid ones, and an invalid one for each rule above.

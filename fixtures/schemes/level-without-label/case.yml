@@ -1,0 +1,7 @@
+operation: check-scheme
+description: Every level has a label.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: scheme-schema, level: error}

@@ -1,0 +1,6 @@
+operation: check-scheme
+description: Impact assessed per category and aggregated with max, and the output read from a lookup table.
+input:
+  scheme: scheme.yml
+expect:
+  issues: []

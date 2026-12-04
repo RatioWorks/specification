@@ -1043,8 +1043,33 @@ Writing `schemas/definition.schema.json` settled these, beside D9, D11–D16, D1
 
 **What the peers must change:** nothing beyond D9–D16 and D26. An implementation that checks definitions reports these codes.
 
+### D32. The scheme meta-schema, `.schemes.yml`, and invalid schemes (RAT-252)
+
+Writing `schemas/scheme.schema.json` and `schemas/schemes-file.schema.json` settled these, beside D21 and D27.
+
+**The meta-schema checks a scheme's shape:**
+- the keys D27 lists, closed to others;
+- every level has a `value` and a `label`. A scale has at least two levels, and the order of the levels is their rank. The page's example now gives the output levels labels too;
+- a `tier` is an integer from 1 to 5;
+- a factor's role is `input`, `modifier` or `annotation`, and `per-category` comes with `aggregate: max`;
+- the operations take the definition meta-schema's forms (D31).
+
+**Smaller points:**
+- **A scheme's methods use only `lookup`, `product`, `sum`, `weighted`, `max` and `thresholds`.** `count`, `via` and `date-offset` read other artefacts or dates, and a scheme rates one artefact. A scheme's `lookup` takes a `table`, never a `scheme-table`. Operands are factor keys, without a stage's prefix.
+- **A table in `tables` is keyed by the output's levels,** with an entry for every one, so a kind's `scheme-table` lookup (D27, D31) always finds a value.
+- **`migration`** holds `map`: for a factor or the output, each old value and the value it suggests in this version.
+- **`.schemes.yml`** is validated in its JSON form, where `tier-labels`' keys are the strings `"1"` to `"5"`. Each scheme in it matches the meta-schema, and each scheme and version appears once.
+
+**Rules that compare one part of a scheme with another,** each with a code (all errors): `undeclared-scheme-reference`, `invalid-scale`, `invalid-stage` and `annotation-in-method`, which are new, and `invalid-operation`, `incomplete-table` and `undeclared-value`, which D31 defined and which now apply to schemes as well. A scheme that fails the meta-schema reports `scheme-schema`. A `.schemes.yml` that fails its schema, or holds a scheme version twice, reports `invalid-schemes-file`.
+
+- **`invalid-scale`:** a scale's values don't repeat. Every output level has a tier, and only output levels carry a tier or `guidance`.
+- **`invalid-stage`:** stage names don't repeat. The first stage isn't optional, and assesses no modifier, since a modifier only adjusts a later stage. Every factor is assessed in some stage. A method reads only factors assessed by its stage or an earlier one, since values carry over and nothing comes before the first stage.
+- **The fixtures:** `fixtures/schemes/` holds three valid schemes, including the page's `generic-5x5` in full, and an invalid one for each rule. CI checks that each gives exactly its expected codes. It also checks every scheme in `schemes/` against the meta-schema and the rules, and that versions run from 1 without gaps.
+
+**What the peers must change:** nothing beyond D21 and D27. Sullivan writes `.schemes.yml` in this shape, and an implementation that checks schemes reports these codes.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D31). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D32). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
