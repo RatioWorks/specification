@@ -1,0 +1,24 @@
+operation: derive
+description: The output of fmea-rpn@1, from its own method.
+schemes:
+- fmea-rpn@1
+input:
+  method:
+    thresholds:
+      of:
+        product:
+        - impact
+        - likelihood
+        - detection
+      bands:
+        low: 1
+        medium: 50
+        high: 100
+        very-high: 200
+  values:
+    impact: 8
+    likelihood: 5
+    detection: 6
+expect:
+  value: very-high
+  issues: []

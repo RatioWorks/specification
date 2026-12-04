@@ -1,0 +1,19 @@
+operation: migrate
+description: 'requirement@1 to @2, a fixture''s own: component is renamed system, subtype removed, wont mapped to could, and review-by set six months from created. priority is listed for a person to confirm.'
+definitions:
+- requirement@1
+- requirement@2
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  to: requirement@2
+expect:
+  result: ok
+  pending: true
+  value:
+  - priority
+  issues: []

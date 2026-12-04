@@ -1,0 +1,8 @@
+operation: check-project-file
+description: No path may leave the repository.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

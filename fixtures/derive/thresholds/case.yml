@@ -1,0 +1,16 @@
+operation: derive
+description: 'A number banded: the highest band whose lower bound it reaches.'
+input:
+  method:
+    thresholds:
+      of: score
+      bands:
+        low: 1
+        medium: 5
+        high: 10
+        extreme: 17
+  values:
+    score: 10
+expect:
+  value: high
+  issues: []

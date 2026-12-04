@@ -1,0 +1,7 @@
+operation: resolve
+description: A file named <ID>.md resolves too.
+input:
+  reference: adr/ADR-0002
+expect:
+  value: architecture-decisions/ADR-0002.md
+  issues: []

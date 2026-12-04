@@ -1,0 +1,16 @@
+operation: check
+description: parents allows requirements and goals, not ADRs.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+expect:
+  result: ok
+  issues:
+  - code: disallowed-target
+    level: error

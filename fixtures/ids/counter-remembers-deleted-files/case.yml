@@ -1,0 +1,12 @@
+operation: allocate-id
+description: 'The counter is ahead of the files: FR-0004 to FR-0007 were deleted, and their IDs are never reused.'
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  files: expected
+  value: FR-0008
+  issues: []

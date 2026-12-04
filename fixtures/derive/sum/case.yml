@@ -1,0 +1,15 @@
+operation: derive
+description: The sum of its operands.
+input:
+  method:
+    sum:
+    - build
+    - run
+    - retire
+  values:
+    build: 40
+    run: 25
+    retire: 5
+expect:
+  value: 70
+  issues: []

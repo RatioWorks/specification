@@ -1203,8 +1203,52 @@ The `derive/` fixtures, which compute outputs under these schemes, come with RAT
 - **Whiskey Tango and the Workbench:** a risk whose scheme has no `review-interval` gets no default `review-date`. Ask for one instead.
 - **Whiskey Tango:** Aurecon's heat map becomes an organisation scheme, outside the specification (D21).
 
+### D36. The fixtures and the sample repository (RAT-255)
+
+Writing `fixtures/` settled these, beside D10, D28 and D33.
+
+**What's there:**
+
+| Category | Cases | What they fix |
+| -- | -- | -- |
+| `project-files/`, `requests/`, `drift/` | 15, 9, 5 | Sullivan's 1.x examples, brought to 2.0 |
+| `ids/`, `resolve/`, `derive/` | 10, 11, 24 | Allocating, resolving, and every operation in the catalogue, 11 of them under the library's schemes |
+| `artefacts/` | 30 | `check`: one case for each code it reports, and the 1.x intent goals read as `goal@1` |
+| `migrate/` | 7 | Every step, one version at a time, owner-only, and a new scheme version |
+| `writer/` | 39 | Each operation's refusals, and what each writes |
+| `serialise/`, `update/` | 4, 4 | The canonical form, and targeted edits |
+| `graph/` | 5 | The repository's own issues, and computed values |
+| `sample-repo/` | 1 | A project of every agreed kind, with requests and a reference to another project |
+
+**Pending outputs.** A case whose expected bytes or graph only an implementation can produce says `pending: true`, and still gives `result` and `issues`, which the spec already fixes. A runner reports it as pending, never as a pass. Needs Must, the reference implementation, writes those outputs (RAT-263), a person reviews them, and the release check fails while any case is pending (RAT-256). Refusals change nothing, so none of them is pending.
+
+**A case may bring its own definitions and schemes,** in `kinds/<kind>/<n>.yml` and `schemes/<scheme>/<n>.yml`, for a version the spec doesn't have, such as one to migrate to. They're for that case only, and CI checks them as it checks the spec's.
+
+**`expect.value`:** the ID for `allocate-id`, the path relative to the repository's root for `resolve`, the value for `derive` (compared as a number where it's one), and for `migrate`, the fields the result lists for a person to confirm. For a scheme migration that's every factor the artefact holds, at every stage.
+
+**Rules settled while writing them:**
+- **`date-offset`** adds months and years, then weeks and days. A month too short for the day gives its last day. It may start from `created` or `updated` as well as `today` and a declared date field. They're the values before the write, and today on a create. versions.md's example already used `updated`.
+- **A reference qualified with another project's ID** isn't resolved: no file, and no issue. One qualified with this project's ID resolves as if it weren't.
+- **`kind` names the definition**, even when it disagrees with the code in `id` (`kind-mismatch`).
+- **An unknown scheme version** leaves the fields that assessment adds unchecked.
+- **`link` may resolve a placeholder** when it's given a reference and the placeholder's text together. `unlink` takes one or the other.
+- **A copy reports each link field it drops,** one `link-dropped` per field.
+
+**`examples/` is removed.** The `v1.1` tag keeps it, which is the copy Sullivan vendors (D23).
+
+**A create at a status it can't start at is refused as a move from nothing** (`disallowed-transition`). The alternative was a code of its own.
+
+**Every issue code is expected by some fixture**, and CI fails otherwise, with two exceptions:
+- **`file-exists` is a guard, with no fixture.** Allocation counts every filename that starts with the ID, under the lock, so only a write made outside the lock reaches it.
+- **`path-in-plugin-tree` is deferred** to RAT-282. No page says what a plugin's own tree is, so no case can reach it yet.
+
+**What the peers must change:**
+- **Needs Must:** write the pending outputs, as the reference implementation (RAT-263).
+- **Every writer:** refuse a create at a status outside `starting-status` and `create-statuses` with `disallowed-transition`. Keep a `date-offset` to the month's last day, and accept `created` and `updated` as its start. Resolve another project's reference to nothing, without an issue. Accept a reference and a placeholder together on `link`. Report each dropped link field on `copy`.
+- **Every implementation:** vendor `fixtures/` at its pin, with a runner that reports pending cases (D10).
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D35). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D36). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

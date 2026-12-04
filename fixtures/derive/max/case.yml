@@ -1,0 +1,15 @@
+operation: derive
+description: The largest of its operands.
+input:
+  method:
+    max:
+    - impact-safety
+    - impact-financial
+    - impact-reputational
+  values:
+    impact-safety: 2
+    impact-financial: 4
+    impact-reputational: 3
+expect:
+  value: 4
+  issues: []

@@ -1,0 +1,13 @@
+operation: check
+description: A 1.x goal with open_questions, the 1.x key. goal@1 declares open-questions.
+definitions:
+- goal@1
+- quality-goal@1
+- stakeholder@1
+input:
+  file: introduction-goals/goals/GOAL-0003-pass-the-audit-with-less-effort.md
+expect:
+  result: ok
+  issues:
+  - code: undeclared-field
+    level: warning

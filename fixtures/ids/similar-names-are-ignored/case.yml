@@ -1,0 +1,12 @@
+operation: allocate-id
+description: Only names matching ^SR-(\d+)(-|\.md$) count. A backup, a name with letters among the digits, and a longer code don't.
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: SR
+expect:
+  files: expected
+  value: SR-0003
+  issues: []

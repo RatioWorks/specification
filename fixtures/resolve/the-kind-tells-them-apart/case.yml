@@ -1,0 +1,7 @@
+operation: resolve
+description: requirement/SEC-0001 and risk/SEC-0001 are different artefacts. The kind decides.
+input:
+  reference: risk/SEC-0001
+expect:
+  value: risks/security/SEC-0001-close-data-leaks.md
+  issues: []

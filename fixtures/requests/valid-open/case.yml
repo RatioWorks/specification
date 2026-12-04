@@ -1,0 +1,7 @@
+operation: check-request
+description: 'An open request: only the fixed header is filled in, and the rest is free text.'
+input:
+  repo: repo
+  request: repo/working/risks/cerberus-CTL-0031-data-held-in-sweden.md
+expect:
+  issues: []

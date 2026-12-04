@@ -1,0 +1,8 @@
+operation: check-project-file
+description: A path is relative to base, never absolute.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

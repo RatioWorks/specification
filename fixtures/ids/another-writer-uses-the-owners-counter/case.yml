@@ -1,0 +1,13 @@
+operation: allocate-id
+description: A writer that isn't the owner allocates against the owner's counter, with the same algorithm.
+fixed:
+  provenance:
+    plugin: needs
+    writer: workbench 0.1.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  files: expected
+  value: FR-0008
+  issues: []

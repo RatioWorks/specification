@@ -1,0 +1,9 @@
+operation: resolve
+description: Two files have the ID. The reference resolves to neither.
+input:
+  reference: requirement/FR-0003
+expect:
+  value: null
+  issues:
+  - code: ambiguous-reference
+    level: error

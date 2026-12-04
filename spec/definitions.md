@@ -234,7 +234,7 @@ lifecycle:
     - to: rejected
 ```
 
-- **`starting-status`** is the status a new artefact gets. **`create-statuses`** lists the others an artefact may be created with. When it's left out, a new artefact always starts at `starting-status`.
+- **`starting-status`** is the status a new artefact gets. **`create-statuses`** lists the others an artefact may be created with. When it's left out, a new artefact always starts at `starting-status`. A create at any other status is refused (`disallowed-transition`).
 - **`categories`** map every status to one of four fixed categories: `proposed`, `active`, `done` and `retired`. If a kind gives categories, it gives one for every status. A kind that gives none doesn't appear in views that group across kinds by category.
 - **`transitions`**, when declared, are the only moves a writer may make. A transition may list the fields it **requires**, and a writer refuses the move without them. A transition marked **`owner-only: true`** is made only by the owning plugin.
 - **A status that isn't declared is an error** (`undeclared-status`). A writer won't move an artefact whose status isn't declared: a person corrects it first.
@@ -329,7 +329,7 @@ rating:
 | -- | -- |
 | `lookup` | A value from a table keyed by one or more fields. A missing key gives no value, never an error |
 | `count` | The number of links of a relationship, its inverse included. It can be narrowed to linking artefacts in one lifecycle category |
-| `date-offset` | A date field, or `today`, plus an ISO 8601 interval (`P3M`). The interval is a constant or an operation |
+| `date-offset` | A date field, `created`, `updated` or `today`, plus an ISO 8601 interval (`P3M`). The interval is a constant or an operation |
 | `via` | One field of the artefact that a single-reference link points to. A placeholder gives its text. A missing link gives nothing. A missing target gives nothing, with a warning |
 | `product`, `sum`, `weighted`, `max` | Arithmetic over fields |
 | `thresholds` | A number banded into named ranges |
@@ -350,7 +350,7 @@ thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, hi
 - **An operand** is a field name, a number, or another operation. `product`, `sum` and `max` take two or more.
 - **`lookup`** takes `table`, written in the definition, or `scheme-table`, a table from the scheme the project chose for one of the kind's assessments ([assessment-schemes.md](assessment-schemes.md)). Each key must be an enumerated field, or a field the assessment adds, and a `table` must cover every combination of the keys' values. A `scheme-table` that the chosen scheme doesn't have gives no value, never an error, just as a missing key doesn't.
 - **`count`** names a relationship from the vocabulary, or an inverse (`children` counts the artefacts whose `parents` name this one).
-- **`date-offset`** starts `from` a date field or `today`. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one. If the operation gives no value, neither does the `date-offset`, so a default that uses it isn't applied.
+- **`date-offset`** starts `from` a declared date field, or `today`, or one of the envelope's dates, `created` or `updated`. On a create, both are today. Otherwise they're the values the artefact held before the write, so a migration's `set` reads the `updated` it started with. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one. If the operation gives no value, neither does the `date-offset`, so a default that uses it isn't applied. Months and years are added first, then weeks and days. When the month reached is too short for the day, the date is that month's last day: 31 January plus `P1M` is 28 February, or 29 in a leap year.
 - **`via`** follows a link field that holds a single reference.
 - **`thresholds`** gives each band its lower bound, in ascending order. A value takes the highest band whose bound it reaches. A value below every bound gets no band.
 
@@ -417,6 +417,8 @@ Checking an artefact against its definition (the `check` operation) reports:
 - each link field holding qualified references to allowed kinds, and placeholders only where allowed ([identity.md](identity.md#references), `placeholder-not-allowed`);
 - each stored derived value matching what the definition computes (`stored-value-mismatch`);
 - keys the definition doesn't declare, as warnings (`undeclared-field`).
+
+The definition is the one its `kind` names. Without a `kind`, nothing more is checked. A `kind` that disagrees with the code in `id` (`kind-mismatch`) still names the definition it's checked against.
 
 An artefact is checked against the definition version it records, never a newer one ([provenance.md](provenance.md#an-artefacts-version)). The issues are codes from `issues.yml` ([conformance.md](conformance.md#issues)).
 

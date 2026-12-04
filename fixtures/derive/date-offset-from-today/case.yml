@@ -1,0 +1,13 @@
+operation: derive
+description: today plus an interval of whole months.
+fixed:
+  today: '2026-12-05'
+input:
+  method:
+    date-offset:
+      from: today
+      interval: P3M
+  values: {}
+expect:
+  value: '2027-03-05'
+  issues: []

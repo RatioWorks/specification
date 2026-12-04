@@ -1,0 +1,9 @@
+operation: resolve
+description: A bare ID is the older form. It's reported, and not resolved.
+input:
+  reference: FR-0001
+expect:
+  value: null
+  issues:
+  - code: bare-reference
+    level: warning

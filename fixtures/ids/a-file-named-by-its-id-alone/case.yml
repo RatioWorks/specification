@@ -1,0 +1,14 @@
+operation: allocate-id
+description: A file named <ID>.md counts, as well as <ID>-<slug>.md.
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  files: expected
+  value: FR-0005
+  issues:
+  - code: counter-behind
+    level: info

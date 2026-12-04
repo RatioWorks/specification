@@ -71,7 +71,7 @@
         "status": {"description": "transition: the target status.", "type": "string", "minLength": 1},
         "field": {"description": "link and unlink: the link field.", "$ref": "#/$defs/name"},
         "reference": {"description": "link, unlink and resolve: a reference.", "type": "string", "minLength": 1},
-        "pending": {"description": "link and unlink: a placeholder's text.", "type": "string", "minLength": 1},
+        "pending": {"description": "link and unlink: a placeholder's text. link given a reference too: the placeholder the reference resolves.", "type": "string", "minLength": 1},
         "to": {"description": "migrate: the version to reach, <kind>@<n> or <scheme>@<n>.", "$ref": "#/$defs/versioned"},
         "destination": {"description": "copy: the destination repository, a directory.", "$ref": "#/$defs/path"},
         "code": {"description": "allocate-id: the ID code.", "type": "string", "pattern": "^[A-Z]+$"},
@@ -95,8 +95,12 @@
           "description": "A directory holding every file the operation writes, by its path in the repository, compared byte for byte. No other file may change.",
           "$ref": "#/$defs/path"
         },
-        "value": {"description": "allocate-id, resolve and derive: the value given. null for none."},
+        "value": {"description": "allocate-id, resolve and derive: the value given. null for none. migrate: the fields the result lists for a person to confirm, in any order."},
         "graph": {"description": "graph: the expected graph, compared as parsed JSON.", "$ref": "#/$defs/path"},
+        "pending": {
+          "description": "true while the expected output (files or graph) waits on the reference implementation. A pending case gives neither, and is reported, never run as a pass.",
+          "const": true
+        },
         "issues": {
           "description": "Every issue reported, in any order.",
           "type": "array",
@@ -123,15 +127,17 @@
     {"if": {"properties": {"operation": {"const": "update"}}}, "then": {"properties": {"input": {"required": ["file", "change"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "transition"}}}, "then": {"properties": {"input": {"required": ["file", "status"]}}, "required": ["input"]}},
     {
-      "if": {"properties": {"operation": {"enum": ["link", "unlink"]}}},
+      "if": {"properties": {"operation": {"const": "link"}}},
       "then": {
         "required": ["input"],
-        "properties": {
-          "input": {
-            "required": ["file", "field"],
-            "oneOf": [{"required": ["reference"]}, {"required": ["pending"]}]
-          }
-        }
+        "properties": {"input": {"required": ["file", "field"], "anyOf": [{"required": ["reference"]}, {"required": ["pending"]}]}}
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "unlink"}}},
+      "then": {
+        "required": ["input"],
+        "properties": {"input": {"required": ["file", "field"], "oneOf": [{"required": ["reference"]}, {"required": ["pending"]}]}}
       }
     },
     {"if": {"properties": {"operation": {"const": "migrate"}}}, "then": {"properties": {"input": {"required": ["file", "to"]}}, "required": ["input"]}},
@@ -140,7 +146,14 @@
     {"if": {"properties": {"operation": {"const": "allocate-id"}}}, "then": {"properties": {"input": {"required": ["code"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "resolve"}}}, "then": {"properties": {"input": {"required": ["reference"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "derive"}}}, "then": {"properties": {"input": {"required": ["method", "values"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
-    {"if": {"properties": {"operation": {"const": "graph"}}}, "then": {"properties": {"expect": {"required": ["graph"]}}}},
+    {
+      "if": {"properties": {"operation": {"const": "graph"}, "expect": {"not": {"required": ["pending"]}}}},
+      "then": {"properties": {"expect": {"required": ["graph"]}}}
+    },
+    {
+      "if": {"properties": {"expect": {"required": ["pending"]}}},
+      "then": {"properties": {"expect": {"not": {"anyOf": [{"required": ["files"]}, {"required": ["graph"]}]}}}}
+    },
     {"if": {"properties": {"operation": {"const": "check-definition"}}}, "then": {"properties": {"input": {"required": ["definition"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "check-scheme"}}}, "then": {"properties": {"input": {"required": ["scheme"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "check-project-file"}}}, "then": {"properties": {"input": {"required": ["project-file"]}}, "required": ["input"]}},

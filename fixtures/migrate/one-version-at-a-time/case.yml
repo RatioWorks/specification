@@ -1,0 +1,20 @@
+operation: migrate
+description: requirement@1 to @3 applies 1 to 2, then 2 to 3.
+definitions:
+- requirement@1
+- requirement@2
+- requirement@3
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  to: requirement@3
+expect:
+  result: ok
+  pending: true
+  value:
+  - priority
+  issues: []

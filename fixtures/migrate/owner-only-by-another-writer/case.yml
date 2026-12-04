@@ -1,0 +1,19 @@
+operation: migrate
+description: The migration to @2 is owner-only, so the Workbench is refused, and nothing changes.
+definitions:
+- requirement@1
+- requirement@2
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs
+    writer: workbench 0.1.0
+    architect: Jane Citizen
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  to: requirement@2
+expect:
+  result: refused
+  issues:
+  - code: owner-only
+    level: error

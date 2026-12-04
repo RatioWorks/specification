@@ -1,0 +1,12 @@
+operation: allocate-id
+description: The number is zero-padded to four digits, and grows past them when it must.
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  files: expected
+  value: FR-10000
+  issues: []

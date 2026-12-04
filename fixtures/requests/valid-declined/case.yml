@@ -1,0 +1,7 @@
+operation: check-request
+description: A declined request says who declined it, and why.
+input:
+  repo: repo
+  request: repo/working/requirements/cerberus-CTL-0004-mfa-for-all-human-users.md
+expect:
+  issues: []

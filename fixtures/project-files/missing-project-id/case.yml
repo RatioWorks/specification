@@ -1,0 +1,8 @@
+operation: check-project-file
+description: project-id is required.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

@@ -1,0 +1,40 @@
+operation: create
+description: The Workbench creates the same requirement. Its provenance records it as the writer, and the project file's plugins entry isn't touched.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  uids:
+  - 0c4f8e21-7a3b-4d59-9e16-2b8d5f0a7c43
+  provenance:
+    plugin: needs
+    writer: workbench 0.1.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+  confirmed-by: Jane Citizen
+input:
+  kind: requirement
+  payload:
+    title: Report the close's progress by entity
+    type: functional
+    author: Jane Citizen
+    owner: Priya Shah
+    priority: could
+    source: requirements workshop, 10 Dec 2026
+    verification-method: demonstration
+    parents:
+    - goal/GOAL-0001
+    statement: The controller can see, for each entity, which close steps are done.
+    acceptance-criteria: '- [ ] Each entity shows its steps and their status.'
+expect:
+  result: ok
+  pending: true
+  issues: []

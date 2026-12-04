@@ -1,0 +1,12 @@
+operation: allocate-id
+description: A code with no counter and no folder starts at 1. The counter is added.
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  pending: true
+  value: FR-0001
+  issues: []

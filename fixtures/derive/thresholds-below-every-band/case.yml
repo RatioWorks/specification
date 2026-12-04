@@ -1,0 +1,14 @@
+operation: derive
+description: A value below every bound gets no band.
+input:
+  method:
+    thresholds:
+      of: score
+      bands:
+        low: 1
+        medium: 5
+  values:
+    score: 0
+expect:
+  value: null
+  issues: []

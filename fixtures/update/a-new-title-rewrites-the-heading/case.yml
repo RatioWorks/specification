@@ -1,0 +1,26 @@
+operation: update
+description: The heading still matches the form it was generated in, so it follows the title.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  change:
+    title: Rerun one failed reconciliation
+expect:
+  result: ok
+  pending: true
+  issues: []

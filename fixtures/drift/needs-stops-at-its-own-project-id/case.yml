@@ -1,0 +1,28 @@
+operation: create
+description: Needs Must checks only its own config. It finds a project_id there and no project file, so it stops and writes nothing. It never reads another plugin's config.
+definitions:
+- requirement@1
+fixed:
+  today: '2026-12-05'
+  uids:
+  - 5b8e2f4a-9c1d-4e7b-a3f6-0d2c8e91b475
+  confirmed-by: Jane Citizen
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  payload:
+    title: Export the trial balance
+    type: functional
+    status: draft
+    author: Jane Citizen
+    owner: Sam Lee
+    priority: must
+    source: close workshop, 3 Dec 2026
+    verification-method: test
+    statement: The system exports the trial balance as CSV at the end of each close.
+expect:
+  result: refused
+  issues:
+  - code: project-id-in-config
+    level: error

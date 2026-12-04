@@ -1,0 +1,26 @@
+operation: update
+description: 'likelihood falls from 3 to 2, so the rating and tier are recomputed: 2 × 4 is 8, medium.'
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: whiskey-tango v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+input:
+  file: risks/technical/TECH-0001-a-bank-feed-outage-delays-the-close.md
+  change:
+    likelihood: 2
+expect:
+  result: ok
+  pending: true
+  issues: []

@@ -1,0 +1,29 @@
+operation: derive
+description: The output of generic-3x3@1, from its own method.
+schemes:
+- generic-3x3@1
+input:
+  method:
+    lookup:
+      keys:
+      - likelihood
+      - impact
+      table:
+        1:
+          1: low
+          2: low
+          3: medium
+        2:
+          1: low
+          2: medium
+          3: high
+        3:
+          1: medium
+          2: high
+          3: high
+  values:
+    likelihood: 3
+    impact: 2
+expect:
+  value: high
+  issues: []

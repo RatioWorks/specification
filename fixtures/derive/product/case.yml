@@ -1,0 +1,14 @@
+operation: derive
+description: The product of its operands. An operand may be a number.
+input:
+  method:
+    product:
+    - likelihood
+    - impact
+    - 2
+  values:
+    likelihood: 3
+    impact: 4
+expect:
+  value: 24
+  issues: []

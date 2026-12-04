@@ -1,0 +1,7 @@
+operation: check-definition
+description: A date-offset starts from a declared date field, today, created or updated. reviewed is none of them.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: undeclared-field-reference, level: error}

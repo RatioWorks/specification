@@ -1,0 +1,17 @@
+operation: check
+description: The reader knows requirement@2, a fixture's own. The artefact records @1, and is checked against @1.
+definitions:
+- requirement@1
+- requirement@2
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+expect:
+  result: ok
+  issues:
+  - code: older-definition
+    level: info

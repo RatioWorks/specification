@@ -1,0 +1,6 @@
+operation: check-project-file
+description: 'The project file a plugin creates on its first run: version and project-id only.'
+input:
+  project-file: .project.yml
+expect:
+  issues: []

@@ -1,0 +1,8 @@
+operation: check-project-file
+description: Keys are kebab-case in 2.0. project_id is the 1.x key.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

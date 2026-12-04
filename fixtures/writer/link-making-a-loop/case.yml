@@ -1,0 +1,27 @@
+operation: link
+description: ADR-0002 supersedes ADR-0001. ADR-0001 superseding ADR-0002 would loop, and supersedes is acyclic.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: chesterton v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+input:
+  file: architecture-decisions/ADR-0001-host-the-close-platform-on-a-managed-vm.md
+  field: supersedes
+  reference: adr/ADR-0002
+expect:
+  result: refused
+  issues:
+  - code: cycle
+    level: error

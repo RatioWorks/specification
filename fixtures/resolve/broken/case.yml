@@ -1,0 +1,9 @@
+operation: resolve
+description: Nothing has the ID. The target may still be in flight, so it's a warning.
+input:
+  reference: requirement/FR-0009
+expect:
+  value: null
+  issues:
+  - code: broken-reference
+    level: warning

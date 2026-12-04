@@ -1,0 +1,7 @@
+operation: check-request
+description: A completed request names the artefact that completed it.
+input:
+  repo: repo
+  request: repo/working/adr/needs-ASM-0003-gateway-host.md
+expect:
+  issues: []

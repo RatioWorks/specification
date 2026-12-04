@@ -1,0 +1,19 @@
+operation: migrate
+description: The owning plugin may migrate across an owner-only step.
+definitions:
+- requirement@1
+- requirement@2
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  to: requirement@2
+expect:
+  result: ok
+  pending: true
+  value:
+  - priority
+  issues: []

@@ -1,0 +1,8 @@
+operation: check-project-file
+description: Unquoted, YAML reads 2.0 as a number.
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

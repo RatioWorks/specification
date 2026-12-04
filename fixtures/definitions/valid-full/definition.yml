@@ -106,5 +106,5 @@ migration:
   rename: {moscow: priority}
   map: {status: {retired: rejected}}
   set:
-    review-date: {date-offset: {from: today, interval: P6M}}
+    review-date: {date-offset: {from: updated, interval: P6M}}
   manual-review: [priority]

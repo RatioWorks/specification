@@ -1,0 +1,7 @@
+operation: resolve
+description: A reference finds the file in its kind's directory, within the type folders.
+input:
+  reference: requirement/FR-0001
+expect:
+  value: requirements/functional/FR-0001-reconcile-bank-accounts.md
+  issues: []
