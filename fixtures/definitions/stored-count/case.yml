@@ -1,0 +1,7 @@
+operation: check-definition
+description: A value derived from other artefacts is never stored.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: invalid-operation, level: error}

@@ -1,0 +1,7 @@
+operation: check-definition
+description: With no title-field, the kind must declare a title field.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: undeclared-field-reference, level: error}

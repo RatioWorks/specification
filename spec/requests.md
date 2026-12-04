@@ -34,7 +34,7 @@ Please record a risk for it…
 
 ### The fixed header
 
-The header is the request's location plus these front-matter fields. Its schema is [schemas/request-header.schema.json](../schemas/request-header.schema.json).
+The header is the request's location plus these front-matter fields. Its schema is [schemas/request-header.schema.json](../schemas/request-header.schema.json), and a header that doesn't match it is reported (`invalid-request`).
 
 | Field | Required | Meaning |
 | -- | -- | -- |

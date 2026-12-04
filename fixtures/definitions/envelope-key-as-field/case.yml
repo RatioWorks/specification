@@ -1,0 +1,7 @@
+operation: check-definition
+description: A field can't take an envelope key's name.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A scheme says how it produces its output.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: scheme-schema, level: error}

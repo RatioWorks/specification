@@ -1,0 +1,7 @@
+operation: check-definition
+description: label, label-plural and description are required.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

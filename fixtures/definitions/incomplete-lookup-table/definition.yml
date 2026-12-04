@@ -1,0 +1,24 @@
+kind: adr
+version: 1
+owner: chesterton
+label: Architecture decision
+label-plural: Architecture decisions
+description: A decision about the architecture, with its context and its consequences.
+codes: [ADR]
+fields:
+  title:
+    type: string
+  size:
+    type: string
+    enum: [small, large]
+  urgency:
+    type: string
+    enum: [low, high]
+  effort:
+    type: integer
+    derived:
+      lookup:
+        keys: [size, urgency]
+        table:
+          small: {low: 1, high: 2}
+          large: {low: 3}

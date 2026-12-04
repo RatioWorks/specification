@@ -1,0 +1,6 @@
+operation: check-scheme
+description: 'The least a scheme needs: two inputs, one stage, and an output banded by thresholds.'
+input:
+  scheme: scheme.yml
+expect:
+  issues: []

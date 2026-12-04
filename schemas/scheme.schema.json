@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/scheme-2.0.schema.json",
+  "title": "An assessment scheme, version 2.0",
+  "description": "The meta-schema for schemes/<name>/<n>.yml, and for each scheme in a project's .schemes.yml. It checks a scheme's shape. The rules that compare one part of a scheme with another are in spec/assessment-schemes.md, \"When a scheme is invalid\".",
+  "type": "object",
+  "required": ["scheme", "version", "label", "description", "scales", "factors", "stages", "output"],
+  "additionalProperties": false,
+  "properties": {
+    "scheme": {"$ref": "#/$defs/name"},
+    "version": {"type": "integer", "minimum": 1},
+    "label": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "scales": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/scale"}
+    },
+    "factors": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/factor"}
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/stage"}
+    },
+    "output": {
+      "type": "object",
+      "required": ["field", "scale", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {"$ref": "#/$defs/name"},
+        "scale": {"$ref": "#/$defs/name"},
+        "method": {"$ref": "#/$defs/operation"}
+      }
+    },
+    "tables": {
+      "description": "Other tables a kind's defaults may read, each keyed by the output's levels.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"type": "object", "minProperties": 1}
+    },
+    "migration": {
+      "description": "Value mappings from the version before. They only suggest values: a person confirms every rating.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "map": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/name"},
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {"$ref": "#/$defs/value"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "text": {"type": "string", "minLength": 1},
+    "value": {
+      "description": "What an artefact stores for a level: a number, or a kebab-case string.",
+      "oneOf": [
+        {"type": "number"},
+        {"$ref": "#/$defs/name"}
+      ]
+    },
+    "level": {
+      "type": "object",
+      "required": ["value", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"$ref": "#/$defs/value"},
+        "label": {"$ref": "#/$defs/text"},
+        "measure": {
+          "oneOf": [
+            {"type": "number"},
+            {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+          ]
+        },
+        "tier": {"type": "integer", "minimum": 1, "maximum": 5},
+        "guidance": {"$ref": "#/$defs/text"}
+      }
+    },
+    "scale": {
+      "type": "object",
+      "required": ["levels"],
+      "additionalProperties": false,
+      "properties": {
+        "levels": {
+          "description": "In rank order, lowest first.",
+          "type": "array",
+          "minItems": 2,
+          "items": {"$ref": "#/$defs/level"}
+        }
+      }
+    },
+    "factor": {
+      "type": "object",
+      "required": ["scale", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "scale": {"$ref": "#/$defs/name"},
+        "role": {"enum": ["input", "modifier", "annotation"]},
+        "label": {"$ref": "#/$defs/text"},
+        "per-category": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/name"}
+        },
+        "aggregate": {"const": "max"}
+      },
+      "dependentRequired": {
+        "per-category": ["aggregate"],
+        "aggregate": ["per-category"]
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": ["name", "assess"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "assess": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/name"}
+        },
+        "optional": {"type": "boolean"},
+        "method": {"$ref": "#/$defs/operation"}
+      }
+    },
+    "operation": {
+      "$ref": "https://ratioworks.systems/schemas/specification/definition-2.0.schema.json#/$defs/operation"
+    }
+  }
+}

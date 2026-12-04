@@ -1,0 +1,7 @@
+operation: check-definition
+description: Derived values may read other derived values, as long as nothing loops.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: derived-loop, level: error}

@@ -1,0 +1,6 @@
+operation: check-definition
+description: Every part of a definition but assessments. Not Needs Must's real definition of a requirement.
+input:
+  definition: definition.yml
+expect:
+  issues: []

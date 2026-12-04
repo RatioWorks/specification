@@ -1,0 +1,7 @@
+operation: check-definition
+description: A list's items may be maps, but those maps' values must be scalars.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

@@ -1,0 +1,7 @@
+operation: check-scheme
+description: Each band is one of the output's levels.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: undeclared-value, level: error}

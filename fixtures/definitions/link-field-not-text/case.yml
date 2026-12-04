@@ -1,0 +1,7 @@
+operation: check-definition
+description: A link field holds one reference or a list of them, so it's a string or a list of strings.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: invalid-link-field, level: error}

@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A factor's scale is one the scheme declares.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: undeclared-scheme-reference, level: error}

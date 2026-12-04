@@ -51,3 +51,24 @@ def files_under(directory, suffix):
     for dirpath, _dirnames, filenames in os.walk(directory):
         found.extend(os.path.join(dirpath, n) for n in filenames if n.endswith(suffix))
     return sorted(found)
+
+
+def json_form(data):
+    """Data as JSON sees it: map keys become strings, as YAML's integer keys must before validating."""
+    return json.loads(json.dumps(data))
+
+
+def schema_validator(name):
+    """A validator for one of the schemas, with every schema in schemas/ registered by its $id."""
+    import jsonschema
+    from referencing import Registry, Resource
+
+    resources = []
+    for filename in sorted(os.listdir(SCHEMAS_DIR)):
+        if filename.endswith(".schema.json"):
+            schema = load_schema(filename)
+            resources.append((schema["$id"], Resource.from_contents(schema)))
+    registry = Registry().with_resources(resources)
+    schema = load_schema(name)
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return jsonschema.Draft202012Validator(schema, registry=registry)

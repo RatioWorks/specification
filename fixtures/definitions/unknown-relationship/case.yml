@@ -1,0 +1,7 @@
+operation: check-definition
+description: A link field's relationship is in relationships.yml.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: unknown-relationship, level: error}

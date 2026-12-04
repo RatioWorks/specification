@@ -983,8 +983,128 @@ Revising the principles for 2.0 settled two points that D3 and D13 implied but d
 
 **What the peers must change:** stop writing back-links when closing a request, where a plugin does. Each owner's check script reports a link field that only holds an inverse.
 
+### D30. Issue codes and the relationship vocabulary, as data (RAT-252)
+
+Writing `issues.yml` and `relationships.yml` settled these, beside D13, D18 and D25–D28.
+
+**`issues.yml`.**
+
+- **Each code has exactly one level**, so comparing by code and level (D28) is well defined. A refusal is an error, so a write refused for an older or newer artefact has its own code, apart from the reading levels of `older-definition` (info) and `newer-definition` (warning).
+- **Each entry has `level`, `page` and `summary`.** `page` names the page that defines the code, and CI checks that the page names it. Wherever a page gives a code's level, CI checks that it agrees. `summary` is for people reading the file, not the message an implementation shows.
+- **The levels:** `error`, the file is invalid or the operation refused; `warning`, reported, but nothing is refused for it; `info`, nothing is wrong. They're defined in `spec/conformance.md`.
+- **New codes for what the pages already report or refuse:**
+  - identity: `missing-id`, `missing-project-id`, `malformed-identity`, `duplicate-uid` (errors), and `foreign-project-id` (warning);
+  - allocating and creating: `counter-behind` (info), and `not-a-folder`, `path-in-plugin-tree` and `file-exists` (errors);
+  - an artefact against its definition: `invalid-field` and `missing-field` (errors). `missing-field` covers a required body field with no section;
+  - refusals: `requires-migration` (older), `unsupported-definition` (newer, or no definition), `immutable-field`, `disallowed-transition`, `missing-transition-field` and `owner-only`, all errors; `link-dropped` (info) on a copy;
+  - the project file: `invalid-project-file`, `project-id-in-config` and `project-id-mismatch` (errors), `older-project-file` and `newer-project-file` (warnings), and `stale-config-key` (info);
+  - requests and schemes: `invalid-request` (error) and `unused-scheme-version` (info).
+- **Levels D18 and D25 left open:** `bare-reference` and `stored-value-mismatch` are warnings. Each is an older or hand-edited form that the owner's check script fixes, and the index already reads past it.
+- **A field that holds only an inverse** (`children`, `superseded-by`) is reported as `undeclared-field`, so D29 needs no code of its own.
+- **A duplicate `uid`** comes only from a file copied by hand with its `uid` left as it was. It's still reported (`duplicate-uid`), because the graph has to handle it.
+
+**`relationships.yml`.**
+
+- **Each entry has `inverse` or `symmetric`, never both,** with an optional `acyclic` and `owner`, and a required `description`. A symmetric relationship can't be acyclic.
+- **Names and inverses are kebab-case and unique across the file,** so a graph's edge names never clash. None ends in `-pending`, or takes an envelope key's name.
+- **It starts with the four core entries.** An entry that only one plugin uses is added with that plugin's definition (RAT-253), because its name is the owner's to choose (`addressed-by` is still only a working name for Cerberus) and no definition uses one yet.
+
+**What the peers must change:** report issues by these codes, at these levels. Nothing else: the codes name what the pages already required.
+
+### D31. The definition meta-schema, the operations' forms, and invalid definitions (RAT-252)
+
+Writing `schemas/definition.schema.json` settled these, beside D9, D11–D16, D19 and D26.
+
+**The meta-schema checks a definition's shape:**
+
+- every key and its form, closed to keys the specification doesn't define. Definitions take no `x-` keys, because display hints go in views (D16);
+- the schema subset (D26), with `type` required on every field. A field may be a map or a list, and the maps or lists inside it may hold only scalars;
+- a field's name isn't an envelope key, and doesn't end in `-pending`;
+- `types` or `codes`, never both. `types` and `type-field` come together, and `folders` needs `types`;
+- placeholders only on a link field with one target kind;
+- a body field is a string, not an enum and not derived. `empty-text` needs `body`, `stored` needs `derived`, and a field is never both `derived` and defaulted;
+- each operation's form.
+
+**The operations' forms.** Each operation is a map with one key, its name. An operand is a field name, a number or another operation.
+- `lookup` takes `keys` and either `table` or `scheme-table: {assessment, table}`. This settles the form D27 left open.
+- `count` takes `relationship`, which may be an inverse, and an optional `category`.
+- `date-offset` takes `from` (a date field or `today`) and `interval`, an ISO 8601 interval of whole days, weeks, months or years, or an operation.
+- `via` takes `link` and `field`, and follows a single-reference link field.
+- `product`, `sum` and `max` take a list of two or more operands. `weighted` maps each field to its weight.
+- `thresholds` takes `of` and `bands`, each band's lower bound in ascending order. A value takes the highest band it reaches, and below every bound it gets none.
+
+**A default is an operation** when it's a map with exactly one key, and that key is an operation's name. Anything else is a constant.
+
+**Rules that compare one part of a definition with another,** each with a code (all errors): `undeclared-field-reference`, `undeclared-value`, `invalid-lifecycle`, `invalid-link-field`, `unknown-relationship`, `invalid-operation`, `derived-loop`, `incomplete-table` and `key-clash`. A definition that fails the meta-schema reports `definition-schema`, and is checked no further. Each code names the rule broken, so a fixture fails an implementation that rejects a definition for the wrong reason.
+
+- **The fields an assessment requires count as declared,** so `summary-fields` and operations may name `rating` though the scheme, not the kind, adds it.
+- **The fixtures start here.** `fixtures/definitions/` holds three valid definitions, and an invalid one for each rule and for each part of the meta-schema. CI checks that each gives exactly its expected codes, so the meta-schema and the rules agree with the fixtures.
+- **CI checks every definition in `kinds/`** against the meta-schema and the rules, its file name against its kind and version, versions running from 1 without gaps, and the newest against the register (D26).
+
+**What the peers must change:** nothing beyond D9–D16 and D26. An implementation that checks definitions reports these codes.
+
+### D32. The scheme meta-schema, `.schemes.yml`, and invalid schemes (RAT-252)
+
+Writing `schemas/scheme.schema.json` and `schemas/schemes-file.schema.json` settled these, beside D21 and D27.
+
+**The meta-schema checks a scheme's shape:**
+- the keys D27 lists, closed to others;
+- every level has a `value` and a `label`. A scale has at least two levels, and the order of the levels is their rank. The page's example now gives the output levels labels too;
+- a `tier` is an integer from 1 to 5;
+- a factor's role is `input`, `modifier` or `annotation`, and `per-category` comes with `aggregate: max`;
+- the operations take the definition meta-schema's forms (D31).
+
+**Smaller points:**
+- **A scheme's methods use only `lookup`, `product`, `sum`, `weighted`, `max` and `thresholds`.** `count`, `via` and `date-offset` read other artefacts or dates, and a scheme rates one artefact. A scheme's `lookup` takes a `table`, never a `scheme-table`. Operands are factor keys, without a stage's prefix.
+- **A table in `tables` is keyed by the output's levels,** with an entry for every one, so a kind's `scheme-table` lookup (D27, D31) always finds a value.
+- **`migration`** holds `map`: for a factor or the output, each old value and the value it suggests in this version.
+- **`.schemes.yml`** is validated in its JSON form, where `tier-labels`' keys are the strings `"1"` to `"5"`. Each scheme in it matches the meta-schema, and each scheme and version appears once.
+
+**Rules that compare one part of a scheme with another,** each with a code (all errors): `undeclared-scheme-reference`, `invalid-scale`, `invalid-stage` and `annotation-in-method`, which are new, and `invalid-operation`, `incomplete-table` and `undeclared-value`, which D31 defined and which now apply to schemes as well. A scheme that fails the meta-schema reports `scheme-schema`. A `.schemes.yml` that fails its schema, or holds a scheme version twice, reports `invalid-schemes-file`.
+
+- **`invalid-scale`:** a scale's values don't repeat. Every output level has a tier, and only output levels carry a tier or `guidance`.
+- **`invalid-stage`:** stage names don't repeat. The first stage isn't optional, and assesses no modifier, since a modifier only adjusts a later stage. Every factor is assessed in some stage. A method reads only factors assessed by its stage or an earlier one, since values carry over and nothing comes before the first stage.
+- **The fixtures:** `fixtures/schemes/` holds three valid schemes, including the page's `generic-5x5` in full, and an invalid one for each rule. CI checks that each gives exactly its expected codes. It also checks every scheme in `schemes/` against the meta-schema and the rules, and that versions run from 1 without gaps.
+
+**What the peers must change:** nothing beyond D21 and D27. Sullivan writes `.schemes.yml` in this shape, and an implementation that checks schemes reports these codes.
+
+### D33. The graph schema, gaps in the graph, and `case.yml` (RAT-252)
+
+Writing `schemas/graph.schema.json` and `schemas/case.schema.json` settled these, beside D17, D18 and D28.
+
+**An artefact without a usable `uid` is keyed `path:<path>`.** D28 keyed every artefact by its `uid`, but some have none that can serve.
+- **Why it's needed:** every 1.1 artefact written before `uid` was required lacks one. A graph must still give such a file a node and a deterministic key.
+- **The cases:** a missing `uid` (`missing-uid`), a malformed one (`malformed-identity`), or one shared with another file (`duplicate-uid`).
+- **A shared `uid`** happens only when someone copies a file by hand and leaves its `uid` as it was. Every file that shares it is keyed by its path, so no file wins by accident, and the repository's `duplicate-uid` issue lists them.
+- **This refines D28.** Everything that points at such an artefact uses its path key, a placeholder's `pending:<holder key>/…` included.
+
+**Smaller points:**
+- **An ambiguous reference has no edge,** only the issue on the artefact that holds it. The graph doesn't guess which of two artefacts with one ID is meant.
+- **A repository's issue carries `paths`,** the files it concerns, sorted, so an issue like `duplicate-uid` says where to look.
+- **`derived-from`** goes to the node keyed by the source's `uid` if there is one, and otherwise to `external:<uid>`. A source whose `uid` is shared is in that second case, and the `duplicate-uid` issue already flags it.
+- **What the graph schema checks:** each kind of node's keys, closed to others except `x-` keys, at the top and on a node only. A lineage edge is always `derived-from`, and a request edge `raised-for` or `completed-artefact`. Order can't be checked by a schema: the `graph/` fixtures check it.
+
+**`case.yml`.**
+- **Its keys:** `operation`, `description`, `definitions`, `schemes`, `fixed`, `input` and `expect`.
+- **Operations:** the seven writer operations, plus `allocate-id`, `resolve`, `derive`, `graph`, `check-definition`, `check-scheme`, `check-project-file` and `check-request`. Each operation requires its own inputs.
+- **`fixed`** holds `today`, the `uids` to take in order, the `provenance` values and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin, so owner-only cases need no key of their own.
+- **`input`:**
+  - the repository is `repo/` by default, and every path is relative to the case's directory;
+  - `guard` defaults to the input file's own hash, so only a `conflict` case gives one;
+  - `derive` takes a `method` in the catalogue's form and the `values` it reads.
+- **`expect`:**
+  - `result` is `ok` or `refused`, and is required for the writer operations;
+  - `files` is a directory of every file written, and nothing else in the repository may change;
+  - `value` is for `allocate-id`, `resolve` and `derive`, and `graph` names a JSON file;
+  - `issues` is always given, compared in any order by code, level and, where a case gives one, `path`.
+- **A graph fixture's expected graph** comes from the reference implementation and is reviewed (D18), so none is written by hand here. The schema is checked against a sample in the checks instead.
+
+**What the peers must change:**
+- **The Workbench:** key an artefact without a usable `uid` by its path, and draw no edge for an ambiguous reference.
+- **Every implementation's runner:** read `case.yml` in this shape.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D29). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D33). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

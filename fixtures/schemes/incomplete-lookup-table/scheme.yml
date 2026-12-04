@@ -1,0 +1,29 @@
+scheme: simple-3x3
+version: 1
+label: Simple 3×3 matrix
+description: A three-by-three likelihood and impact matrix, banded by their product.
+scales:
+  three:
+    levels:
+    - {value: 1, label: Low}
+    - {value: 2, label: Medium}
+    - {value: 3, label: High}
+  rating:
+    levels:
+    - {value: low, label: Low, tier: 1}
+    - {value: medium, label: Medium, tier: 3}
+    - {value: high, label: High, tier: 5}
+factors:
+  likelihood: {scale: three, role: input}
+  impact: {scale: three, role: input}
+stages:
+- {name: inherent, assess: [likelihood, impact]}
+output:
+  field: rating
+  scale: rating
+  method:
+    lookup:
+      keys: [likelihood, impact]
+      table:
+        1: {1: low, 2: low, 3: medium}
+        2: {1: low, 2: medium, 3: high}

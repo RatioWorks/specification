@@ -1,0 +1,110 @@
+kind: requirement
+version: 2
+owner: needs
+label: Requirement
+label-plural: Requirements
+description: >-
+  Something the solution must do or be. A good requirement is testable,
+  and says who needs it.
+types: {FR: functional, NFR: non-functional}
+type-field: type
+folders: {FR: functional, NFR: non-functional}
+summary-fields: [status, priority, owner]
+change-log: true
+required: [title, type, status, owner]
+fields:
+  title:
+    type: string
+    title: Title
+  type:
+    type: string
+    enum: [functional, non-functional]
+    labels: {functional: Functional, non-functional: Non-functional}
+  status:
+    type: string
+    enum: [draft, proposed, approved, verified, rejected]
+  owner:
+    type: string
+    manual-review: true
+  priority:
+    type: string
+    enum: [must, should, could, wont]
+    labels: {must: Must, should: Should, could: Could, wont: "Won't"}
+  effort:
+    type: integer
+    enum: [1, 2, 3]
+  value:
+    type: integer
+    enum: [1, 2, 3]
+  score:
+    type: integer
+    derived:
+      lookup:
+        keys: [effort, value]
+        table:
+          1: {1: 2, 2: 4, 3: 6}
+          2: {1: 1, 2: 3, 3: 5}
+          3: {1: 0, 2: 2, 3: 4}
+    stored: true
+  review-date:
+    type: string
+    format: date
+    default: {date-offset: {from: today, interval: P6M}}
+  tags:
+    type: array
+    items: {type: string}
+    uniqueItems: true
+  acceptance:
+    type: array
+    items:
+      type: object
+      properties:
+        given: {type: string}
+        then: {type: string}
+      required: [given, then]
+      additionalProperties: false
+  parents:
+    type: array
+    items: {type: string}
+  related:
+    type: array
+    items: {type: string}
+  stakeholders:
+    type: array
+    items: {type: string}
+    reset-on-copy: true
+  child-count:
+    type: integer
+    derived: {count: {relationship: children, category: active}}
+  description:
+    type: string
+    body: Description
+  rationale:
+    type: string
+    body: Rationale
+    empty-text: _None._
+links:
+  parents: {targets: [requirement]}
+  related: {targets: any}
+  stakeholders: {targets: [stakeholder], placeholders: true}
+lifecycle:
+  starting-status: draft
+  create-statuses: [proposed]
+  categories: {draft: proposed, proposed: proposed, approved: active, verified: done, rejected: retired}
+  transitions:
+    draft:
+    - to: proposed
+    - to: rejected
+    proposed:
+    - to: approved
+      requires: [owner]
+    - to: rejected
+    approved:
+    - to: verified
+      owner-only: true
+migration:
+  rename: {moscow: priority}
+  map: {status: {retired: rejected}}
+  set:
+    review-date: {date-offset: {from: today, interval: P6M}}
+  manual-review: [priority]

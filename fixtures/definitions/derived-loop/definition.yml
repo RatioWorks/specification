@@ -1,0 +1,16 @@
+kind: adr
+version: 1
+owner: chesterton
+label: Architecture decision
+label-plural: Architecture decisions
+description: A decision about the architecture, with its context and its consequences.
+codes: [ADR]
+fields:
+  title:
+    type: string
+  a:
+    type: integer
+    derived: {sum: [b, 1]}
+  b:
+    type: integer
+    derived: {sum: [a, 1]}

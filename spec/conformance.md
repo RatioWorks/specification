@@ -16,6 +16,7 @@ fixtures/
   resolve/          reference + repository → path, or an issue
   derive/           fields → the value each operation gives
   definitions/      valid and invalid definitions
+  schemes/          valid and invalid assessment schemes
   artefacts/        definition + artefact → valid, or which issues
   graph/            repository → graph
   project-files/    project files, valid and invalid
@@ -30,6 +31,35 @@ fixtures/
 
 A case names the operation, its inputs, and the expected result: either the expected files, or the issues expected. Its schema is `schemas/case.schema.json`.
 
+```yaml
+operation: transition
+description: A move the lifecycle doesn't allow is refused, and nothing is written.
+definitions: [requirement@1]
+fixed:
+  today: '2026-12-05'
+  provenance: {plugin: needs v0.2.0, architect: Jane Citizen, session: 2026-12-05-0930}
+input:
+  file: requirements/functional/FR-0042-approve-purchase-requisition.md
+  status: verified
+expect:
+  result: refused
+  issues:
+  - {code: disallowed-transition, level: error}
+```
+
+| Key | What it holds |
+| -- | -- |
+| `operation` | The writer operation, or `allocate-id`, `resolve`, `derive`, `graph`, `check-definition`, `check-scheme`, `check-project-file` or `check-request` |
+| `description` | What the case shows, in a sentence |
+| `definitions`, `schemes` | The definitions and schemes it uses, as `<name>@<n>` |
+| `fixed` | `today`, the `uids` to take in order, the `provenance` values, and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin |
+| `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run |
+| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, `resolve` and `derive`), `graph` (a JSON file), and `issues`, always |
+
+- **Paths are relative to the case's directory.**
+- **Only the files under `files` may change.** Any other change to the repository fails the case.
+- **Issues are compared in any order,** by code, level and, where the case gives one, `path`.
+
 - **Issues are compared by code and level, never by message.** The codes are in `issues.yml`, and each implementation words its messages its own way. A graph's issues use the same codes.
 - **A case fixes everything that would otherwise vary between runs:** the clock (`today`), the source of new `uid`s, and the provenance values (the plugin and its version, the writer, `architect`, `session`). A runner passes them to the writer, so every writer must accept them ([writer-operations.md](writer-operations.md#the-contract-every-operation-shares)).
 - **Expected files are compared byte for byte**, except graphs, which are compared as parsed JSON in their defined order ([graph.md](graph.md#comparing-graphs)).
@@ -38,6 +68,28 @@ A case names the operation, its inputs, and the expected result: either the expe
 ### Runners
 
 Each implementation writes its own runner. It reads each `case.yml`, sets up the inputs, runs the operation with the fixed values, and compares the result. An implementation that doesn't implement an operation skips its cases, and says so: it conforms for what it implements.
+
+## Issues
+
+Every issue an implementation reports, whether it's checking a file, refusing an operation or building a graph, has a code from `issues.yml`, at the root of this repository. Its schema is `schemas/issues.schema.json`.
+
+```yaml
+issues:
+  broken-reference:
+    level: warning
+    page: identity.md
+    summary: A reference resolves to nothing. The target may still be in flight.
+```
+
+| Level | Meaning |
+| -- | -- |
+| `error` | The file is invalid, or the operation is refused |
+| `warning` | Reported, but the file is still read, and a write isn't refused for it |
+| `info` | For the person's information. Nothing is wrong |
+
+- **Each code has exactly one level,** so a code always means the same thing to a fixture.
+- **`page`** names the page that defines the code. **`summary`** says what it means, for people reading the file. It isn't the message an implementation shows: each one words its own.
+- **A new code is a change to the specification,** made with the page that defines it.
 
 ## The sample repository
 
@@ -69,6 +121,7 @@ CI in this repository checks only that the specification agrees with itself:
 
 - the register's page matches its data, and the register matches each kind's newest definition;
 - every definition passes the definition meta-schema, and every scheme the scheme meta-schema;
+- `issues.yml` and `relationships.yml` match their schemas, every issue code is named on its page, and wherever a page gives a code's level, it's the level in `issues.yml`;
 - every `case.yml` matches its schema, every expected file parses, every issue code is in `issues.yml`, and every definition a case names exists;
 - every relative link in the pages resolves.
 

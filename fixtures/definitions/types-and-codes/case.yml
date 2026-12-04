@@ -1,0 +1,7 @@
+operation: check-definition
+description: A kind has types or a single code, never both.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

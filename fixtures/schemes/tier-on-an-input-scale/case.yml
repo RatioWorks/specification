@@ -1,0 +1,7 @@
+operation: check-scheme
+description: Only the output's levels carry tiers.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: invalid-scale, level: error}

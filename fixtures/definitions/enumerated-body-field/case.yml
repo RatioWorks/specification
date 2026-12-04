@@ -1,0 +1,7 @@
+operation: check-definition
+description: A body field holds Markdown text, so it can't be an enum.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

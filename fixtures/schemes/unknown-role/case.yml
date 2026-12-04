@@ -1,0 +1,7 @@
+operation: check-scheme
+description: A factor's role is input, modifier or annotation.
+input:
+  scheme: scheme.yml
+expect:
+  issues:
+  - {code: scheme-schema, level: error}

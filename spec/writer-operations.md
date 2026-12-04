@@ -14,7 +14,7 @@ A writer that isn't the kind's owner, such as the Workbench, counts as the owner
 6. **Issues come back as codes** from `issues.yml`, each with its level. Each implementation words its messages its own way.
 7. **`manual-review` fields need a confirmation.** An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it (`unconfirmed-field`). In the Workbench, the person editing is the confirmer, and a model's proposal is confirmed when someone accepts it. A plugin asks the architect.
 
-**An artefact at an older definition version** is refused by every operation but `migrate` and `check`, and one at a newer version, or of a kind the writer has no definition for, by every operation but `check` ([versions.md](versions.md)).
+**An artefact at an older definition version** is refused by every operation but `migrate` and `check` (`requires-migration`), and one at a newer version, or of a kind the writer has no definition for, by every operation but `check` (`unsupported-definition`) ([versions.md](versions.md)).
 
 ## The operations
 
@@ -30,7 +30,7 @@ Writes a new artefact of a kind.
 
 Changes fields of an existing artefact. Body fields are fields, so `update` covers them too.
 
-- **Checks:** the artefact is at the current definition version. No change to identity, `kind`, derived values or the lifecycle field. The result is valid.
+- **Checks:** the artefact is at the current definition version. No change to identity, `kind`, derived values or the lifecycle field (`immutable-field`). The result is valid.
 - **Writes:** targeted edits only ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). A field set to `null` is removed. Stored derived values are recomputed when their inputs change. The top heading is rewritten when the title changes, if it still matches the form it was generated in. `updated` and `updated-by`. A change-log row.
 - A kind with no declared body fields has one implicit body field, holding the whole body except the top heading and the change log. Free text between declared sections isn't editable by any operation.
 
@@ -38,7 +38,7 @@ Changes fields of an existing artefact. Body fields are fields, so `update` cove
 
 Moves an artefact's lifecycle field to another status. It's the only operation that changes the lifecycle field ([definitions.md](definitions.md#the-lifecycle)).
 
-- **Checks:** the target status is declared, and the move is allowed from the current one. The fields the transition requires are present. The move isn't owner-only, unless the writer is the owner.
+- **Checks:** the target status is declared (`undeclared-status`), and the move is allowed from the current one (`disallowed-transition`). The fields the transition requires are present (`missing-transition-field`). The move isn't owner-only, unless the writer is the owner (`owner-only`).
 - **Writes:** the lifecycle field, the required fields, `updated` and `updated-by`, and a change-log row.
 
 ### `link` and `unlink`
@@ -52,7 +52,7 @@ Add a reference to a link field, or take one away. A placeholder is added to, or
 
 Moves an artefact to a newer definition version, or to a new assessment scheme version ([versions.md](versions.md#migrations)).
 
-- **Checks:** the declared migration steps exist for every version in between. No step is owner-only, unless the writer is the owner.
+- **Checks:** the declared migration steps exist for every version in between. No step is owner-only, unless the writer is the owner (`owner-only`).
 - **Writes:** each step in turn, then `updated-by.definition` (or the entry in `schemes`) set to the new version. `updated`, and a change-log row. The result lists the `manual-review` fields to confirm.
 
 ### `copy`
@@ -60,7 +60,7 @@ Moves an artefact to a newer definition version, or to a new assessment scheme v
 Makes a new artefact from an existing one, in this project or another ([the copy rule](identity.md#the-copy-rule)).
 
 - **Checks:** the source has a valid `uid`.
-- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped and reported. A fresh change log, starting with the copy's row.
+- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped and reported (`link-dropped`). A fresh change log, starting with the copy's row.
 - **Side effects:** the ID counter, and `_format.md`.
 
 ### `check`

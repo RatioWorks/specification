@@ -1,0 +1,7 @@
+operation: check-definition
+description: A link field is declared in fields as well as in links.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: undeclared-field-reference, level: error}

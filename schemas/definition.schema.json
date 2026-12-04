@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/definition-2.0.schema.json",
+  "title": "A kind's definition, version 2.0",
+  "description": "The meta-schema for kinds/<kind>/<n>.yml. It checks a definition's shape. The rules that compare one part of a definition with another are in spec/definitions.md, \"When a definition is invalid\".",
+  "type": "object",
+  "required": ["kind", "version", "owner", "label", "label-plural", "description", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {"$ref": "#/$defs/name"},
+    "version": {"type": "integer", "minimum": 1},
+    "owner": {"$ref": "#/$defs/name"},
+    "label": {"$ref": "#/$defs/text"},
+    "label-plural": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "types": {
+      "description": "Each ID code mapped to its type name.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/code"},
+      "additionalProperties": {"$ref": "#/$defs/name"}
+    },
+    "codes": {
+      "description": "The kind's one ID code, for a kind with no types.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {"$ref": "#/$defs/code"}
+    },
+    "type-field": {"$ref": "#/$defs/name"},
+    "folders": {
+      "description": "Each ID code mapped to its type folder under the kind's directory.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/code"},
+      "additionalProperties": {"$ref": "#/$defs/name"}
+    },
+    "title-field": {"$ref": "#/$defs/name"},
+    "summary-fields": {"$ref": "#/$defs/names"},
+    "change-log": {"type": "boolean"},
+    "required": {"$ref": "#/$defs/names"},
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/fieldName"},
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    },
+    "links": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/fieldName"},
+      "additionalProperties": {"$ref": "#/$defs/link"}
+    },
+    "lifecycle": {"$ref": "#/$defs/lifecycle"},
+    "assessments": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/assessment"}
+    },
+    "migration": {"$ref": "#/$defs/migration"}
+  },
+  "oneOf": [
+    {"required": ["types"]},
+    {"required": ["codes"]}
+  ],
+  "dependentRequired": {
+    "types": ["type-field"],
+    "type-field": ["types"],
+    "folders": ["types"]
+  },
+  "$defs": {
+    "name": {
+      "description": "A kebab-case name.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "names": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
+    },
+    "text": {"type": "string", "minLength": 1},
+    "code": {"type": "string", "pattern": "^[A-Z]+$"},
+    "fieldName": {
+      "description": "A field's name: kebab-case, not an envelope key, and not ending in -pending, which is reserved for placeholders.",
+      "allOf": [
+        {"$ref": "#/$defs/name"},
+        {"not": {"enum": ["provenance", "id", "uid", "project-id", "derived-from", "kind", "created", "updated", "updated-by", "schemes", "derived"]}},
+        {"not": {"pattern": "-pending$"}}
+      ]
+    },
+    "status": {"type": "string", "minLength": 1},
+    "category": {"enum": ["proposed", "active", "done", "retired"]},
+    "duration": {
+      "description": "An ISO 8601 interval of whole days, weeks, months or years.",
+      "type": "string",
+      "pattern": "^P(?=[0-9])([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?$"
+    },
+
+    "keywords": {
+      "description": "The JSON Schema subset a field may use, apart from type and nesting.",
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": ["string", "integer", "number"]}
+        },
+        "format": {"const": "date"},
+        "pattern": {"type": "string"},
+        "minLength": {"type": "integer", "minimum": 0},
+        "maxLength": {"type": "integer", "minimum": 0},
+        "minimum": {"type": "number"},
+        "maximum": {"type": "number"},
+        "minItems": {"type": "integer", "minimum": 0},
+        "maxItems": {"type": "integer", "minimum": 0},
+        "uniqueItems": {"type": "boolean"},
+        "required": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      },
+      "if": {"required": ["format"]},
+      "then": {"properties": {"type": {"const": "string"}}}
+    },
+    "leaf": {
+      "description": "A value inside a nested map or list: a scalar only.",
+      "type": "object",
+      "required": ["type"],
+      "$ref": "#/$defs/keywords",
+      "properties": {
+        "type": {"enum": ["string", "integer", "number", "boolean"]}
+      },
+      "unevaluatedProperties": false
+    },
+    "nested": {
+      "description": "A map's values or a list's items, one level down: these may be maps or lists of scalars.",
+      "type": "object",
+      "required": ["type"],
+      "$ref": "#/$defs/keywords",
+      "properties": {
+        "type": {"enum": ["string", "integer", "number", "boolean", "array", "object"]},
+        "items": {"$ref": "#/$defs/leaf"},
+        "properties": {"type": "object", "additionalProperties": {"$ref": "#/$defs/leaf"}},
+        "additionalProperties": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/leaf"}]}
+      },
+      "unevaluatedProperties": false
+    },
+    "field": {
+      "description": "A field's schema, in the subset, with the keys the specification adds.",
+      "type": "object",
+      "required": ["type"],
+      "$ref": "#/$defs/keywords",
+      "properties": {
+        "type": {"enum": ["string", "integer", "number", "boolean", "array", "object"]},
+        "items": {"$ref": "#/$defs/nested"},
+        "properties": {"type": "object", "additionalProperties": {"$ref": "#/$defs/nested"}},
+        "additionalProperties": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/nested"}]},
+        "body": {"$ref": "#/$defs/text"},
+        "empty-text": {"$ref": "#/$defs/text"},
+        "labels": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/text"}
+        },
+        "manual-review": {"type": "boolean"},
+        "default": {"$ref": "#/$defs/default"},
+        "derived": {"$ref": "#/$defs/operation"},
+        "stored": {"type": "boolean"},
+        "owner-only": {"type": "boolean"},
+        "reset-on-copy": {"type": "boolean"}
+      },
+      "unevaluatedProperties": false,
+      "dependentRequired": {
+        "empty-text": ["body"],
+        "stored": ["derived"]
+      },
+      "allOf": [
+        {
+          "description": "A body field holds Markdown text: a string, never an enum.",
+          "if": {"required": ["body"]},
+          "then": {
+            "properties": {"type": {"const": "string"}},
+            "not": {"anyOf": [{"required": ["enum"]}, {"required": ["derived"]}]}
+          }
+        },
+        {
+          "description": "A value is either derived or defaulted, never both.",
+          "not": {"required": ["derived", "default"]}
+        }
+      ]
+    },
+
+    "link": {
+      "type": "object",
+      "required": ["targets"],
+      "additionalProperties": false,
+      "properties": {
+        "relationship": {"$ref": "#/$defs/name"},
+        "targets": {
+          "oneOf": [
+            {"const": "any"},
+            {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}}
+          ]
+        },
+        "placeholders": {"type": "boolean"}
+      },
+      "if": {"required": ["placeholders"], "properties": {"placeholders": {"const": true}}},
+      "then": {
+        "description": "Only a link field with exactly one target kind may allow placeholders.",
+        "properties": {"targets": {"type": "array", "maxItems": 1}}
+      }
+    },
+
+    "lifecycle": {
+      "type": "object",
+      "required": ["starting-status"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {"$ref": "#/$defs/name"},
+        "starting-status": {"$ref": "#/$defs/status"},
+        "create-statuses": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/status"}},
+        "categories": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/category"}
+        },
+        "transitions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["to"],
+              "additionalProperties": false,
+              "properties": {
+                "to": {"$ref": "#/$defs/status"},
+                "requires": {"$ref": "#/$defs/names"},
+                "owner-only": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "assessment": {
+      "type": "object",
+      "required": ["requires"],
+      "additionalProperties": false,
+      "properties": {
+        "requires": {
+          "type": "object",
+          "required": ["factors", "output"],
+          "additionalProperties": false,
+          "properties": {
+            "factors": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
+            "output": {"$ref": "#/$defs/name"},
+            "first-stage": {"$ref": "#/$defs/name"}
+          }
+        }
+      }
+    },
+
+    "migration": {
+      "description": "How to reach this version from the one before. See spec/versions.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rename": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/name"},
+          "additionalProperties": {"$ref": "#/$defs/fieldName"}
+        },
+        "remove": {"$ref": "#/$defs/names"},
+        "map": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/fieldName"},
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {"type": ["string", "integer", "number", "boolean"]}
+          }
+        },
+        "set": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/fieldName"},
+          "additionalProperties": {"$ref": "#/$defs/default"}
+        },
+        "manual-review": {"$ref": "#/$defs/names"},
+        "owner-only": {"type": "boolean"}
+      }
+    },
+
+    "default": {
+      "description": "A constant, or an operation: a map with one key, where that key is an operation's name.",
+      "if": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "propertyNames": {"enum": ["lookup", "count", "date-offset", "via", "product", "sum", "weighted", "max", "thresholds"]}
+      },
+      "then": {"$ref": "#/$defs/operation"}
+    },
+    "operand": {
+      "description": "A field name (or today, where a date is wanted), a number, or an operation.",
+      "oneOf": [
+        {"$ref": "#/$defs/name"},
+        {"type": "number"},
+        {"$ref": "#/$defs/operation"}
+      ]
+    },
+    "operation": {
+      "description": "One operation from the catalogue in spec/definitions.md, \"Derived values\".",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "lookup": {
+          "type": "object",
+          "required": ["keys"],
+          "additionalProperties": false,
+          "properties": {
+            "keys": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
+            "table": {"type": "object", "minProperties": 1},
+            "scheme-table": {
+              "type": "object",
+              "required": ["assessment", "table"],
+              "additionalProperties": false,
+              "properties": {
+                "assessment": {"$ref": "#/$defs/name"},
+                "table": {"$ref": "#/$defs/name"}
+              }
+            }
+          },
+          "oneOf": [
+            {"required": ["table"]},
+            {"required": ["scheme-table"]}
+          ]
+        },
+        "count": {
+          "type": "object",
+          "required": ["relationship"],
+          "additionalProperties": false,
+          "properties": {
+            "relationship": {"$ref": "#/$defs/name"},
+            "category": {"$ref": "#/$defs/category"}
+          }
+        },
+        "date-offset": {
+          "type": "object",
+          "required": ["from", "interval"],
+          "additionalProperties": false,
+          "properties": {
+            "from": {"oneOf": [{"$ref": "#/$defs/name"}, {"$ref": "#/$defs/operation"}]},
+            "interval": {"oneOf": [{"$ref": "#/$defs/duration"}, {"$ref": "#/$defs/operation"}]}
+          }
+        },
+        "via": {
+          "type": "object",
+          "required": ["link", "field"],
+          "additionalProperties": false,
+          "properties": {
+            "link": {"$ref": "#/$defs/name"},
+            "field": {"$ref": "#/$defs/name"}
+          }
+        },
+        "product": {"$ref": "#/$defs/operands"},
+        "sum": {"$ref": "#/$defs/operands"},
+        "max": {"$ref": "#/$defs/operands"},
+        "weighted": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/name"},
+          "additionalProperties": {"type": "number"}
+        },
+        "thresholds": {
+          "type": "object",
+          "required": ["of", "bands"],
+          "additionalProperties": false,
+          "properties": {
+            "of": {"$ref": "#/$defs/operand"},
+            "bands": {
+              "description": "Each band's name mapped to its lower bound, in ascending order.",
+              "type": "object",
+              "minProperties": 2,
+              "additionalProperties": {"type": "number"}
+            }
+          }
+        }
+      }
+    },
+    "operands": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/operand"}
+    }
+  }
+}

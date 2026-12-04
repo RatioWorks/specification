@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/relationships-2.0.schema.json",
+  "title": "The relationship vocabulary, version 2.0",
+  "description": "relationships.yml: each relationship a link field may record. Each gives its inverse or says it's symmetric. See spec/definitions.md, \"Link fields\".",
+  "type": "object",
+  "required": ["version", "relationships"],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "not": {
+        "pattern": "-pending$"
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^2\\.[0-9]+$"
+    },
+    "relationships": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description"],
+        "additionalProperties": false,
+        "properties": {
+          "inverse": {
+            "$ref": "#/$defs/name"
+          },
+          "symmetric": {
+            "const": true
+          },
+          "acyclic": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "oneOf": [
+          {
+            "required": ["inverse"],
+            "not": {"required": ["symmetric"]}
+          },
+          {
+            "required": ["symmetric"],
+            "not": {"required": ["inverse"]}
+          }
+        ],
+        "if": {
+          "required": ["symmetric"]
+        },
+        "then": {
+          "properties": {
+            "acyclic": {"const": false}
+          }
+        }
+      }
+    }
+  }
+}

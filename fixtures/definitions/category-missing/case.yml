@@ -1,0 +1,7 @@
+operation: check-definition
+description: If a kind gives categories, it gives one for every status.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: invalid-lifecycle, level: error}
