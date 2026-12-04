@@ -1117,7 +1117,7 @@ Writing `kinds/<kind>/1.yml` for the eight agreed kinds settled these, beside D9
 - **A field that holds only an inverse is dropped** (D29): `children` (Needs Must) and `superseded-by` (Chesterton).
 - **Free text stays an ordinary field** (D13): `satisfies` and `verified-by` (Needs Must), and Cerberus's `met-by`, which mixes text with references. `stakeholders` is a link field to `stakeholder` that allows placeholders.
 - **Each `description`** comes from the owner's guidance: what the kind is, what makes a good one, and what a request should give.
-- **Turning existing 1.x files into 2.0 artefacts** is each owner's own script. It isn't a `migration` in these definitions, since each starts at version 1.
+- **Turning existing 1.x files into 2.0 artefacts** is each owner's own script. It isn't a `migration` in these definitions, since each starts at version 1. A 1.x file, with no `provenance.definition`, is read at version 1. Every operation but `check` refuses it (`requires-migration`) until the owner's check script brings it up to date with `--fix` (RAT-279).
 
 **Status, confirmation and transitions.**
 - **A status that's a person's decision** is `manual-review` on the lifecycle field, so every change to it carries `confirmed-by`. That holds for every kind except the ACD, whose status isn't a person's decision today. A risk's is, because only a person accepts a risk.
