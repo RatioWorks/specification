@@ -54,7 +54,7 @@ expect:
 | `definitions`, `schemes` | The definitions and schemes it uses, as `<name>@<n>` |
 | `fixed` | `today`, the `uids` to take in order, the `provenance` values, and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin |
 | `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run |
-| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, `resolve` and `derive`), `graph` (a JSON file), `pending` (below), and `issues`, always |
+| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, the ID; for `resolve`, the path of the file found, relative to the repository's root; for `derive`, the value, compared as a number where it's one; `null` for none), `graph` (a JSON file), `pending` (below), and `issues`, always |
 
 - **Paths are relative to the case's directory.** `file` is relative to the repository.
 - **`pending: true`** marks a case whose expected output, `files` or `graph`, isn't written yet: it waits on the reference implementation ([below](#where-expected-outputs-come-from)). A pending case gives neither, but still gives `result` and `issues`, which the specification already fixes. A runner reports it as pending, never as a pass.

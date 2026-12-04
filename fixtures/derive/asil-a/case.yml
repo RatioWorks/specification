@@ -1,0 +1,123 @@
+operation: derive
+description: The output of asil@1, from its own method.
+schemes:
+- asil@1
+input:
+  method:
+    lookup:
+      keys:
+      - impact
+      - likelihood
+      - controllability
+      table:
+        0:
+          0:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          1:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          2:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          3:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          4:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+        1:
+          0:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          1:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          2:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          3:
+            0: qm
+            1: qm
+            2: qm
+            3: a
+          4:
+            0: qm
+            1: qm
+            2: a
+            3: b
+        2:
+          0:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          1:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          2:
+            0: qm
+            1: qm
+            2: qm
+            3: a
+          3:
+            0: qm
+            1: qm
+            2: a
+            3: b
+          4:
+            0: qm
+            1: a
+            2: b
+            3: c
+        3:
+          0:
+            0: qm
+            1: qm
+            2: qm
+            3: qm
+          1:
+            0: qm
+            1: qm
+            2: qm
+            3: a
+          2:
+            0: qm
+            1: qm
+            2: a
+            3: b
+          3:
+            0: qm
+            1: a
+            2: b
+            3: c
+          4:
+            0: qm
+            1: b
+            2: c
+            3: d
+  values:
+    impact: 1
+    likelihood: 3
+    controllability: 3
+expect:
+  value: a
+  issues: []

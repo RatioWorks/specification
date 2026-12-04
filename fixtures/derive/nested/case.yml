@@ -1,0 +1,20 @@
+operation: derive
+description: 'An operand may be another operation: thresholds of a product.'
+input:
+  method:
+    thresholds:
+      of:
+        product:
+        - likelihood
+        - impact
+      bands:
+        low: 1
+        medium: 5
+        high: 10
+        extreme: 17
+  values:
+    likelihood: 4
+    impact: 4
+expect:
+  value: high
+  issues: []

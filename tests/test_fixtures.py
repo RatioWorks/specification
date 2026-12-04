@@ -3,9 +3,10 @@ its inputs and its expected outputs. Pending outputs are reported, and so are co
 
 import json
 import os
+import re
 import unittest
 
-from helpers import REPO_ROOT, files_under, front_matter, load_yaml, schema_validator
+from helpers import REPO_ROOT, evaluate, files_under, front_matter, load_register, load_yaml, schema_validator
 
 FIXTURES = os.path.join(REPO_ROOT, "fixtures")
 ISSUES = load_yaml(os.path.join(REPO_ROOT, "issues.yml"))["issues"]
@@ -93,6 +94,55 @@ class EveryCaseTest(unittest.TestCase):
                 with self.subTest(name):
                     self.skipTest("pending: the expected output waits on the reference implementation (RAT-263)")
 
+
+
+class AnswersTest(unittest.TestCase):
+    """The values the fixtures expect, worked out again from the rules on the pages."""
+
+    def test_each_derive_value(self):
+        for name, folder, case in all_cases():
+            if case["operation"] == "derive":
+                with self.subTest(name):
+                    today = case.get("fixed", {}).get("today")
+                    self.assertEqual(evaluate(case["input"]["method"], case["input"]["values"], today),
+                                     case["expect"]["value"])
+
+    def test_each_derive_case_from_a_scheme_uses_its_method(self):
+        for name, folder, case in all_cases():
+            if case["operation"] == "derive" and case.get("schemes"):
+                scheme, version = case["schemes"][0].split("@")
+                with self.subTest(name):
+                    library = load_yaml(os.path.join(REPO_ROOT, "schemes", scheme, f"{version}.yml"))
+                    self.assertEqual(case["input"]["method"], library["output"]["method"])
+
+    def test_each_allocated_id(self):
+        """identity.md's algorithm: max(counter, highest matching filename in the code's folder) + 1."""
+        register = load_register()
+        configs = {"needs": ".needs.yml", "chesterton": ".chesterton.yml", "whiskey-tango": ".risks.yml",
+                   "cerberus": ".cerberus.yml", "sullivan": ".sullivan.yml"}
+        for name, folder, case in all_cases():
+            if case["operation"] != "allocate-id":
+                continue
+            kind, code = case["input"]["kind"], case["input"]["code"]
+            directory, entry = next((n, d) for n, d in register["directories"].items() if kind in d["kinds"])
+            repo = os.path.join(folder, case["input"].get("repo", "repo"))
+            path = os.path.join(repo, directory, entry["kinds"][kind]["subdirectory"],
+                                entry["kinds"][kind].get("folders", {}).get(code, ""))
+            counter = load_yaml(os.path.join(repo, configs[entry["owner"]]))["id-counters"].get(code, 0)
+            with self.subTest(name):
+                if os.path.exists(path) and not os.path.isdir(path):
+                    self.assertIsNone(case["expect"]["value"])
+                    self.assertEqual([i["code"] for i in case["expect"]["issues"]], ["not-a-folder"])
+                    continue
+                pattern = re.compile(rf"^{re.escape(code)}-(\d+)(-|\.md$)")
+                on_disk = max([int(m.group(1)) for f in (os.listdir(path) if os.path.isdir(path) else [])
+                               if (m := pattern.match(f))], default=0)
+                self.assertEqual(case["expect"]["value"], f"{code}-{max(counter, on_disk) + 1:04d}")
+                self.assertEqual([i["code"] for i in case["expect"]["issues"]],
+                                 ["counter-behind"] if on_disk > counter else [])
+                if "files" in case["expect"]:
+                    saved = load_yaml(os.path.join(folder, case["expect"]["files"], configs[entry["owner"]]))
+                    self.assertEqual(saved["id-counters"][code], max(counter, on_disk) + 1)
 
 class CoverageTest(unittest.TestCase):
     def test_every_issue_code_is_expected_by_some_fixture(self):

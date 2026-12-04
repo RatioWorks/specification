@@ -1,0 +1,12 @@
+operation: allocate-id
+description: A missing folder counts as 0, so the counter decides.
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  files: expected
+  value: FR-0004
+  issues: []

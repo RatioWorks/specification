@@ -1,0 +1,7 @@
+operation: resolve
+description: 'The kind''s directory comes from the project file: base and path, here docs/reqs.'
+input:
+  reference: requirement/FR-0001
+expect:
+  value: docs/reqs/functional/FR-0001-reconcile-bank-accounts.md
+  issues: []

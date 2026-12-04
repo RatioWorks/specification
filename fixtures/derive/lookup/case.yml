@@ -1,0 +1,21 @@
+operation: derive
+description: A value read from a table, one level per key, in the keys' order.
+input:
+  method:
+    lookup:
+      keys:
+      - effort
+      - value
+      table:
+        small:
+          low: could
+          high: must
+        large:
+          low: wont
+          high: should
+  values:
+    effort: large
+    value: high
+expect:
+  value: should
+  issues: []

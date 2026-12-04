@@ -1,0 +1,22 @@
+operation: derive
+description: The output of generic-5x5@1, from its own method.
+schemes:
+- generic-5x5@1
+input:
+  method:
+    thresholds:
+      of:
+        product:
+        - likelihood
+        - impact
+      bands:
+        low: 1
+        medium: 5
+        high: 10
+        extreme: 17
+  values:
+    likelihood: 2
+    impact: 3
+expect:
+  value: medium
+  issues: []

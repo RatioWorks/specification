@@ -1,0 +1,14 @@
+operation: allocate-id
+description: SEC is a code of requirements and of risks. A risk's ID reads the risk's counter and folder only.
+fixed:
+  provenance:
+    plugin: whiskey-tango v0.3.0
+input:
+  kind: risk
+  code: SEC
+expect:
+  files: expected
+  value: SEC-0003
+  issues:
+  - code: counter-behind
+    level: info

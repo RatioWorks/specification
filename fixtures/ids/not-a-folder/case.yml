@@ -1,0 +1,13 @@
+operation: allocate-id
+description: The code's folder exists but isn't a folder. Nothing is allocated, and nothing changes.
+fixed:
+  provenance:
+    plugin: needs v0.3.0
+input:
+  kind: requirement
+  code: FR
+expect:
+  value: null
+  issues:
+  - code: not-a-folder
+    level: error

@@ -1,0 +1,13 @@
+operation: derive
+description: Each field times its weight, summed. Compared as a number.
+input:
+  method:
+    weighted:
+      cost: 0.25
+      value: 0.75
+  values:
+    cost: 4
+    value: 8
+expect:
+  value: 7
+  issues: []

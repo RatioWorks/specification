@@ -1,0 +1,12 @@
+operation: derive
+description: A date field plus an interval of whole weeks.
+input:
+  method:
+    date-offset:
+      from: raised
+      interval: P2W
+  values:
+    raised: '2026-12-24'
+expect:
+  value: '2027-01-07'
+  issues: []

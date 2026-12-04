@@ -1,0 +1,9 @@
+operation: resolve
+description: 'A reference that doesn''t match the pattern: whitespace in the ID.'
+input:
+  reference: requirement/FR 0001
+expect:
+  value: null
+  issues:
+  - code: malformed-reference
+    level: error

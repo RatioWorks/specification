@@ -3,8 +3,10 @@
 These check only that the spec agrees with itself. No implementation imports them.
 """
 
+import datetime
 import json
 import os
+import re
 import sys
 
 import yaml
@@ -72,3 +74,60 @@ def schema_validator(name):
     schema = load_schema(name)
     jsonschema.Draft202012Validator.check_schema(schema)
     return jsonschema.Draft202012Validator(schema, registry=registry)
+
+
+INTERVAL = re.compile(r"^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$")
+
+
+def add_interval(date, interval):
+    """An ISO 8601 date plus an interval of whole years, months, weeks or days."""
+    years, months, weeks, days = (int(n or 0) for n in INTERVAL.match(interval).groups())
+    month = date.month - 1 + months + 12 * years
+    date = date.replace(year=date.year + month // 12, month=month % 12 + 1)
+    return date + datetime.timedelta(weeks=weeks, days=days)
+
+
+def evaluate(method, values, today=None):
+    """The value an operation gives, as definitions.md defines the catalogue: a check on the fixtures' answers.
+    None when an input is missing."""
+    if not isinstance(method, dict):
+        return values.get(method) if isinstance(method, str) else method
+    (name, arg), = method.items()
+    if name in ("product", "sum", "max"):
+        operands = [evaluate(operand, values, today) for operand in arg]
+        if None in operands:
+            return None
+        if name == "sum":
+            return sum(operands)
+        if name == "max":
+            return max(operands)
+        result = 1
+        for operand in operands:
+            result *= operand
+        return result
+    if name == "weighted":
+        if any(field not in values for field in arg):
+            return None
+        return sum(values[field] * weight for field, weight in arg.items())
+    if name == "thresholds":
+        value, band = evaluate(arg["of"], values, today), None
+        if value is None:
+            return None
+        for band_name, bound in arg["bands"].items():
+            if value >= bound:
+                band = band_name
+        return band
+    if name == "lookup":
+        table = arg["table"]
+        for key in arg["keys"]:
+            if values.get(key) not in table:
+                return None
+            table = table[values[key]]
+        return table
+    if name == "date-offset":
+        start = today if arg["from"] == "today" else values.get(arg["from"])
+        interval = evaluate(arg["interval"], values, today) if isinstance(arg["interval"], dict) else arg["interval"]
+        if start is None or interval is None:
+            return None
+        return add_interval(datetime.date.fromisoformat(start), interval).isoformat()
+    raise ValueError(f"an operation these checks can't evaluate: {name}")

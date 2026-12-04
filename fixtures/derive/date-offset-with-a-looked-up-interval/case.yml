@@ -1,0 +1,20 @@
+operation: derive
+description: The interval may come from an operation, here a lookup.
+fixed:
+  today: '2026-12-05'
+input:
+  method:
+    date-offset:
+      from: today
+      interval:
+        lookup:
+          keys:
+          - rating
+          table:
+            low: P12M
+            high: P1Y
+  values:
+    rating: high
+expect:
+  value: '2027-12-05'
+  issues: []

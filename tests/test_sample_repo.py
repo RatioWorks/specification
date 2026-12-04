@@ -10,7 +10,7 @@ import os
 import re
 import unittest
 
-from helpers import PROJECT_FILE, REPO_ROOT, front_matter, load_yaml, schema_validator
+from helpers import PROJECT_FILE, REPO_ROOT, evaluate, front_matter, load_yaml, schema_validator
 
 REPO = os.path.join(REPO_ROOT, "fixtures", "sample-repo", "repo")
 KINDS = os.path.join(REPO_ROOT, "kinds")
@@ -48,34 +48,6 @@ def definitions():
         versions = sorted(os.listdir(os.path.join(KINDS, kind)))
         found[kind] = load_yaml(os.path.join(KINDS, kind, versions[-1]))
     return found
-
-
-def evaluate(method, values):
-    """The scheme operations a sample's method uses, as assessment-schemes.md defines them."""
-    if not isinstance(method, dict):
-        return values.get(method) if isinstance(method, str) else method
-    (name, arg), = method.items()
-    if name == "product":
-        result = 1
-        for operand in arg:
-            result *= evaluate(operand, values)
-        return result
-    if name == "sum":
-        return sum(evaluate(operand, values) for operand in arg)
-    if name == "max":
-        return max(evaluate(operand, values) for operand in arg)
-    if name == "thresholds":
-        value, band = evaluate(arg["of"], values), None
-        for name_, bound in arg["bands"].items():
-            if value >= bound:
-                band = name_
-        return band
-    if name == "lookup":
-        table = arg["table"]
-        for key in arg["keys"]:
-            table = table[values[key]]
-        return table
-    raise AssertionError(f"the sample uses an operation these checks don't read: {name}")
 
 
 class Sample:

@@ -1,0 +1,7 @@
+operation: resolve
+description: FR-1000 names FR-1000-<slug>.md, never FR-10000-<slug>.md.
+input:
+  reference: requirement/FR-1000
+expect:
+  value: requirements/functional/FR-1000-post-accruals.md
+  issues: []

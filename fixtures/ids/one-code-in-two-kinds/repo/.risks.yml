@@ -1,0 +1,4 @@
+# The plugin's own config.
+id-counters:
+  TECH: 4
+  SEC: 1
