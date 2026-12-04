@@ -22,5 +22,5 @@ input:
   reference: adr/ADR-0003
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

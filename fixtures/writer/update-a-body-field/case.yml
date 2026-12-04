@@ -22,5 +22,5 @@ input:
     rationale: A rerun from the start takes most of a day.
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

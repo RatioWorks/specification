@@ -22,5 +22,5 @@ input:
   pending: Group treasurer
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

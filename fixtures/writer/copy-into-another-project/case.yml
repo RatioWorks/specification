@@ -24,7 +24,7 @@ input:
   destination: destination
 expect:
   result: ok
-  pending: true
+  files: expected
   issues:
   - code: link-dropped
     level: info

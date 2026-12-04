@@ -34,5 +34,5 @@ input:
     statement: The controller can see, for each entity, which close steps are done.
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []
