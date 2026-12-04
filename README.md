@@ -1,42 +1,69 @@
-# The Ratioworks family specification
+# The Ratio specification
 
-**Version 2.0, draft.** Not in force: version 1.1 is, at the [`v1.1` tag](https://github.com/RatioWorks/specification/tree/v1.1). Version 2.0 is released when the reference implementation, Needs Must, passes its fixtures. The project file's `version` is the version of the specification that introduced its keys (see [versioning](spec/project-file.md#versioning)).
+**Version 2.0, draft.** Not in force: version 1.1 is, at the [`v1.1` tag](https://github.com/RatioWorks/specification/tree/v1.1). Version 2.0 is released when the reference implementation, Needs Must, passes its fixtures. The project file's `version` is the version of the specification that introduced its keys ([versions.md](spec/versions.md)).
 
-**Status.** First issue, 30 Nov 2026 (RAT-188). It replaces the Linear document *Cerberus: interop, identity and request conventions*, which was its seed, and takes identity from *Document ID mechanism* (Needs Must). Where they differ from this specification, this specification wins.
+The Ratio plugins (Needs Must, Chesterton, Whiskey Tango, Cerberus, Ludgate, Armageddon, Soap Dispenser and Sullivan) and the Workbench share one project repository of Markdown artefacts with YAML front matter. This specification is what they agree on. No implementation owns it: it holds prose, data and fixtures, and no code. Why each rule is as it is, is recorded in [docs/decisions.md](docs/decisions.md).
 
-The plugins of the Ratioworks family (Needs Must, Chesterton, Whiskey Tango, Cerberus, Ludgate, Armageddon, Soap Dispenser and Sullivan) share one project repository. This specification is what they agree on. Each plugin works on its own and needs to build in only three things from it:
+**History.** First issued in Sullivan on 30 Nov 2026 (RAT-188), replacing the Linear document *Cerberus: interop, identity and request conventions*, and taking identity from Needs Must's *Document ID mechanism*. Moved to this repository at version 1.1. Version 2.0 comes from reconciling the plugins with the Workbench's artefact model.
 
-1. how to read the project file, `.project.yml` ([project-file.md](spec/project-file.md))
-2. the identity and reference conventions ([identity.md](spec/identity.md))
-3. the request header ([requests.md](spec/requests.md))
+## What an implementation builds in
 
-Everything else a plugin learns from the project file as data, or from the formats that other plugins publish ([formats.md](spec/formats.md)).
+Every implementation, plugin or Workbench, Python or TypeScript, builds in:
+
+1. **the project file**: how to read it, and where each kind lives ([project-file.md](spec/project-file.md));
+2. **identity and references**: identity fields, ID allocation and qualified references ([identity.md](spec/identity.md));
+3. **reading definitions**: each kind's definition, as data ([definitions.md](spec/definitions.md)).
+
+A **writer** also builds in serialisation ([serialisation.md](spec/serialisation.md)), provenance ([provenance.md](spec/provenance.md)) and the writer operations ([writer-operations.md](spec/writer-operations.md)), and passes the fixtures for them ([conformance.md](spec/conformance.md)). A plugin that asks another domain for an artefact writes a request ([requests.md](spec/requests.md)). A tool that indexes the repository produces the graph ([graph.md](spec/graph.md)).
+
+Everything else, an implementation learns as data: from the project file, the register, each kind's definition and the assessment schemes.
 
 ## Contents
 
+**The repository and the project**
+
 | Document | What it covers |
 | -- | -- |
-| [repository.md](spec/repository.md) | The repository model, its five rules, and local materialisations |
+| [repository.md](spec/repository.md) | The repository model and its five rules, computing a path, ownership, materialisations, data files, the files at the root, and `working/` |
+| [project-file.md](spec/project-file.md) | The project file: its keys, how it's created and edited, versioning, 1.x project files, plugin configs and migration |
 | [register.md](register.md) | The default register of directories and kinds, and who owns them. The data is in [register.yml](register.yml) |
-| [project-file.md](spec/project-file.md) | The project file: its keys, how it's created and edited, precedence, versioning and migration |
-| [identity.md](spec/identity.md) | `id`, `uid`, `project-id`, `derived-from` and `kind`, ID allocation, the copy rule and references |
+| [requests.md](spec/requests.md) | `working/`, request files and their fixed header, the request lifecycle, and requests in a graph |
+
+**Artefacts**
+
+| Document | What it covers |
+| -- | -- |
+| [identity.md](spec/identity.md) | `id`, `uid`, `project-id`, `derived-from` and `kind`, ID allocation, the copy rule, and references |
 | [provenance.md](spec/provenance.md) | The provenance block, `updated-by`, and an artefact's version |
-| [serialisation.md](spec/serialisation.md) | How front matter and body are written: parsing the same in YAML 1.1 and 1.2, updates that change only what's changing, the canonical form, the top heading and body fields |
-| [requests.md](spec/requests.md) | `working/`, request files and their fixed header, and the request lifecycle |
-| [definitions.md](spec/definitions.md) | Each kind's definition: its keys, the envelope, fields and the schema subset, body fields, common fields, enumerated fields and the lifecycle, link fields and placeholders, derived values, defaults and assessments |
-| [assessment-schemes.md](spec/assessment-schemes.md) | Assessment schemes: scales, factors, stages, the output and tiers, what an artefact stores, `.schemes.yml`, and moving to a new scheme |
-| [versions.md](spec/versions.md) | The specification's version, definition versions and scheme versions; reading newer artefacts and migrating older ones |
+| [serialisation.md](spec/serialisation.md) | Front matter that parses the same in YAML 1.1 and 1.2, updates that change only what's changing, the canonical form, the top heading and body fields |
+| [definitions.md](spec/definitions.md) | Each kind's definition: its keys, the envelope, fields and the schema subset, body and common fields, enumerated fields and the lifecycle, link fields and placeholders, derived values, defaults and assessments |
+| [assessment-schemes.md](spec/assessment-schemes.md) | Scales, factors, stages, the output and tiers, what an artefact stores, `.schemes.yml`, and moving to a new scheme |
+| [formats.md](spec/formats.md) | `_format.md`, each kind's format in the project, generated from its definition |
+
+**Writing, reading and conforming**
+
+| Document | What it covers |
+| -- | -- |
 | [writer-operations.md](spec/writer-operations.md) | The seven operations every writer implements, their shared contract, and the change log |
+| [versions.md](spec/versions.md) | The specification's version, definition versions and scheme versions; reading newer artefacts and migrating older ones |
 | [graph.md](spec/graph.md) | The graph format: nodes, edges, layers, and how graphs are compared |
 | [conformance.md](spec/conformance.md) | Fixtures, `case.yml`, runners, the sample repository, and where expected outputs come from |
-| [formats.md](spec/formats.md) | `_format.md`, each kind's format in the project, generated from its definition |
+
+**Data**
+
+| File | What it is |
+| -- | -- |
+| [register.yml](register.yml) | The default register |
 | [schemas/project-file.schema.json](schemas/project-file.schema.json) | JSON Schema for `.project.yml` |
 | [schemas/request-header.schema.json](schemas/request-header.schema.json) | JSON Schema for a request file's front matter |
 
+Still to come in 2.0: `relationships.yml`, `issues.yml`, the definition and scheme meta-schemas, the schemas for `case.yml` and the graph (RAT-252), each kind's definition in `kinds/` (RAT-253), the neutral schemes in `schemes/` (RAT-254), and `fixtures/` (RAT-255).
+
 Outside the specification, but in this repository:
 
-- [examples/](examples/): example project files and request files for peers' tests.
-- [tests/](tests/): the checks that the specification agrees with itself: the register and its page, the schemas, the examples, and every relative link. Implementations don't import them.
+- [examples/](examples/): example project files and request files. They become fixtures in 2.0.
+- [tests/](tests/): the checks that the specification agrees with itself. Implementations don't import them.
+- [docs/decisions.md](docs/decisions.md): the decisions behind the specification, and why.
 
 Outside this repository:
 
@@ -44,29 +71,40 @@ Outside this repository:
 
 ## Principles
 
-1. **Artefacts are the interface, not skills.** Each plugin owns its kinds. Any plugin can read them, and writes go through the owner.
+1. **Artefacts are the interface, not skills.** Each kind has one owner, who defines it. Anyone can read it. Writes follow the owner's definition: the owner writes its kinds, and so may a writer that conforms to the definition, such as the Workbench. A plugin never writes another plugin's kinds: it raises a request.
 2. **Skills know domains, not other skills.** A plugin knows that requirements, risks and ADRs exist. It doesn't know or assume which skill, if any, manages them.
 3. **Skill-to-skill invocation is a convenience.** It's model-mediated, so nothing critical depends on it. The file is the contract.
-4. **Links are one-way by default.** An artefact cites what it depends on, and back-links are found by query. A plugin that needs a strict audit trail may also write back-links, but only in its own artefacts.
+4. **Links are one-way.** An artefact cites what it depends on, and the inverse is always derived. Writing a link never touches the file at the other end.
 5. **Working files are transient.** Everything in `working/` should eventually be redundant, with its content carried into formal artefacts.
-6. **Humans decide.** People accept risks, approve ADRs and approve requirements. Plugins propose.
+6. **Humans decide.** People accept risks, approve ADRs and approve requirements, and confirm every `manual-review` field. Plugins and models propose.
 7. **Surface, don't resolve.** A plugin reports conflicts and gaps to the architect and to the owner. It doesn't fix another domain's artefacts.
-8. **IDs are immutable once issued**, and never reused.
-9. **Each plugin works on its own first.** A project with one plugin and no project file is valid. Being in a team is a gradient, not a switch.
+8. **IDs are immutable once issued**, and never reused or renumbered.
+9. **Each plugin works on its own first.** A project with one plugin and a two-line project file is valid. Being in a team is a gradient, not a switch.
+10. **The files in git are the source of truth.** Indexes and graphs are derived, can be rebuilt, and are never part of the repository.
 
 ## Words used here
 
 | Term | Meaning |
 | -- | -- |
-| **artefact** | A formal file a plugin writes, with identity (`id`, `uid`, `project-id`) in its front matter |
-| **kind** | A named class of artefact, such as `requirement`, `adr` or `control`. Each kind has exactly one owner |
-| **type** | A sub-class within a kind, such as `functional` for a requirement. It decides the artefact's sub-directory, if the kind has sub-directories |
-| **owner** | The plugin that writes a kind. Only the owner creates or changes its artefacts |
+| **artefact** | A formal file in the repository, with identity (`id`, `uid`, `project-id`) and `kind` in its front matter |
+| **kind** | A named class of artefact, such as `requirement`, `adr` or `control`. Each kind has exactly one owner, and a definition |
+| **type** | A sub-class within a kind, such as `functional` for a requirement. It decides the artefact's type folder, if the kind has them |
+| **owner** | The plugin that owns a kind: it writes the kind's definition, and its writes are recorded in the project file |
+| **writer** | Anything that writes artefacts: an owner plugin, or another writer that conforms to the kind's definition, such as the Workbench |
+| **definition** | The data that says what an artefact of a kind holds and what's valid: `kinds/<kind>/<n>.yml`, one file per version |
+| **envelope** | The front-matter keys the specification defines for every artefact. A definition can't declare them |
+| **reference** | A qualified pointer to an artefact, `<kind>/<id>`, or `<project-id>/<kind>/<id>` across projects |
+| **link field** | A field that holds references, and records a relationship from the vocabulary |
+| **placeholder** | An artefact that should exist but doesn't yet, recorded as text in a link field's `-pending` companion |
+| **lifecycle field** | The one enumerated field, if any, that holds an artefact's status. Its statuses may map to four categories: proposed, active, done and retired |
+| **assessment scheme** | Versioned data that says how an artefact is assessed: scales, factors, stages and an output. The project chooses one for each assessment |
+| **tier** | The fixed scale from 1 to 5 that every scheme maps its output onto, so outputs compare across schemes |
 | **directory** | A top-level directory of the repository, named after the class of artefact it holds |
 | **the project file** | `.project.yml` at the repository root. Never "the profile": that's a Cerberus term |
 | **materialisation** | A derived file kept inside the directory it summarises, such as `index.md` or `_format.md` |
 | **data file** | A file an owner keeps at the top of its directory that isn't an artefact, such as Cerberus's facts file. Not derived, so it's committed and never regenerated |
 | **request** | A file in `working/<domain>/` asking a domain's owner to create an artefact |
+| **fixture** | A language-neutral case, with inputs and an expected result, that an implementation's runner checks it against |
 
 The words **must**, **must not**, **should** and **may** carry their usual specification meanings.
 
@@ -80,4 +118,4 @@ The words **must**, **must not**, **should** and **may** carry their usual speci
 | 1.1 | 2026-12-01 | Clarification, no change in behaviour: each kind's format belongs to its owner, published in `_format.md`. Sullivan's schemas cover only the project file and the request header |
 | 1.1 | 2026-12-01 | `introduction-goals/` gets its kinds: `goal` (`GOAL`), `quality-goal` (`QG`) and `stakeholder` (`STK`), one subdirectory each, and the data file `overview.md`. A markdown data file is registered by its exact name and never has `id` or `uid`. No change to the project file's keys (RAT-222) |
 | 1.1 | 2026-12-04 | Moved from Sullivan to the specification repository (D22). `identity.md`'s provenance example now shows `plugin` as one string (`plugin: needs v0.2.0`), as the writers write it (D6). No change to the project file's keys (RAT-249) |
-| 2.0 | draft | Every key is kebab-case, plugin configs included: `project-id`, `project-name`, `data-files`, `id-counters` and the register's keys (D11, D24). The project file requires `version`, now `"2.0"`, and gains `assessments` (D21). A 2.0 plugin reads a 1.x project file under 1.1 and doesn't write it. Only Sullivan moves it to 2.0, once the architect confirms (D22, D24). Every artefact must have `kind` and `uid`, and every stored reference is qualified; a bare ID is reported (D11, D13). New pages: serialisation (D5) and provenance (D6, D19). Requests form a separate layer in a graph (D13). The root's dot-directories are ignored, and no index is kept in the repository (D17). New page: definitions, one file per version in `kinds/<kind>/<n>.yml` (D9–D16, D19, D21). `_format.md` is generated from the definition alone (D10, D20). New page: assessment schemes, with `.schemes.yml` and the fixed tier scale (D21). New pages: versions (D19), writer operations and the standard change log (D20), the graph format (D17, D18), and conformance (D18) (RAT-251) |
+| 2.0 | draft | **Keys:** every key is kebab-case, plugin configs included (`project-id`, `id-counters`); the project file requires `version` (`"2.0"`) and gains `assessments`; a 2.0 plugin reads a 1.x project file and doesn't write it, and only Sullivan moves it to 2.0 (D11, D22, D24). **Artefacts:** `kind` and `uid` are required, every stored reference is qualified, and provenance records the definition version (D6, D11, D13, D19). **Definitions:** every kind has one, one file per version, and `_format.md` is generated from it (D9–D16, D26). **New pages:** serialisation, provenance, definitions, assessment schemes, versions, writer operations, the graph and conformance (D5, D6, D17–D21, D25–D28). **Repository:** dot-directories at the root are ignored, no index is kept in the repository, and `.schemes.yml` sits at the root (D17, D21) (RAT-251) |

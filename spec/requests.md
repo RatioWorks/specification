@@ -75,7 +75,7 @@ If a handler created the artefact without marking the request, the requester can
 
 ### Back-links
 
-Links are one-way by default: the new artefact cites its origin, and the reverse is found by query. A requester that needs a strict audit trail may write the back-link when it closes the request, in its own artefact only. It may also record, in its own artefact, that a request was declined, by whom and why, so the decision outlives the request file.
+Links are one-way: the new artefact cites its origin, and the inverse is always derived ([definitions.md](definitions.md#link-fields)). A requester doesn't write a back-link into its own artefact when it closes the request: the graph already shows the inverse. It may record, in its own artefact, that a request was declined, by whom and why, so the decision outlives the request file.
 
 ## Requests in a graph
 

@@ -974,8 +974,17 @@ Writing slice 5 of the 2.0 pages settled these, beside D17–D20.
 
 **What the peers must change:** nothing beyond D17–D20. The Workbench's index follows the graph shape above, with its extras under `x-workbench`.
 
+### D29. Who writes a kind, and no back-links (RAT-251)
+
+Revising the principles for 2.0 settled two points that D3 and D13 implied but didn't state.
+
+- **Writes follow the owner's definition.** The owner writes its kinds, and so may any writer that conforms to the definition, such as the Workbench (D3). **A plugin never writes another plugin's kinds**: it raises a request. This replaces 1.1's principle that writes go through the owner.
+- **No back-links.** 1.1 let a plugin that needs an audit trail write back-links in its own artefacts, including a requester when it closes a request. D13 writes each relationship in one direction only, and always derives the inverse, so that allowance is dropped. A requester may still record, in its own artefact, that a request was declined.
+
+**What the peers must change:** stop writing back-links when closing a request, where a plugin does. Each owner's check script reports a link field that only holds an inverse.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D28). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D29). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
