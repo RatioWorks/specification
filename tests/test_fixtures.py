@@ -6,7 +6,10 @@ import os
 import re
 import unittest
 
-from helpers import REPO_ROOT, evaluate, files_under, front_matter, load_register, load_yaml, schema_validator
+from definition_rules import check as check_definition
+from helpers import (REPO_ROOT, evaluate, files_under, front_matter, json_form, load_register, load_yaml,
+                     schema_validator)
+from scheme_rules import check as check_scheme
 
 FIXTURES = os.path.join(REPO_ROOT, "fixtures")
 ISSUES = load_yaml(os.path.join(REPO_ROOT, "issues.yml"))["issues"]
@@ -24,6 +27,21 @@ def all_cases():
         if os.path.basename(path) == "case.yml":
             folder = os.path.dirname(path)
             yield os.path.relpath(folder, FIXTURES), folder, load_yaml(path)
+
+
+def own_files(folder, kind):
+    """A case's own definitions (kind "kinds") or schemes: (name, version, path) for each <name>/<n>.yml."""
+    root = os.path.join(folder, kind)
+    for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        for filename in sorted(os.listdir(os.path.join(root, name))):
+            yield name, filename.removesuffix(".yml"), os.path.join(root, name, filename)
+
+
+def definition(folder, versioned):
+    """A kind's definition at a version: the case's own if it has one, otherwise the spec's."""
+    kind, version = versioned.split("@")
+    own = os.path.join(folder, "kinds", kind, f"{version}.yml")
+    return load_yaml(own if os.path.isfile(own) else os.path.join(REPO_ROOT, "kinds", kind, f"{version}.yml"))
 
 
 def parses(path):
@@ -56,6 +74,25 @@ class EveryCaseTest(unittest.TestCase):
                     self.assertTrue(any(os.path.isfile(os.path.join(root, scheme, f"{version}.yml"))
                                         for root in (os.path.join(folder, "schemes"),
                                                      os.path.join(REPO_ROOT, "schemes"))))
+
+    def test_each_definition_and_scheme_of_a_cases_own_is_valid(self):
+        """A case's own kinds/ and schemes/ pass the meta-schemas and their rules, and are named for what they hold."""
+        definitions = schema_validator("definition.schema.json")
+        schemes = schema_validator("scheme.schema.json")
+        relationships = load_yaml(os.path.join(REPO_ROOT, "relationships.yml"))["relationships"]
+        for name, folder, case in all_cases():
+            for kind, version, path in own_files(folder, "kinds"):
+                with self.subTest(name, definition=f"{kind}@{version}"):
+                    data = load_yaml(path)
+                    self.assertEqual(definitions.is_valid(json_form(data)) and check_definition(data, relationships), [])
+                    self.assertEqual((data["kind"], str(data["version"])), (kind, version))
+                    self.assertIn(f"{kind}@{version}", case.get("definitions", []))
+            for scheme, version, path in own_files(folder, "schemes"):
+                with self.subTest(name, scheme=f"{scheme}@{version}"):
+                    data = load_yaml(path)
+                    self.assertEqual(schemes.is_valid(json_form(data)) and check_scheme(data), [])
+                    self.assertEqual((data["scheme"], str(data["version"])), (scheme, version))
+                    self.assertIn(f"{scheme}@{version}", case.get("schemes", []))
 
     def test_each_input_exists(self):
         for name, folder, case in all_cases():
@@ -143,6 +180,27 @@ class AnswersTest(unittest.TestCase):
                 if "files" in case["expect"]:
                     saved = load_yaml(os.path.join(folder, case["expect"]["files"], configs[entry["owner"]]))
                     self.assertEqual(saved["id-counters"][code], max(counter, on_disk) + 1)
+
+    def test_each_list_of_fields_to_confirm(self):
+        """versions.md: a definition's migration lists its manual-review fields, one version at a time. A scheme's
+        lists every factor the artefact holds, at every stage, as re-rating always needs a person."""
+        for name, folder, case in all_cases():
+            if case["operation"] != "migrate" or "value" not in case["expect"]:
+                continue
+            target, to = case["input"]["to"].split("@")
+            artefact = front_matter(os.path.join(folder, case["input"].get("repo", "repo"), case["input"]["file"]))
+            with self.subTest(name):
+                if target == artefact["kind"]:
+                    start = int(artefact["provenance"]["definition"].split("@")[1])
+                    expected = [field for n in range(start + 1, int(to) + 1)
+                                for field in definition(folder, f"{target}@{n}").get("migration", {}).get("manual-review", [])]
+                else:
+                    scheme = load_yaml(os.path.join(folder, "schemes", target, f"{to}.yml"))
+                    keys = [(stage["name"] + "-" if i else "") + factor
+                            for i, stage in enumerate(scheme["stages"]) for factor in stage["assess"]]
+                    expected = [key for key in keys if key in artefact]
+                self.assertCountEqual(case["expect"]["value"], list(dict.fromkeys(expected)))
+
 
 class CoverageTest(unittest.TestCase):
     def test_every_issue_code_is_expected_by_some_fixture(self):

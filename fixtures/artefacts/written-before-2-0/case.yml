@@ -1,0 +1,11 @@
+operation: check
+description: A 1.x goal records no definition version, so it's read as goal@1. Its fields agree with it.
+definitions:
+- goal@1
+- quality-goal@1
+- stakeholder@1
+input:
+  file: introduction-goals/goals/GOAL-0001-close-the-books-faster.md
+expect:
+  result: ok
+  issues: []

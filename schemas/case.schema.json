@@ -95,7 +95,7 @@
           "description": "A directory holding every file the operation writes, by its path in the repository, compared byte for byte. No other file may change.",
           "$ref": "#/$defs/path"
         },
-        "value": {"description": "allocate-id, resolve and derive: the value given. null for none."},
+        "value": {"description": "allocate-id, resolve and derive: the value given. null for none. migrate: the fields the result lists for a person to confirm, in any order."},
         "graph": {"description": "graph: the expected graph, compared as parsed JSON.", "$ref": "#/$defs/path"},
         "pending": {
           "description": "true while the expected output (files or graph) waits on the reference implementation. A pending case gives neither, and is reported, never run as a pass.",

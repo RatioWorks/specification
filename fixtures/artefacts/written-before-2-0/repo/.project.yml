@@ -1,0 +1,98 @@
+version: "2.0"
+project-id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
+project-name: Finance close modernisation
+base: .
+
+# Every directory, written out in full: its path (relative to base), its
+# owner and the kinds it holds (kind: subdirectory). Edit paths here.
+directories:
+  requirements:
+    path: requirements
+    owner: needs
+    kinds:
+      requirement: .
+  assumptions-constraints-dependencies:
+    path: assumptions-constraints-dependencies
+    owner: needs
+    kinds:
+      acd: .
+  architecture-decisions:
+    path: architecture-decisions
+    owner: chesterton
+    kinds:
+      adr: .
+  risks:
+    path: risks
+    owner: whiskey-tango
+    kinds:
+      risk: .
+  technical-debt:
+    path: technical-debt
+    owner: ludgate
+    kinds:
+      technical-debt: .
+  security:
+    path: security
+    owner: cerberus
+    kinds:
+      control: controls
+      threat: threats
+    data-files: ["*.facts.json", "*.profile.json"]
+  quality-requirements:
+    path: quality-requirements
+    owner: null          # undecided
+    kinds: {}
+  assessments:
+    path: assessments
+    owner: null          # undecided
+    kinds:
+      business-impact-assessment: business-impact
+  costs:
+    path: costs
+    owner: null          # undecided
+    kinds: {}
+  introduction-goals:
+    path: introduction-goals
+    owner: sullivan
+    kinds:
+      goal: goals
+      quality-goal: quality-goals
+      stakeholder: stakeholders
+    data-files: ["overview.md"]
+  context-scope:
+    path: context-scope
+    owner: sullivan
+    kinds: {}
+  solution-strategy:
+    path: solution-strategy
+    owner: sullivan
+    kinds: {}
+  building-block-view:
+    path: building-block-view
+    owner: sullivan
+    kinds: {}
+  runtime-view:
+    path: runtime-view
+    owner: sullivan
+    kinds: {}
+  deployment-view:
+    path: deployment-view
+    owner: sullivan
+    kinds: {}
+  principles-concepts:
+    path: principles-concepts
+    owner: sullivan
+    kinds: {}
+  glossary:
+    path: glossary
+    owner: sullivan
+    kinds: {}
+
+# Each plugin records itself here on its first write. Don't edit by hand.
+plugins:
+  sullivan:
+    version: 0.1.0
+    kinds:
+      goal: introduction-goals/goals
+      quality-goal: introduction-goals/quality-goals
+      stakeholder: introduction-goals/stakeholders

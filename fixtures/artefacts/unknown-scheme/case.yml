@@ -1,0 +1,18 @@
+operation: check
+description: The risk records a scheme version that .schemes.yml doesn't hold.
+definitions:
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+schemes:
+- generic-5x5@1
+input:
+  file: risks/technical/TECH-0001-a-bank-feed-outage-delays-the-close.md
+expect:
+  result: ok
+  issues:
+  - code: unknown-scheme
+    level: error

@@ -6,7 +6,7 @@ import unittest
 
 import jsonschema
 
-from helpers import (EXAMPLES_DIR, PROJECT_FILE, REPO_ROOT, SPEC_DIR, front_matter, load_register, load_schema,
+from helpers import (PROJECT_FILE, REPO_ROOT, SPEC_DIR, front_matter, load_register, load_schema,
                      load_yaml)
 
 PROJECT_SCHEMA = jsonschema.Draft202012Validator(load_schema("project-file.schema.json"))
@@ -214,15 +214,6 @@ class OnlySullivanReadsOlderConfigsTest(unittest.TestCase):
         text = self.section("identity.md", "`project-id`")
         self.assertIn("never another plugin's", text)
         self.assertNotIn("legacy", text)
-
-
-class ExamplesReadmeTest(unittest.TestCase):
-    def test_every_example_is_described(self):
-        with open(os.path.join(EXAMPLES_DIR, "README.md"), encoding="utf-8") as f:
-            readme = f.read()
-        for entry in sorted(os.listdir(EXAMPLES_DIR)):
-            if os.path.isdir(os.path.join(EXAMPLES_DIR, entry)):
-                self.assertRegex(readme, re.escape(f"[{entry}/"), entry)
 
 
 if __name__ == "__main__":

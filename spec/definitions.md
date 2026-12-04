@@ -350,7 +350,7 @@ thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, hi
 - **An operand** is a field name, a number, or another operation. `product`, `sum` and `max` take two or more.
 - **`lookup`** takes `table`, written in the definition, or `scheme-table`, a table from the scheme the project chose for one of the kind's assessments ([assessment-schemes.md](assessment-schemes.md)). Each key must be an enumerated field, or a field the assessment adds, and a `table` must cover every combination of the keys' values. A `scheme-table` that the chosen scheme doesn't have gives no value, never an error, just as a missing key doesn't.
 - **`count`** names a relationship from the vocabulary, or an inverse (`children` counts the artefacts whose `parents` name this one).
-- **`date-offset`** starts `from` a date field or `today`. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one. If the operation gives no value, neither does the `date-offset`, so a default that uses it isn't applied.
+- **`date-offset`** starts `from` a date field or `today`. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one. If the operation gives no value, neither does the `date-offset`, so a default that uses it isn't applied. Months and years are added first, then weeks and days. When the month reached is too short for the day, the date is that month's last day: 31 January plus `P1M` is 28 February, or 29 in a leap year.
 - **`via`** follows a link field that holds a single reference.
 - **`thresholds`** gives each band its lower bound, in ascending order. A value takes the highest band whose bound it reaches. A value below every bound gets no band.
 
@@ -417,6 +417,8 @@ Checking an artefact against its definition (the `check` operation) reports:
 - each link field holding qualified references to allowed kinds, and placeholders only where allowed ([identity.md](identity.md#references), `placeholder-not-allowed`);
 - each stored derived value matching what the definition computes (`stored-value-mismatch`);
 - keys the definition doesn't declare, as warnings (`undeclared-field`).
+
+The definition is the one its `kind` names. Without a `kind`, nothing more is checked. A `kind` that disagrees with the code in `id` (`kind-mismatch`) still names the definition it's checked against.
 
 An artefact is checked against the definition version it records, never a newer one ([provenance.md](provenance.md#an-artefacts-version)). The issues are codes from `issues.yml` ([conformance.md](conformance.md#issues)).
 

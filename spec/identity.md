@@ -150,7 +150,7 @@ control/CTL-0031
 - **A bare ID** (`TECH-0001`) is an older form. It's reported (`bare-reference`), and the owner's check script qualifies it.
 - **References don't hold `uid`s.** Within a project, `<kind>/<id>` names one artefact: a human ID is never reused or renumbered, and the path is computed, so moving a file doesn't break a reference. A graph turns each reference into a `uid` when it's built.
 
-**Resolving** a reference: find the kind's directory ([project-file.md](project-file.md#where-a-kind-lives)), then the file whose name starts with `<id>-` or is `<id>.md`.
+**Resolving** a reference: find the kind's directory ([project-file.md](project-file.md#where-a-kind-lives)), then the file whose name starts with `<id>-` or is `<id>.md`. A reference qualified with another project's ID isn't resolved within this one: it gives no file and no issue, and a graph shows it as a node outside the project. One qualified with this project's own ID resolves as if it weren't qualified.
 
 | What's found | Issue | Level |
 | -- | -- | -- |

@@ -3,6 +3,7 @@
 These check only that the spec agrees with itself. No implementation imports them.
 """
 
+import calendar
 import datetime
 import json
 import os
@@ -16,7 +17,6 @@ sys.dont_write_bytecode = True
 REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
 SPEC_DIR = os.path.join(REPO_ROOT, "spec")
 SCHEMAS_DIR = os.path.join(REPO_ROOT, "schemas")
-EXAMPLES_DIR = os.path.join(REPO_ROOT, "examples")
 PROJECT_FILE = ".project.yml"
 
 
@@ -80,10 +80,12 @@ INTERVAL = re.compile(r"^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$")
 
 
 def add_interval(date, interval):
-    """An ISO 8601 date plus an interval of whole years, months, weeks or days."""
+    """An ISO 8601 date plus an interval of whole years, months, weeks or days. Years and months first, and a
+    month too short for the day gives its last day."""
     years, months, weeks, days = (int(n or 0) for n in INTERVAL.match(interval).groups())
     month = date.month - 1 + months + 12 * years
-    date = date.replace(year=date.year + month // 12, month=month % 12 + 1)
+    year, month = date.year + month // 12, month % 12 + 1
+    date = datetime.date(year, month, min(date.day, calendar.monthrange(year, month)[1]))
     return date + datetime.timedelta(weeks=weeks, days=days)
 
 

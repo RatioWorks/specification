@@ -1,0 +1,7 @@
+operation: resolve
+description: 'A reference to another project isn''t resolved here: no file, and no issue. A graph shows it as a node outside the project.'
+input:
+  reference: 4d2f6b1e-8a3c-4f5e-9b7d-1c0e2a3f4b5d/requirement/SEC-0004
+expect:
+  value: null
+  issues: []

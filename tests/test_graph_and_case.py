@@ -127,7 +127,8 @@ class CaseSchemaTest(unittest.TestCase):
             for name in load_yaml(path).get("definitions", []):
                 kind, version = name.split("@")
                 with self.subTest(os.path.relpath(path, REPO_ROOT), definition=name):
-                    self.assertTrue(os.path.isfile(os.path.join(REPO_ROOT, "kinds", kind, f"{version}.yml")))
+                    self.assertTrue(any(os.path.isfile(os.path.join(root, "kinds", kind, f"{version}.yml"))
+                                        for root in (os.path.dirname(path), REPO_ROOT)))
 
     def test_the_page_example_is_valid(self):
         with open(os.path.join(SPEC_DIR, "conformance.md"), encoding="utf-8") as f:

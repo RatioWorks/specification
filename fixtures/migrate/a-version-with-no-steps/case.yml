@@ -1,0 +1,18 @@
+operation: migrate
+description: requirement@2 changes only a label, so migrating records the new version and nothing else.
+definitions:
+- requirement@1
+- requirement@2
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  to: requirement@2
+expect:
+  result: ok
+  pending: true
+  value: []
+  issues: []

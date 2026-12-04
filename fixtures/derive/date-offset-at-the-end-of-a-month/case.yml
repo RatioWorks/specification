@@ -1,0 +1,12 @@
+operation: derive
+description: 'A month too short for the day gives its last day: 31 January plus a month is 28 February.'
+input:
+  method:
+    date-offset:
+      from: raised
+      interval: P1M
+  values:
+    raised: '2027-01-31'
+expect:
+  value: '2027-02-28'
+  issues: []

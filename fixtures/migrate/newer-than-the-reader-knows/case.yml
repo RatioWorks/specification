@@ -1,0 +1,17 @@
+operation: migrate
+description: The artefact records requirement@2, which the reader doesn't know. It refuses to write.
+definitions:
+- requirement@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  to: requirement@1
+expect:
+  result: refused
+  issues:
+  - code: unsupported-definition
+    level: error
