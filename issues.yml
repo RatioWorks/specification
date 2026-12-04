@@ -121,6 +121,49 @@ issues:
     page: definitions.md
     summary: A stored derived value disagrees with what the definition computes.
 
+  # A definition (definitions.md)
+
+  definition-schema:
+    level: error
+    page: definitions.md
+    summary: The definition doesn't match the definition meta-schema.
+  undeclared-field-reference:
+    level: error
+    page: definitions.md
+    summary: A key names a field the definition doesn't declare, and no assessment adds.
+  undeclared-value:
+    level: error
+    page: definitions.md
+    summary: A label, a type folder or the type field names a value or code the definition doesn't declare.
+  invalid-lifecycle:
+    level: error
+    page: definitions.md
+    summary: The lifecycle names a status the field doesn't declare, its field isn't a single enum, or its categories miss a status.
+  invalid-link-field:
+    level: error
+    page: definitions.md
+    summary: A link field isn't declared as a string or a list of strings.
+  unknown-relationship:
+    level: error
+    page: definitions.md
+    summary: A link field or a count names a relationship that isn't in relationships.yml.
+  invalid-operation:
+    level: error
+    page: definitions.md
+    summary: An operation's arguments don't fit it, or a value derived from other artefacts is stored.
+  derived-loop:
+    level: error
+    page: definitions.md
+    summary: Derived values read each other in a loop.
+  incomplete-table:
+    level: error
+    page: definitions.md
+    summary: A lookup table doesn't cover every combination of its keys' levels.
+  key-clash:
+    level: error
+    page: definitions.md
+    summary: A field an assessment adds clashes with the kind's own fields, the envelope or another assessment.
+
   # Definition versions (versions.md)
 
   older-definition:

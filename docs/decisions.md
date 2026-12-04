@@ -1011,8 +1011,40 @@ Writing `issues.yml` and `relationships.yml` settled these, beside D13, D18 and 
 
 **What the peers must change:** report issues by these codes, at these levels. Nothing else: the codes name what the pages already required.
 
+### D31. The definition meta-schema, the operations' forms, and invalid definitions (RAT-252)
+
+Writing `schemas/definition.schema.json` settled these, beside D9, D11–D16, D19 and D26.
+
+**The meta-schema checks a definition's shape:**
+
+- every key and its form, closed to keys the specification doesn't define. Definitions take no `x-` keys, because display hints go in views (D16);
+- the schema subset (D26), with `type` required on every field. A field may be a map or a list, and the maps or lists inside it may hold only scalars;
+- a field's name isn't an envelope key, and doesn't end in `-pending`;
+- `types` or `codes`, never both. `types` and `type-field` come together, and `folders` needs `types`;
+- placeholders only on a link field with one target kind;
+- a body field is a string, not an enum and not derived. `empty-text` needs `body`, `stored` needs `derived`, and a field is never both `derived` and defaulted;
+- each operation's form.
+
+**The operations' forms.** Each operation is a map with one key, its name. An operand is a field name, a number or another operation.
+- `lookup` takes `keys` and either `table` or `scheme-table: {assessment, table}`. This settles the form D27 left open.
+- `count` takes `relationship`, which may be an inverse, and an optional `category`.
+- `date-offset` takes `from` (a date field or `today`) and `interval`, an ISO 8601 interval of whole days, weeks, months or years, or an operation.
+- `via` takes `link` and `field`, and follows a single-reference link field.
+- `product`, `sum` and `max` take a list of two or more operands. `weighted` maps each field to its weight.
+- `thresholds` takes `of` and `bands`, each band's lower bound in ascending order. A value takes the highest band it reaches, and below every bound it gets none.
+
+**A default is an operation** when it's a map with exactly one key, and that key is an operation's name. Anything else is a constant.
+
+**Rules that compare one part of a definition with another,** each with a code (all errors): `undeclared-field-reference`, `undeclared-value`, `invalid-lifecycle`, `invalid-link-field`, `unknown-relationship`, `invalid-operation`, `derived-loop`, `incomplete-table` and `key-clash`. A definition that fails the meta-schema reports `definition-schema`, and is checked no further. Each code names the rule broken, so a fixture fails an implementation that rejects a definition for the wrong reason.
+
+- **The fields an assessment requires count as declared,** so `summary-fields` and operations may name `rating` though the scheme, not the kind, adds it.
+- **The fixtures start here.** `fixtures/definitions/` holds three valid definitions, and an invalid one for each rule and for each part of the meta-schema. CI checks that each gives exactly its expected codes, so the meta-schema and the rules agree with the fixtures.
+- **CI checks every definition in `kinds/`** against the meta-schema and the rules, its file name against its kind and version, versions running from 1 without gaps, and the newest against the register (D26).
+
+**What the peers must change:** nothing beyond D9–D16 and D26. An implementation that checks definitions reports these codes.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D30). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D31). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

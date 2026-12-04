@@ -1,0 +1,6 @@
+operation: check-definition
+description: A kind with an assessment, whose default reads a table from the project's scheme. Not Whiskey Tango's real definition of a risk.
+input:
+  definition: definition.yml
+expect:
+  issues: []

@@ -1,0 +1,7 @@
+operation: check-definition
+description: A derived value uses only operations from the catalogue.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

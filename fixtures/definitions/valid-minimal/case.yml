@@ -1,0 +1,6 @@
+operation: check-definition
+description: 'The least a definition needs: a kind with one code and a title field.'
+input:
+  definition: definition.yml
+expect:
+  issues: []

@@ -1,0 +1,7 @@
+operation: check-definition
+description: "A field's name can't end in -pending: the suffix is for placeholders."
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

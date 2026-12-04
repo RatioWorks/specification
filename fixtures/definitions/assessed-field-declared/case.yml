@@ -1,0 +1,7 @@
+operation: check-definition
+description: The fields an assessment adds come from the scheme, so the kind can't declare them too.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: key-clash, level: error}

@@ -12,7 +12,7 @@ Every kind has a **definition**: data that says what an artefact of that kind ho
 
 ## An example
 
-An abridged definition of a risk, to show the parts. It isn't Whiskey Tango's real definition.
+An abridged definition of a risk, to show the parts. It isn't Whiskey Tango's real definition, and its `threatens` relationship joins the vocabulary only with that definition.
 
 ```yaml
 kind: risk
@@ -334,6 +334,26 @@ rating:
 | `product`, `sum`, `weighted`, `max` | Arithmetic over fields |
 | `thresholds` | A number banded into named ranges |
 
+Each operation is a map with one key, the operation's name. Its forms:
+
+```yaml
+lookup:      {keys: [effort, value], table: {…}}       # nested maps, one level per key, in the keys' order
+lookup:      {keys: [rating], scheme-table: {assessment: risk, table: review-interval}}
+count:       {relationship: children, category: active}   # category is optional
+date-offset: {from: today, interval: P6M}
+via:         {link: parent-goal, field: title}
+product:     [likelihood, impact]                       # sum and max take the same form
+weighted:    {cost: 0.4, value: 0.6}                    # each field and its weight
+thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, high: 10, extreme: 17}}
+```
+
+- **An operand** is a field name, a number, or another operation. `product`, `sum` and `max` take two or more.
+- **`lookup`** takes `table`, written in the definition, or `scheme-table`, a table from the scheme the project chose for one of the kind's assessments ([assessment-schemes.md](assessment-schemes.md)). Each key must be an enumerated field, or a field the assessment adds, and a `table` must cover every combination of the keys' values.
+- **`count`** names a relationship from the vocabulary, or an inverse (`children` counts the artefacts whose `parents` name this one).
+- **`date-offset`** starts `from` a date field or `today`. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one.
+- **`via`** follows a link field that holds a single reference.
+- **`thresholds`** gives each band its lower bound, in ascending order. A value takes the highest band whose bound it reaches. A value below every bound gets no band.
+
 - **An operation may take another derived value as input**, as long as nothing loops. A loop makes the definition invalid.
 - **Anything the catalogue can't express is `owner-only`.** Only the owning plugin computes it, and other writers leave the field alone. External engines, such as a Monte Carlo calculation, are owner-only.
 
@@ -345,6 +365,8 @@ rating:
 ## Defaults
 
 A field's `default` is a constant, or an operation from the catalogue. **It's applied once, on create or copy,** when the payload doesn't give the field. After that, the field is ordinary data that a person may set, and changing the default's inputs doesn't change it.
+
+**A default is an operation** when it's a map with exactly one key, and that key is an operation's name. Any other value is a constant. A field has a `default` or is `derived`, never both.
 
 ## Assessments
 
@@ -364,6 +386,26 @@ The fields an assessment adds come from the scheme, not the kind, and an artefac
 ## The change log
 
 A definition may opt in with `change-log: true`. Then every artefact of the kind keeps a table under `## Change log`, at the end of the body, and every writer appends a row on every operation that changes the file. The table's form and wording are on [writer-operations.md](writer-operations.md). The change log isn't a body field, and no field holds it.
+
+## When a definition is invalid
+
+**A definition that doesn't match the meta-schema** is invalid (`definition-schema`). The meta-schema checks its shape: the keys, the schema subset and its nesting, the reserved names, placeholders only with one target kind, `types` or `codes` but not both, and the operations' forms.
+
+**A definition that matches it** is still invalid when one part disagrees with another:
+
+| Rule | Issue |
+| -- | -- |
+| Every field a key names is declared, or added by one of the kind's assessments: the title field (`title` by default), the type field, `required`, `summary-fields`, the lifecycle field, each link field, a transition's `requires`, the fields an operation reads, and the fields a migration renames to, maps, sets or lists for review | `undeclared-field-reference` |
+| Every label names one of its field's values. Every code in `folders` is in `types`. The type field's `enum` is the kind's codes, or its type names | `undeclared-value` |
+| The lifecycle field is a string with an `enum`. Every status the lifecycle names is in it. If there are `categories`, every status has one | `invalid-lifecycle` |
+| A link field is declared as a string or a list of strings | `invalid-link-field` |
+| A link field's relationship, and a `count`'s, is in `relationships.yml` | `unknown-relationship` |
+| An operation's arguments fit it, as in [derived values](#derived-values). A value from `count` or `via` isn't `stored` | `invalid-operation` |
+| Derived values don't read each other in a loop | `derived-loop` |
+| A `lookup` table covers every combination of its keys' values | `incomplete-table` |
+| The fields an assessment adds don't clash with the kind's own fields, with the envelope, or with another assessment's | `key-clash` |
+
+A definition is checked against the meta-schema first, because only a valid shape can be checked further. The `definitions/` fixtures hold valid definitions, and an invalid one for each rule.
 
 ## Checking an artefact
 

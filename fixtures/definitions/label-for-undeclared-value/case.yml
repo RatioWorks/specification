@@ -1,0 +1,7 @@
+operation: check-definition
+description: Labels name only the field's enum values.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: undeclared-value, level: error}

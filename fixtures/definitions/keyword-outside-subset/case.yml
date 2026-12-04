@@ -1,0 +1,7 @@
+operation: check-definition
+description: A field's schema can't use oneOf, or any keyword outside the subset.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

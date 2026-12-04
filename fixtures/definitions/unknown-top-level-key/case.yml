@@ -1,0 +1,7 @@
+operation: check-definition
+description: 'A definition holds only the keys the specification defines: display hints go in views.'
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

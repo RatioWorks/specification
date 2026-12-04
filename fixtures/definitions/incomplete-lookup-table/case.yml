@@ -1,0 +1,7 @@
+operation: check-definition
+description: A lookup table covers every combination of its keys' levels.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: incomplete-table, level: error}

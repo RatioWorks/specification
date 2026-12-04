@@ -1,0 +1,7 @@
+operation: check-definition
+description: Only a link field with exactly one target kind may allow placeholders.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

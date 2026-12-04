@@ -1,0 +1,16 @@
+kind: adr
+version: 1
+owner: chesterton
+label: Architecture decision
+label-plural: Architecture decisions
+description: A decision about the architecture, with its context and its consequences.
+codes: [ADR]
+fields:
+  title:
+    type: string
+  status:
+    type: string
+    enum: [proposed, accepted, superseded]
+lifecycle:
+  starting-status: proposed
+  categories: {proposed: proposed, accepted: active}
