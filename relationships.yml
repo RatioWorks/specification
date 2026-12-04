@@ -34,3 +34,10 @@ relationships:
   stakeholders:
     inverse: stakeholder-of
     description: Each target is a stakeholder in the artefact.
+
+  # Used by one plugin only
+
+  threatens:
+    inverse: threatened-by
+    owner: whiskey-tango
+    description: The risk threatens each target, a requirement that may not be met if the risk happens.
