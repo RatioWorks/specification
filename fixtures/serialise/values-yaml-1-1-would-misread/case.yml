@@ -41,5 +41,5 @@ input:
     - '0x1F'
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

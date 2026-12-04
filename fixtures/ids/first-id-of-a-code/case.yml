@@ -7,6 +7,6 @@ input:
   kind: requirement
   code: FR
 expect:
-  pending: true
+  files: expected
   value: FR-0001
   issues: []

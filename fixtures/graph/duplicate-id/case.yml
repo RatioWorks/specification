@@ -3,7 +3,7 @@ description: Two requirements are FR-0001.
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: duplicate-id
     level: error

@@ -23,5 +23,5 @@ input:
     priority: must
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

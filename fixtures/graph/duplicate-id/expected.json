@@ -1,0 +1,106 @@
+{
+  "spec-version": "2.0",
+  "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+  "nodes": [
+    {
+      "key": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "node": "artefact",
+      "uid": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "kind": "requirement",
+      "id": "FR-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "FR-0001",
+        "uid": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "requirement",
+        "created": "2026-12-02",
+        "title": "Rerun a failed reconciliation alone",
+        "type": "functional",
+        "status": "draft",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "priority": "should",
+        "source": "requirements workshop, 2 Dec 2026",
+        "verification-method": "demonstration"
+      },
+      "body": {
+        "statement": "The controller can rerun one failed reconciliation without rerunning the steps before it.",
+        "rationale": "",
+        "acceptance-criteria": "",
+        "assumptions": "",
+        "open-questions": "- Does a rerun need a second person's approval?"
+      },
+      "derived": {},
+      "category": "proposed",
+      "issues": []
+    },
+    {
+      "key": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "node": "artefact",
+      "uid": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "kind": "requirement",
+      "id": "FR-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "requirements/functional/FR-0001-reconcile-bank-accounts-automatically.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "FR-0001",
+        "uid": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "requirement",
+        "created": "2026-12-02",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "needs",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1000"
+        },
+        "title": "Reconcile bank accounts automatically",
+        "type": "functional",
+        "status": "approved",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "priority": "must",
+        "source": "requirements workshop, 2 Dec 2026",
+        "verification-method": "test"
+      },
+      "body": {
+        "statement": "The platform reconciles each bank account against the general ledger every day of the close, and lists every unmatched item.",
+        "rationale": "Manual bank reconciliations take three of the eight days of the close.",
+        "acceptance-criteria": "- Every account is reconciled by 9 am on each close day.\n- Each unmatched item shows its amount, date and the ledger it's missing from.",
+        "assumptions": "Bank feeds arrive daily (acd/ASM-0001).",
+        "open-questions": ""
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    }
+  ],
+  "edges": [],
+  "issues": [
+    {
+      "code": "duplicate-id",
+      "level": "error",
+      "paths": [
+        "requirements/functional/FR-0001-reconcile-bank-accounts-automatically.md",
+        "requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md"
+      ]
+    }
+  ]
+}

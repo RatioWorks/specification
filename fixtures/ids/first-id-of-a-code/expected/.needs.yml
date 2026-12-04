@@ -1,0 +1,4 @@
+# The plugin's own config.
+id-counters:
+  SEC: 1
+  FR: 1
