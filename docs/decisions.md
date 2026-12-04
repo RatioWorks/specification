@@ -924,8 +924,26 @@ Writing slice 3 of the 2.0 pages (`definitions.md`, `formats.md`) settled these.
 - **Every owner:** move the guidance in its `_format.md` into its kinds' `description` when they're drafted (RAT-253).
 - **Every writer:** generate `_format.md` in the form above, and never replace a newer one.
 
+### D27. Details settled while writing the 2.0 pages: assessment schemes (RAT-251)
+
+Writing slice 4 of the 2.0 pages (`assessment-schemes.md`) settled these, beside D21.
+
+- **A scheme's keys:** `scheme`, `version`, `label`, `description`, `scales`, `factors`, `stages` and `output` are required. `tables` holds tables that a kind's defaults may read. `migration` holds value mappings from the version before, which only suggest values.
+- **Every output level carries a tier.** D21 said a level *may* carry one. Tiers are stored, and views compare artefacts across schemes by tier, so every level needs one.
+- **A level's `value`** is a number or a kebab-case string.
+- **Tier labels** go in `.schemes.yml`, under `tier-labels`.
+- **`.schemes.yml`** holds an optional `tier-labels`, and `schemes`: a list of whole scheme documents.
+- **A new issue code:** `unknown-scheme` (error). An artefact records a scheme version that `.schemes.yml` doesn't hold.
+- **A kind's default reads a scheme's table** with a `lookup` that names `scheme-table` (Whiskey Tango's `review-date` reads `review-interval`). Its exact form comes with the operations' fixtures (RAT-252).
+- **Sullivan adds a new scheme version to `.schemes.yml`**, at the architect's request, after `init` as well as during it. The owner's `migrate` then moves artefacts to it.
+
+**What the peers must change:**
+
+- **Sullivan:** write `.schemes.yml` in this shape, and add scheme versions to it on request.
+- **Whiskey Tango:** read `review-interval` through `scheme-table` (RAT-253).
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D26). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D27). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

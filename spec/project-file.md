@@ -88,7 +88,7 @@ assessments:
   risk/risk: generic-5x5
 ```
 
-Each key is `<kind>/<assessment>`: a kind, and an assessment its definition declares. Each value is the name of the assessment scheme that assessment uses. The scheme's content, in every version an artefact still records, is in `.schemes.yml` at the root, which `sullivan init` copies in from a library. Artefacts record the scheme and version they were assessed under, so changing a scheme here re-rates nothing until a person asks.
+Each key is `<kind>/<assessment>`: a kind, and an assessment its definition declares. Each value is the name of the assessment scheme that assessment uses. The scheme's content, in every version an artefact still records, is in `.schemes.yml` at the root, which `sullivan init` copies in from a library ([assessment-schemes.md](assessment-schemes.md#choosing-a-scheme)). Artefacts record the scheme and version they were assessed under, so changing a scheme here re-rates nothing until a person asks.
 
 ### `plugins`
 

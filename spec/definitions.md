@@ -116,7 +116,7 @@ The **envelope** is the set of front-matter keys the specification defines for e
 | `kind` | must | the writer, never taken from a payload |
 | `created`, `updated` | should. Quoted ISO dates | the writer |
 | `updated-by` | after the first update | the writer ([provenance.md](provenance.md#updated-and-updated-by)) |
-| `schemes` | only on kinds with assessments | the writer (`assessment-schemes.md`) |
+| `schemes` | only on kinds with assessments | the writer ([assessment-schemes.md](assessment-schemes.md)) |
 | `derived` | only on a materialisation, which never has `id` or `uid` | the owner of the directory |
 
 **Reserved names.** Besides the envelope keys, a field's name can't end in `-pending`: that suffix is for placeholders ([link fields](#link-fields)). `type` isn't reserved. It's a real field for requirements and ACDs, and a definition names its type field in `type-field`.
@@ -332,7 +332,7 @@ assessments:
       first-stage: inherent
 ```
 
-The fields an assessment adds come from the scheme, not the kind, and an artefact records the scheme and version it was assessed under in `schemes`. Their keys must not clash with each other, with the kind's own fields, or with the envelope. Schemes, and how an artefact is checked against its kind and its scheme together, are on `assessment-schemes.md`.
+The fields an assessment adds come from the scheme, not the kind, and an artefact records the scheme and version it was assessed under in `schemes`. Their keys must not clash with each other, with the kind's own fields, or with the envelope. Schemes, and how an artefact is checked against its kind and its scheme together, are on [assessment-schemes.md](assessment-schemes.md).
 
 ## The change log
 
