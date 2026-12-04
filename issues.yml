@@ -1,0 +1,225 @@
+# Every issue code in the Ratio specification (2.0, draft).
+#
+# An implementation reports issues by these codes, and words its messages its
+# own way. Fixtures compare issues by code and level (spec/conformance.md).
+#
+# level    error    the artefact, file or operation is invalid, or the operation is refused
+#          warning  reported; the file is still read, and a write isn't refused for it
+#          info     for the person's information; nothing is wrong
+#
+# Each code has exactly one level. `page` is the page in spec/ that defines
+# the code. `summary` says what the code means, for people reading this file:
+# it isn't the message an implementation shows.
+
+version: "2.0"
+
+issues:
+
+  # Identity, IDs and references (identity.md)
+
+  missing-kind:
+    level: error
+    page: identity.md
+    summary: The artefact has no kind.
+  missing-uid:
+    level: error
+    page: identity.md
+    summary: The artefact has no uid.
+  missing-id:
+    level: error
+    page: identity.md
+    summary: The artefact has no human ID.
+  missing-project-id:
+    level: error
+    page: identity.md
+    summary: The artefact has no project-id.
+  malformed-identity:
+    level: error
+    page: identity.md
+    summary: An id, uid, project-id or kind isn't in the form the specification gives.
+  kind-mismatch:
+    level: error
+    page: identity.md
+    summary: The artefact's kind disagrees with the code in its id.
+  duplicate-id:
+    level: error
+    page: identity.md
+    summary: Two artefacts of one kind have the same human ID.
+  duplicate-uid:
+    level: error
+    page: identity.md
+    summary: Two artefacts have the same uid, usually because a file was copied by hand.
+  foreign-project-id:
+    level: warning
+    page: identity.md
+    summary: The artefact's project-id is valid, but isn't this project's.
+  counter-behind:
+    level: info
+    page: identity.md
+    summary: The files were ahead of the ID counter, so allocation continued after the highest file.
+  not-a-folder:
+    level: error
+    page: identity.md
+    summary: The path for a code's folder exists, but isn't a folder.
+  path-in-plugin-tree:
+    level: error
+    page: identity.md
+    summary: The output folder is inside a plugin's own tree.
+  file-exists:
+    level: error
+    page: identity.md
+    summary: A file already exists where a new artefact would be created.
+  bare-reference:
+    level: warning
+    page: identity.md
+    summary: A reference is a bare ID, the older form, not qualified with its kind.
+  malformed-reference:
+    level: error
+    page: identity.md
+    summary: A reference doesn't match the pattern for a qualified reference.
+  broken-reference:
+    level: warning
+    page: identity.md
+    summary: A reference resolves to nothing. The target may still be in flight.
+  ambiguous-reference:
+    level: error
+    page: identity.md
+    summary: A reference resolves to two artefacts with the same ID.
+  disallowed-target:
+    level: error
+    page: identity.md
+    summary: A reference points at a kind its link field doesn't allow.
+
+  # An artefact against its definition (definitions.md)
+
+  invalid-field:
+    level: error
+    page: definitions.md
+    summary: A field's value doesn't match its schema.
+  missing-field:
+    level: error
+    page: definitions.md
+    summary: A required field is missing, or a required body field has no section.
+  undeclared-field:
+    level: warning
+    page: definitions.md
+    summary: The artefact has a key its definition doesn't declare. The key is kept.
+  undeclared-status:
+    level: error
+    page: definitions.md
+    summary: The lifecycle field holds a status the definition doesn't declare.
+  placeholder-not-allowed:
+    level: error
+    page: definitions.md
+    summary: A -pending field is on a link field that doesn't allow placeholders.
+  resolvable-placeholder:
+    level: info
+    page: definitions.md
+    summary: An artefact now exists whose title matches a placeholder's text.
+  stored-value-mismatch:
+    level: warning
+    page: definitions.md
+    summary: A stored derived value disagrees with what the definition computes.
+
+  # Definition versions (versions.md)
+
+  older-definition:
+    level: info
+    page: versions.md
+    summary: The artefact is at an older version of its definition, which it's checked against.
+  newer-definition:
+    level: warning
+    page: versions.md
+    summary: The artefact is at a newer definition version than the reader knows, or of a kind it has no definition for.
+  requires-migration:
+    level: error
+    page: versions.md
+    summary: The operation is refused because the artefact is at an older definition version. Migrate it first.
+  unsupported-definition:
+    level: error
+    page: versions.md
+    summary: The operation is refused because the writer doesn't know the artefact's definition version, or its kind.
+
+  # Writer operations (writer-operations.md)
+
+  conflict:
+    level: error
+    page: writer-operations.md
+    summary: The file changed after the bytes the operation is based on.
+  immutable-field:
+    level: error
+    page: writer-operations.md
+    summary: An update tried to change identity, kind, a derived value or the lifecycle field.
+  disallowed-transition:
+    level: error
+    page: writer-operations.md
+    summary: The move isn't allowed from the current status.
+  missing-transition-field:
+    level: error
+    page: writer-operations.md
+    summary: A field the transition requires is missing.
+  owner-only:
+    level: error
+    page: writer-operations.md
+    summary: Only the owning plugin may make this change.
+  unconfirmed-field:
+    level: error
+    page: writer-operations.md
+    summary: The operation sets a manual-review field without confirmed-by.
+  cycle:
+    level: error
+    page: writer-operations.md
+    summary: The link would make a loop in an acyclic relationship.
+  link-dropped:
+    level: info
+    page: writer-operations.md
+    summary: A copy left out a link field, which named the source project's artefacts.
+  no-project-file:
+    level: error
+    page: writer-operations.md
+    summary: A writer that isn't a plugin found no project file, so it won't write.
+
+  # The project file (project-file.md)
+
+  invalid-project-file:
+    level: error
+    page: project-file.md
+    summary: The project file doesn't match its schema, or its project-id is malformed.
+  older-project-file:
+    level: warning
+    page: project-file.md
+    summary: The project file is version 1.x. It's read, and not written, until Sullivan moves it to 2.0.
+  newer-project-file:
+    level: warning
+    page: project-file.md
+    summary: The project file is at a newer specification version than the tool implements. It's read, and not written.
+  project-id-in-config:
+    level: error
+    page: project-file.md
+    summary: There's no project file, and the plugin's own config still holds a project ID, so the plugin stops.
+  project-id-mismatch:
+    level: error
+    page: project-file.md
+    summary: The project file and the plugin's own config hold different project IDs.
+  stale-config-key:
+    level: info
+    page: project-file.md
+    summary: The plugin's config still holds the same project ID as the project file, and the key can go.
+
+  # Requests (requests.md)
+
+  invalid-request:
+    level: error
+    page: requests.md
+    summary: A request file's fixed header doesn't match its schema.
+
+  # Assessment schemes (assessment-schemes.md)
+
+  unknown-scheme:
+    level: error
+    page: assessment-schemes.md
+    summary: The artefact records a scheme version that .schemes.yml doesn't hold.
+  unused-scheme-version:
+    level: info
+    page: assessment-schemes.md
+    summary: .schemes.yml holds a scheme version that no artefact records any more.

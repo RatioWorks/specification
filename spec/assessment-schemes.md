@@ -169,7 +169,7 @@ Schemes use the operations catalogue ([definitions.md](definitions.md#derived-va
     label: Generic 5×5 risk matrix
     …
   ```
-- **`sullivan init` writes `.schemes.yml`**, copying each chosen scheme in from a library, and records the choice under `assessments`. Each owner's check script reports scheme versions that no artefact records any more.
+- **`sullivan init` writes `.schemes.yml`**, copying each chosen scheme in from a library, and records the choice under `assessments`. Each owner's check script reports scheme versions that no artefact records any more (`unused-scheme-version`).
 
 ## Moving to a new version, or another scheme
 

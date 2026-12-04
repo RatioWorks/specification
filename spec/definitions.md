@@ -267,6 +267,33 @@ links:
 - **Links carry no properties.** A link that needs properties should be an artefact.
 - **Whether a link field resets on a copy** is declared with `reset-on-copy`. A copy drops every link field anyway, and reports them.
 
+### The relationship vocabulary
+
+`relationships.yml`, at the root of this repository, lists every relationship a link field may record. Its schema is `schemas/relationships.schema.json`.
+
+```yaml
+relationships:
+  parents:
+    inverse: children
+    acyclic: true
+    description: The artefact is part of, or refines, each target, as a sub-requirement refines its parent.
+  related:
+    symmetric: true
+    description: The artefact is related to each target, with no direction and no stronger meaning.
+```
+
+| Key | Meaning |
+| -- | -- |
+| `inverse` | The name of the derived relationship, from the target back. A graph uses it for the derived edge |
+| `symmetric` | `true` if the relationship reads the same both ways. It has `inverse` or `symmetric`, never both |
+| `acyclic` | `true` if the relationship must never loop. A symmetric relationship can't be acyclic |
+| `owner` | The plugin that uses it, when only one plugin does. The core entries have none |
+| `description` | What the relationship means, from the holder to each target. Required |
+
+- **The core entries** are `parents`, `related`, `supersedes` and `stakeholders`.
+- **Names are kebab-case and unique across the file,** inverses included, so a graph's edge names never clash. None ends in `-pending`.
+- **An entry that only one plugin uses** is added with that plugin's definition, and names it as `owner`.
+
 ### Placeholders
 
 A link field with `placeholders: true` may record an artefact that should exist but doesn't yet:
@@ -343,13 +370,13 @@ A definition may opt in with `change-log: true`. Then every artefact of the kind
 Checking an artefact against its definition (the `check` operation) reports:
 
 - the envelope: `kind`, `uid` and the identity fields present and well formed ([identity.md](identity.md));
-- each field against its schema, and each required field present;
-- the lifecycle field holding a declared status;
-- each link field holding qualified references to allowed kinds, and placeholders only where allowed;
-- each stored derived value matching what the definition computes;
-- keys the definition doesn't declare, as warnings.
+- each field against its schema (`invalid-field`), and each required field present, with a section for each required body field (`missing-field`);
+- the lifecycle field holding a declared status (`undeclared-status`);
+- each link field holding qualified references to allowed kinds, and placeholders only where allowed ([identity.md](identity.md#references), `placeholder-not-allowed`);
+- each stored derived value matching what the definition computes (`stored-value-mismatch`);
+- keys the definition doesn't declare, as warnings (`undeclared-field`).
 
-An artefact is checked against the definition version it records, never a newer one ([provenance.md](provenance.md#an-artefacts-version)). The issues are codes from `issues.yml`.
+An artefact is checked against the definition version it records, never a newer one ([provenance.md](provenance.md#an-artefacts-version)). The issues are codes from `issues.yml` ([conformance.md](conformance.md#issues)).
 
 ## Versions
 

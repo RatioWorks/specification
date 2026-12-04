@@ -54,10 +54,14 @@ Everything else, an implementation learns as data: from the project file, the re
 | File | What it is |
 | -- | -- |
 | [register.yml](register.yml) | The default register |
+| [relationships.yml](relationships.yml) | The relationship vocabulary: each relationship a link field may record, and its inverse |
+| [issues.yml](issues.yml) | Every issue code and its level |
 | [schemas/project-file.schema.json](schemas/project-file.schema.json) | JSON Schema for `.project.yml` |
 | [schemas/request-header.schema.json](schemas/request-header.schema.json) | JSON Schema for a request file's front matter |
+| [schemas/relationships.schema.json](schemas/relationships.schema.json) | JSON Schema for `relationships.yml` |
+| [schemas/issues.schema.json](schemas/issues.schema.json) | JSON Schema for `issues.yml` |
 
-Still to come in 2.0: `relationships.yml`, `issues.yml`, the definition and scheme meta-schemas, the schemas for `case.yml` and the graph (RAT-252), each kind's definition in `kinds/` (RAT-253), the neutral schemes in `schemes/` (RAT-254), and `fixtures/` (RAT-255).
+Still to come in 2.0: the definition and scheme meta-schemas, the schema for `.schemes.yml`, the schemas for `case.yml` and the graph (RAT-252), each kind's definition in `kinds/` (RAT-253), the neutral schemes in `schemes/` (RAT-254), and `fixtures/` (RAT-255).
 
 Outside the specification, but in this repository:
 
@@ -118,4 +122,4 @@ The words **must**, **must not**, **should** and **may** carry their usual speci
 | 1.1 | 2026-12-01 | Clarification, no change in behaviour: each kind's format belongs to its owner, published in `_format.md`. Sullivan's schemas cover only the project file and the request header |
 | 1.1 | 2026-12-01 | `introduction-goals/` gets its kinds: `goal` (`GOAL`), `quality-goal` (`QG`) and `stakeholder` (`STK`), one subdirectory each, and the data file `overview.md`. A markdown data file is registered by its exact name and never has `id` or `uid`. No change to the project file's keys (RAT-222) |
 | 1.1 | 2026-12-04 | Moved from Sullivan to the specification repository (D22). `identity.md`'s provenance example now shows `plugin` as one string (`plugin: needs v0.2.0`), as the writers write it (D6). No change to the project file's keys (RAT-249) |
-| 2.0 | draft | **Keys:** every key is kebab-case, plugin configs included (`project-id`, `id-counters`); the project file requires `version` (`"2.0"`) and gains `assessments`; a 2.0 plugin reads a 1.x project file and doesn't write it, and only Sullivan moves it to 2.0 (D11, D22, D24). **Artefacts:** `kind` and `uid` are required, every stored reference is qualified, and provenance records the definition version (D6, D11, D13, D19). **Definitions:** every kind has one, one file per version, and `_format.md` is generated from it (D9–D16, D26). **New pages:** serialisation, provenance, definitions, assessment schemes, versions, writer operations, the graph and conformance (D5, D6, D17–D21, D25–D28). **Repository:** dot-directories at the root are ignored, no index is kept in the repository, and `.schemes.yml` sits at the root (D17, D21) (RAT-251) |
+| 2.0 | draft | **Keys:** every key is kebab-case, plugin configs included (`project-id`, `id-counters`); the project file requires `version` (`"2.0"`) and gains `assessments`; a 2.0 plugin reads a 1.x project file and doesn't write it, and only Sullivan moves it to 2.0 (D11, D22, D24). **Artefacts:** `kind` and `uid` are required, every stored reference is qualified, and provenance records the definition version (D6, D11, D13, D19). **Definitions:** every kind has one, one file per version, and `_format.md` is generated from it (D9–D16, D26). **New pages:** serialisation, provenance, definitions, assessment schemes, versions, writer operations, the graph and conformance (D5, D6, D17–D21, D25–D28). **Repository:** dot-directories at the root are ignored, no index is kept in the repository, and `.schemes.yml` sits at the root (D17, D21) (RAT-251). **Data:** `relationships.yml`, the relationship vocabulary, and `issues.yml`, every issue code with one level each: `error`, `warning` or `info` (D13, D18, D25, D30) (RAT-252) |

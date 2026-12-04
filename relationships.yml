@@ -1,0 +1,36 @@
+# The relationship vocabulary of the Ratio specification (2.0, draft).
+#
+# A link field records one of these relationships (spec/definitions.md, "Link
+# fields"). Each one is written in one direction only, and its inverse is
+# always derived: a graph shows it, and no artefact stores it.
+#
+# inverse      the name of the derived relationship, from the target back
+# symmetric    true if the relationship reads the same both ways; it has no inverse name
+# acyclic      true if the relationship must never loop
+# owner        the plugin that uses it, when only one plugin does; absent for a core entry
+# description  what the relationship means, from the holder to each target
+#
+# Reuse a relationship before adding one. A new entry needs a reason in the
+# change log.
+
+version: "2.0"
+
+relationships:
+
+  parents:
+    inverse: children
+    acyclic: true
+    description: The artefact is part of, or refines, each target, as a sub-requirement refines its parent.
+
+  related:
+    symmetric: true
+    description: The artefact is related to each target, with no direction and no stronger meaning.
+
+  supersedes:
+    inverse: superseded-by
+    acyclic: true
+    description: The artefact replaces each target, as a new ADR replaces an old one.
+
+  stakeholders:
+    inverse: stakeholder-of
+    description: Each target is a stakeholder in the artefact.

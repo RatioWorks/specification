@@ -14,7 +14,7 @@ Needs Must built this mechanism first, in *Document ID mechanism: uid, project-i
 | `derived-from` | `[9d2e…]` | lineage | Only on a copy: the `uid` of the artefact it was copied from |
 | `kind` | `requirement` | — | The artefact's kind, a name from the register or the project file |
 
-`id`, `uid`, `project-id` and `kind` **must** be present. A file with no `kind` or no `uid` fails validation (`missing-kind`, `missing-uid`), and so does one whose `kind` disagrees with the code in its `id` (`kind-mismatch`). Older files without them are reported, and the owner's check script brings them up to date. A reader never works out a missing `kind` from anything else.
+`id`, `uid`, `project-id` and `kind` **must** be present. A file without one of them fails validation (`missing-kind`, `missing-uid`, `missing-id`, `missing-project-id`), and so does one where any of them isn't in the form given below (`malformed-identity`), or whose `kind` disagrees with the code in its `id` (`kind-mismatch`). Older files without them are reported, and the owner's check script brings them up to date. A reader never works out a missing `kind` from anything else.
 
 **Order:** `provenance` first, then `id`, `uid`, `project-id`, `derived-from` if present, and `kind`, then the kind's own fields. A fixed order keeps the identity together and lets text edits find their place ([serialisation.md](serialisation.md)).
 
@@ -85,8 +85,8 @@ return  <CODE>-<next, zero-padded to 4>
 
 - Scan **filenames only**, with one directory listing, and only in that code's folder. A scan of filenames alone, without the counter, would reissue the ID of a deleted file.
 - Escape the code in the pattern, so `SR` never matches `SEC`. Ignore files that only look similar.
-- A missing folder counts as 0. A path that exists but isn't a folder is an error.
-- If the files are ahead of the counter, continue after the highest file and say so.
+- A missing folder counts as 0. A path that exists but isn't a folder is an error (`not-a-folder`).
+- If the files are ahead of the counter, continue after the highest file and say so (`counter-behind`).
 - The counter remembers IDs whose files were deleted, and the scan repairs a counter that's behind (reset, or lost in a merge).
 
 **The lock.** Python takes `flock` on the root folder. Node has no built-in equivalent, so for now **only one session writes at a time**: the Workbench and Claude Code share one checkout, one after the other. A lock both languages honour is deferred to multi-user work.
@@ -97,11 +97,11 @@ A write checks everything that can fail before it uses up any state, so a reject
 
 1. Validate the payload against the kind's definition.
 2. Resolve the root, and read `.project.yml` and the owner's config.
-3. Resolve the output folder from the project file ([project-file.md](project-file.md#where-a-kind-lives)), and refuse any path inside a plugin's own tree.
+3. Resolve the output folder from the project file ([project-file.md](project-file.md#where-a-kind-lives)), and refuse any path inside a plugin's own tree (`path-in-plugin-tree`).
 4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project-id`.
 5. Allocate the ID, under the lock.
 6. Build the front matter: `provenance`, `id`, a new `uid`, `project-id`, `kind`, then the rest.
-7. Create the file exclusively. Fail rather than overwrite.
+7. Create the file exclusively. Fail rather than overwrite (`file-exists`).
 8. On the owner's first write, record it under `plugins` in the project file.
 
 This is the `create` operation. The contract every writer operation shares is in [writer-operations.md](writer-operations.md).
@@ -128,7 +128,7 @@ A copy into another project, or within the same one, is a new artefact, made by 
 
 The copy refuses a source with no valid `uid`, and uses nothing up when it refuses. Whether a field resets is declared for that field in the kind's definition. Being a link field doesn't imply it.
 
-**Each owner has a check script.** It reports foreign copies (a valid `project-id` that isn't this project's), duplicate `uid`s, duplicate human IDs and malformed identity, and can backfill a missing `uid` or `kind` by a text edit. Under `--check` it writes nothing, and exits `2` when something needs attention. With `--fix` it applies the writer operations.
+**Each owner has a check script.** It reports foreign copies, whose `project-id` is valid but isn't this project's (`foreign-project-id`), duplicate `uid`s (`duplicate-uid`: a file copied by hand, with its `uid` left as it was), duplicate human IDs (`duplicate-id`) and malformed identity (`malformed-identity`), and can backfill a missing `uid` or `kind` by a text edit. Under `--check` it writes nothing, and exits `2` when something needs attention. With `--fix` it applies the writer operations.
 
 ## References
 

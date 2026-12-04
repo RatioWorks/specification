@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/issues-2.0.schema.json",
+  "title": "Issue codes, version 2.0",
+  "description": "issues.yml: every issue code, its one level, the page that defines it, and a summary for people. See spec/conformance.md.",
+  "type": "object",
+  "required": ["version", "issues"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^2\\.[0-9]+$"
+    },
+    "issues": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["level", "page", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": ["error", "warning", "info"]
+          },
+          "page": {
+            "description": "The page in spec/ that defines the code.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*\\.md$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

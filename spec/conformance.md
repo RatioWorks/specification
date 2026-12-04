@@ -39,6 +39,28 @@ A case names the operation, its inputs, and the expected result: either the expe
 
 Each implementation writes its own runner. It reads each `case.yml`, sets up the inputs, runs the operation with the fixed values, and compares the result. An implementation that doesn't implement an operation skips its cases, and says so: it conforms for what it implements.
 
+## Issues
+
+Every issue an implementation reports, whether it's checking a file, refusing an operation or building a graph, has a code from `issues.yml`, at the root of this repository. Its schema is `schemas/issues.schema.json`.
+
+```yaml
+issues:
+  broken-reference:
+    level: warning
+    page: identity.md
+    summary: A reference resolves to nothing. The target may still be in flight.
+```
+
+| Level | Meaning |
+| -- | -- |
+| `error` | The file is invalid, or the operation is refused |
+| `warning` | Reported, but the file is still read, and a write isn't refused for it |
+| `info` | For the person's information. Nothing is wrong |
+
+- **Each code has exactly one level,** so a code always means the same thing to a fixture.
+- **`page`** names the page that defines the code. **`summary`** says what it means, for people reading the file. It isn't the message an implementation shows: each one words its own.
+- **A new code is a change to the specification,** made with the page that defines it.
+
 ## The sample repository
 
 `fixtures/sample-repo/` is a small, realistic project at the current version, owned by the specification. It uses only kinds in the register, and covers:
@@ -69,6 +91,7 @@ CI in this repository checks only that the specification agrees with itself:
 
 - the register's page matches its data, and the register matches each kind's newest definition;
 - every definition passes the definition meta-schema, and every scheme the scheme meta-schema;
+- `issues.yml` and `relationships.yml` match their schemas, every issue code is named on its page, and wherever a page gives a code's level, it's the level in `issues.yml`;
 - every `case.yml` matches its schema, every expected file parses, every issue code is in `issues.yml`, and every definition a case names exists;
 - every relative link in the pages resolves.
 

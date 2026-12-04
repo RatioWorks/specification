@@ -983,8 +983,36 @@ Revising the principles for 2.0 settled two points that D3 and D13 implied but d
 
 **What the peers must change:** stop writing back-links when closing a request, where a plugin does. Each owner's check script reports a link field that only holds an inverse.
 
+### D30. Issue codes and the relationship vocabulary, as data (RAT-252)
+
+Writing `issues.yml` and `relationships.yml` settled these, beside D13, D18 and D25–D28.
+
+**`issues.yml`.**
+
+- **Each code has exactly one level**, so comparing by code and level (D28) is well defined. A refusal is an error, so a write refused for an older or newer artefact has its own code, apart from the reading levels of `older-definition` (info) and `newer-definition` (warning).
+- **Each entry has `level`, `page` and `summary`.** `page` names the page that defines the code, and CI checks that the page names it. Wherever a page gives a code's level, CI checks that it agrees. `summary` is for people reading the file, not the message an implementation shows.
+- **The levels:** `error`, the file is invalid or the operation refused; `warning`, reported, but nothing is refused for it; `info`, nothing is wrong. They're defined in `spec/conformance.md`.
+- **New codes for what the pages already report or refuse:**
+  - identity: `missing-id`, `missing-project-id`, `malformed-identity`, `duplicate-uid` (errors), and `foreign-project-id` (warning);
+  - allocating and creating: `counter-behind` (info), and `not-a-folder`, `path-in-plugin-tree` and `file-exists` (errors);
+  - an artefact against its definition: `invalid-field` and `missing-field` (errors). `missing-field` covers a required body field with no section;
+  - refusals: `requires-migration` (older), `unsupported-definition` (newer, or no definition), `immutable-field`, `disallowed-transition`, `missing-transition-field` and `owner-only`, all errors; `link-dropped` (info) on a copy;
+  - the project file: `invalid-project-file`, `project-id-in-config` and `project-id-mismatch` (errors), `older-project-file` and `newer-project-file` (warnings), and `stale-config-key` (info);
+  - requests and schemes: `invalid-request` (error) and `unused-scheme-version` (info).
+- **Levels D18 and D25 left open:** `bare-reference` and `stored-value-mismatch` are warnings. Each is an older or hand-edited form that the owner's check script fixes, and the index already reads past it.
+- **A field that holds only an inverse** (`children`, `superseded-by`) is reported as `undeclared-field`, so D29 needs no code of its own.
+- **A duplicate `uid`** comes only from a file copied by hand with its `uid` left as it was. It's still reported (`duplicate-uid`), because the graph has to handle it.
+
+**`relationships.yml`.**
+
+- **Each entry has `inverse` or `symmetric`, never both,** with an optional `acyclic` and `owner`, and a required `description`. A symmetric relationship can't be acyclic.
+- **Names and inverses are kebab-case and unique across the file,** so a graph's edge names never clash. None ends in `-pending`, or takes an envelope key's name.
+- **It starts with the four core entries.** An entry that only one plugin uses is added with that plugin's definition (RAT-253), because its name is the owner's to choose (`addressed-by` is still only a working name for Cerberus) and no definition uses one yet.
+
+**What the peers must change:** report issues by these codes, at these levels. Nothing else: the codes name what the pages already required.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D29). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D30). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

@@ -27,13 +27,13 @@ An artefact's version is `updated-by.definition` if that's present, and otherwis
 
 - **The reader shows the artefact.** Link fields it knows still produce edges, and fields it doesn't recognise are shown as they are. It reports `newer-definition` (warning).
 - **It doesn't check the artefact against an older definition,** which would report errors that aren't real, such as a new enum value.
-- **It refuses every write**, and tells the person to update the tool or the specification package.
+- **It refuses every write** (`unsupported-definition`), and tells the person to update the tool or the specification package.
 - **An artefact of a kind the reader has no definition for** is treated the same way.
 
 ### Older: valid under its own version
 
 - **Every released version of every definition is kept.** A reader checks an older artefact against its own version, and reports `older-definition` (info).
-- **Updating it requires migrating it first, explicitly.** A migration changes fields nobody asked to change, so doing it quietly during an unrelated update would break the rule that an update changes only what's changing ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). Every operation but `migrate` and `check` refuses an older artefact.
+- **Updating it requires migrating it first, explicitly.** A migration changes fields nobody asked to change, so doing it quietly during an unrelated update would break the rule that an update changes only what's changing ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). Every operation but `migrate` and `check` refuses an older artefact (`requires-migration`).
 - **The Workbench may offer "migrate, then edit"** as one step that the person confirms, showing the diff.
 - **The owner's check script reports older artefacts,** and migrates them with `--fix` where the migration is declared.
 

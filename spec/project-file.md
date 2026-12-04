@@ -129,7 +129,7 @@ Each entry holds keys from that plugin's own config, and they take precedence ov
 - **Read `version` first**, and follow [versioning](#versioning) when it isn't a version you implement.
 - **Ignore keys you don't recognise**, at every level. A newer minor version may add them.
 - **Precedence:** the project file, then the plugin's own config, then built-in defaults.
-- **`project-id`** must be a canonical UUID. A value that's present but malformed is an error. Never replace it, because that would orphan every artefact already stamped with it. Return it lower-cased.
+- **`project-id`** must be a canonical UUID. A value that's present but malformed is an error (`invalid-project-file`), as is a file that doesn't match its schema. Never replace it, because that would orphan every artefact already stamped with it. Return it lower-cased.
 
 ### Where a kind lives
 
@@ -147,7 +147,7 @@ Then apply the kind's type folders, if it has them ([repository.md](repository.m
 
 A plugin that's about to write and finds no project file:
 
-1. **Checks its own config for a project ID.** A config from before the project file existed may still hold one, under its older key `project_id`. If it does, the plugin **stops**. It reports the ID and asks the architect to create the project file by hand ([migration](#migrating-an-existing-project)), or to run `sullivan init`. It never generates a new ID in that case. It never reads another plugin's config, and never adopts an ID from one.
+1. **Checks its own config for a project ID.** A config from before the project file existed may still hold one, under its older key `project_id`. If it does, the plugin **stops** (`project-id-in-config`). It reports the ID and asks the architect to create the project file by hand ([migration](#migrating-an-existing-project)), or to run `sullivan init`. It never generates a new ID in that case. It never reads another plugin's config, and never adopts an ID from one.
 2. Otherwise, it **creates the project file holding only `version` and `project-id`**: the version of the specification it implements, and a new UUID v4. It takes the project lock, then creates the file exclusively (`O_CREAT | O_EXCL`, Python's `"x"` mode). If the file already exists, another plugin won the race: the plugin reads that file and uses its `project-id`.
 3. Records itself under `plugins` (below).
 
@@ -179,14 +179,14 @@ Only Sullivan (`sullivan init`) reads the older plugin configs, to help migrate 
 
 - **The specification is versioned `"MAJOR.MINOR"`, one version per release.** The project file's `version` is the version of the specification that introduced its keys: `"2.0"` for this one. Each kind's definition has a version of its own, an integer, which artefacts record in their provenance.
 - **A minor version** only adds optional keys. A reader that ignores keys it doesn't recognise reads any `2.x` file.
-- **A tool that implements an older version than the project file's** reads the project, but doesn't write the project file. It tells the person to update the tool.
+- **A tool that implements an older version than the project file's** reads the project, but doesn't write the project file. It tells the person to update the tool (`newer-project-file`).
 - **A major version** changes keys or meanings, so it's never read as another major version.
 
 ### A 1.x project file
 
 Version 1.x used snake_case keys (`project_id`, `project_name`, `data_files`), and a file without `version` is version 1.0. Version 1.1 is defined at the `v1.1` tag of this repository.
 
-- **A 2.0 plugin that finds a 1.x project file reads it under the 1.1 rules**, so it finds the project ID under `project_id`. It may write artefacts, stamped with that ID. It doesn't write the project file, its own `plugins` entry included, and it tells the person to run `sullivan init` to move the project to 2.0.
+- **A 2.0 plugin that finds a 1.x project file reads it under the 1.1 rules**, so it finds the project ID under `project_id`. It may write artefacts, stamped with that ID. It doesn't write the project file, its own `plugins` entry included, and it tells the person to run `sullivan init` to move the project to 2.0 (`older-project-file`).
 - **Moving a project file from 1.x to 2.0 is Sullivan's job alone.** Under the project lock, with targeted edits, `sullivan init`:
   1. renames each snake_case key to kebab-case (`project_id` to `project-id`, `project_name` to `project-name`, `data_files` to `data-files`), keeping each value and every comment;
   2. sets `version: "2.0"`.
@@ -209,4 +209,4 @@ Existing projects are migrated by hand. No plugin, and not `sullivan init`, move
 3. Map existing output with `directories.<name>.path` overrides rather than moving files: `path: acds`, `path: adrs`, `path: cerberus` ([the overrides example](../examples/overrides/)).
 4. Remove `project_id` and `output_dir` (and Needs Must's `acd_output_dir`) from the plugin configs, and rename the keys left to kebab-case (`id_counters` to `id-counters`).
 
-If a plugin finds both a project file and a `project_id` in its own config, and they're the same, it carries on and suggests removing the old key. If they differ, it stops and reports both.
+If a plugin finds both a project file and a `project_id` in its own config, and they're the same, it carries on and suggests removing the old key (`stale-config-key`). If they differ, it stops and reports both (`project-id-mismatch`).
