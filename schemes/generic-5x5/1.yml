@@ -1,0 +1,55 @@
+scheme: generic-5x5
+version: 1
+label: Generic 5×5 risk matrix
+description: >-
+  A five-by-five likelihood and impact matrix, banded by their product, with
+  an optional residual stage. A neutral example, not any organisation's
+  policy: set its bands and intervals to your own appetite before you use it.
+scales:
+  five:
+    levels:
+    - {value: 1, label: Rare,           measure: [0, 0.05]}
+    - {value: 2, label: Unlikely,       measure: [0.05, 0.25]}
+    - {value: 3, label: Possible,       measure: [0.25, 0.5]}
+    - {value: 4, label: Likely,         measure: [0.5, 0.8]}
+    - {value: 5, label: Almost certain, measure: [0.8, 1]}
+  impact-5:
+    levels:
+    - {value: 1, label: Insignificant}
+    - {value: 2, label: Minor}
+    - {value: 3, label: Moderate}
+    - {value: 4, label: Major}
+    - {value: 5, label: Severe}
+  rating:
+    levels:
+    - {value: low,     label: Low,     tier: 1, guidance: Accept and monitor}
+    - {value: medium,  label: Medium,  tier: 2, guidance: Manage within the project}
+    - {value: high,    label: High,    tier: 4, guidance: Escalate to the steering group}
+    - {value: extreme, label: Extreme, tier: 5, guidance: Stop and escalate now}
+  effectiveness:
+    levels:
+    - {value: 1, label: Ineffective}
+    - {value: 2, label: Partly effective}
+    - {value: 3, label: Effective}
+  confidence:
+    levels:
+    - {value: low,    label: Low}
+    - {value: medium, label: Medium}
+    - {value: high,   label: High}
+factors:
+  likelihood:            {scale: five, role: input}
+  impact:                {scale: impact-5, role: input, label: Consequence}
+  control-effectiveness: {scale: effectiveness, role: modifier}
+  confidence:            {scale: confidence, role: annotation}
+stages:
+- {name: inherent, assess: [likelihood, impact, confidence]}
+- {name: residual, assess: [likelihood, impact, control-effectiveness], optional: true}
+output:
+  field: rating
+  scale: rating
+  method:
+    thresholds:
+      of: {product: [likelihood, impact]}
+      bands: {low: 1, medium: 5, high: 10, extreme: 17}
+tables:
+  review-interval: {low: P12M, medium: P6M, high: P3M, extreme: P1M}

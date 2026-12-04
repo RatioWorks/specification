@@ -1,0 +1,40 @@
+scheme: generic-3x3
+version: 1
+label: Generic 3×3 risk matrix
+description: >-
+  A three-by-three likelihood and impact matrix, with the rating read from a
+  table. A neutral example, not any organisation's policy: set its bands and
+  intervals to your own appetite before you use it.
+scales:
+  three-likelihood:
+    levels:
+    - {value: 1, label: Unlikely}
+    - {value: 2, label: Possible}
+    - {value: 3, label: Likely}
+  three-impact:
+    levels:
+    - {value: 1, label: Minor}
+    - {value: 2, label: Moderate}
+    - {value: 3, label: Major}
+  rating:
+    levels:
+    - {value: low,    label: Low,    tier: 1, guidance: Accept and monitor}
+    - {value: medium, label: Medium, tier: 3, guidance: Manage within the project}
+    - {value: high,   label: High,   tier: 5, guidance: Escalate now}
+factors:
+  likelihood: {scale: three-likelihood, role: input}
+  impact:     {scale: three-impact, role: input, label: Consequence}
+stages:
+- {name: inherent, assess: [likelihood, impact]}
+output:
+  field: rating
+  scale: rating
+  method:
+    lookup:
+      keys: [likelihood, impact]
+      table:
+        1: {1: low,    2: low,    3: medium}
+        2: {1: low,    2: medium, 3: high}
+        3: {1: medium, 2: high,   3: high}
+tables:
+  review-interval: {low: P12M, medium: P6M, high: P3M}

@@ -1,0 +1,69 @@
+scheme: fmea-rpn
+version: 1
+label: FMEA risk priority number (RPN)
+description: >-
+  Failure mode and effects analysis: severity, occurrence and detection, each
+  rated from 1 to 10, give a risk priority number (RPN) from 1 to 1000, banded
+  into a rating. A higher detection rating means the failure is harder to
+  detect. The keys are the ones a risk requires, labelled in FMEA's words:
+  impact is severity, and likelihood is occurrence. No standard sets RPN
+  bands, so these are illustrative. It has no review intervals, so a risk
+  assessed under it has no default review date. A neutral example, not any
+  organisation's policy: set its bands and intervals to your own appetite
+  before you use it.
+scales:
+  severity:
+    levels:
+    - {value: 1, label: No effect}
+    - {value: 2, label: Very minor}
+    - {value: 3, label: Minor}
+    - {value: 4, label: Very low}
+    - {value: 5, label: Low}
+    - {value: 6, label: Moderate}
+    - {value: 7, label: High}
+    - {value: 8, label: Very high}
+    - {value: 9, label: Hazardous with warning}
+    - {value: 10, label: Hazardous without warning}
+  occurrence:
+    levels:
+    - {value: 1, label: Remote}
+    - {value: 2, label: Very low}
+    - {value: 3, label: Low}
+    - {value: 4, label: Moderately low}
+    - {value: 5, label: Moderate}
+    - {value: 6, label: Moderately high}
+    - {value: 7, label: High}
+    - {value: 8, label: Very high}
+    - {value: 9, label: Extremely high}
+    - {value: 10, label: Almost certain}
+  detection:
+    levels:
+    - {value: 1, label: Almost certain}
+    - {value: 2, label: Very high}
+    - {value: 3, label: High}
+    - {value: 4, label: Moderately high}
+    - {value: 5, label: Moderate}
+    - {value: 6, label: Low}
+    - {value: 7, label: Very low}
+    - {value: 8, label: Remote}
+    - {value: 9, label: Very remote}
+    - {value: 10, label: Absolutely uncertain}
+  rating:
+    levels:
+    - {value: low,       label: Low,       tier: 1, guidance: No action needed}
+    - {value: medium,    label: Medium,    tier: 2, guidance: Act if it's easy to}
+    - {value: high,      label: High,      tier: 4, guidance: Act to reduce the RPN}
+    - {value: very-high, label: Very high, tier: 5, guidance: Act before release}
+factors:
+  impact:     {scale: severity, role: input, label: Severity}
+  likelihood: {scale: occurrence, role: input, label: Occurrence}
+  detection:  {scale: detection, role: input, label: Detection}
+stages:
+- {name: inherent, assess: [impact, likelihood, detection]}
+output:
+  field: rating
+  scale: rating
+  method:
+    thresholds:
+      of: {product: [impact, likelihood, detection]}
+      bands: {low: 1, medium: 50, high: 100, very-high: 200}

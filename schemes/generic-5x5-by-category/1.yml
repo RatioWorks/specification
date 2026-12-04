@@ -1,0 +1,49 @@
+scheme: generic-5x5-by-category
+version: 1
+label: Generic 5×5 risk matrix, impact by category
+description: >-
+  A five-by-five likelihood and impact matrix, with impact rated for each
+  category of consequence and the worst of them taken as the impact. The
+  rating is banded by the product of likelihood and impact. A neutral example,
+  not any organisation's policy: set its bands and intervals to your own
+  appetite before you use it.
+scales:
+  five:
+    levels:
+    - {value: 1, label: Rare,           measure: [0, 0.05]}
+    - {value: 2, label: Unlikely,       measure: [0.05, 0.25]}
+    - {value: 3, label: Possible,       measure: [0.25, 0.5]}
+    - {value: 4, label: Likely,         measure: [0.5, 0.8]}
+    - {value: 5, label: Almost certain, measure: [0.8, 1]}
+  impact-5:
+    levels:
+    - {value: 1, label: Insignificant}
+    - {value: 2, label: Minor}
+    - {value: 3, label: Moderate}
+    - {value: 4, label: Major}
+    - {value: 5, label: Severe}
+  rating:
+    levels:
+    - {value: low,     label: Low,     tier: 1, guidance: Accept and monitor}
+    - {value: medium,  label: Medium,  tier: 2, guidance: Manage within the project}
+    - {value: high,    label: High,    tier: 4, guidance: Escalate to the steering group}
+    - {value: extreme, label: Extreme, tier: 5, guidance: Stop and escalate now}
+factors:
+  likelihood: {scale: five, role: input}
+  impact:
+    scale: impact-5
+    role: input
+    label: Consequence
+    per-category: [safety, financial, operational, reputational, compliance]
+    aggregate: max
+stages:
+- {name: inherent, assess: [likelihood, impact]}
+output:
+  field: rating
+  scale: rating
+  method:
+    thresholds:
+      of: {product: [likelihood, impact]}
+      bands: {low: 1, medium: 5, high: 10, extreme: 17}
+tables:
+  review-interval: {low: P12M, medium: P6M, high: P3M, extreme: P1M}

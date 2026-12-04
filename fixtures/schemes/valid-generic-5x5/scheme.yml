@@ -1,7 +1,10 @@
 scheme: generic-5x5
 version: 1
 label: Generic 5×5 risk matrix
-description: A neutral five-by-five likelihood and impact matrix, with a residual stage.
+description: >-
+  A five-by-five likelihood and impact matrix, banded by their product, with
+  an optional residual stage. A neutral example, not any organisation's
+  policy: set its bands and intervals to your own appetite before you use it.
 scales:
   five:
     levels:
