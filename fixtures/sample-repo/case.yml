@@ -1,0 +1,7 @@
+operation: graph
+description: The sample project's graph. It has no issues, because the sample has no errors.
+input:
+  repo: repo
+expect:
+  pending: true
+  issues: []
