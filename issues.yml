@@ -177,7 +177,7 @@ issues:
   requires-migration:
     level: error
     page: versions.md
-    summary: The operation is refused because the artefact is at an older definition version. Migrate it first.
+    summary: The operation is refused because the artefact is at an older definition version, or was written before 2.0. Migrate it first, or bring it up to date with the owner's check script.
   unsupported-definition:
     level: error
     page: versions.md

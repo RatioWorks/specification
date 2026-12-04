@@ -14,7 +14,7 @@ A writer that isn't the kind's owner, such as the Workbench, counts as the owner
 6. **Issues come back as codes** from `issues.yml`, each with its level. Each implementation words its messages its own way.
 7. **`manual-review` fields need a confirmation.** An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it (`unconfirmed-field`). In the Workbench, the person editing is the confirmer, and a model's proposal is confirmed when someone accepts it. A plugin asks the architect.
 
-**An artefact at an older definition version** is refused by every operation but `migrate` and `check` (`requires-migration`), and one at a newer version, or of a kind the writer has no definition for, by every operation but `check` (`unsupported-definition`) ([versions.md](versions.md)).
+**An artefact at an older definition version** is refused by every operation but `migrate` and `check` (`requires-migration`), and one written before 2.0, with no recorded version, by every operation but `check`, and one at a newer version, or of a kind the writer has no definition for, by every operation but `check` (`unsupported-definition`) ([versions.md](versions.md)).
 
 ## The operations
 

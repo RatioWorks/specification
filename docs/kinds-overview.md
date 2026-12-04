@@ -1,0 +1,337 @@
+# The kinds and how they connect
+
+An overview of the kinds the specification defines, their fields, and the relationships between them. It describes the 2.0 draft on `main`.
+
+**This page isn't normative.** It summarises:
+
+- each kind's definition (`kinds/<kind>/1.yml`);
+- the relationship vocabulary (`relationships.yml`);
+- the register (`register.yml`);
+- the envelope and link-field rules ([spec/definitions.md](../spec/definitions.md)).
+
+Where this page and those files differ, the files win. When a definition changes, update this page as well.
+
+## The kinds at a glance
+
+| Kind | Label | Owner | Codes (types) | Type field | Directory | Change log |
+| -- | -- | -- | -- | -- | -- | -- |
+| `goal` | Goal | Sullivan | `GOAL` | — | `introduction-goals/goals` | no |
+| `quality-goal` | Quality goal | Sullivan | `QG` | — | `introduction-goals/quality-goals` | no |
+| `stakeholder` | Stakeholder | Sullivan | `STK` | — | `introduction-goals/stakeholders` | no |
+| `requirement` | Requirement | Needs Must | `FR` `UR` `RR` `PR` `SR` `SEC` `DR` `IR` `CR` `BR` (FURPS+) | `type` | `requirements` | yes |
+| `acd` | Assumption, constraint or dependency | Needs Must | `ASM` `CON` `DEP` | `type` | `assumptions-constraints-dependencies` | yes |
+| `adr` | Architecture decision | Chesterton | `ADR` | — | `architecture-decisions` | yes |
+| `risk` | Risk | Whiskey Tango | `TECH` `INTG` `SEC` `COMP` `VND` `OPS` `DEL` | `category` | `risks` | yes |
+| `control` | Control | Cerberus | `CTL` | — | `security/controls` | yes |
+
+The register names some kinds that have no definition yet:
+
+| Kind | Owner | State |
+| -- | -- | -- |
+| `threat` | Cerberus | Agreed in the register. Code and fields still to be settled (`THR` proposed) |
+| `technical-debt` | Ludgate | Proposed. RAT-192 settles the name, the code and the type folders |
+| `business-impact-assessment` | — | Undecided |
+| `quality-scenario` | — | Parked in RAT-191 |
+
+`SEC` is a code in both `requirement` and `risk`. A reference is always qualified with its kind, such as `risk/SEC-0001`, so the shared code is unambiguous.
+
+## How the kinds connect
+
+Each arrow is a **link field**: an artefact holds it, and it points at its targets. Only the holder stores the link. The inverse (`children`, `superseded-by`, `threatened-by`, `addresses`, `stakeholder-of`) is derived for graphs and views, and no artefact stores it.
+
+```mermaid
+flowchart LR
+    subgraph sullivan["Sullivan"]
+        goal["<b>goal</b><br/>GOAL"]
+        qg["<b>quality-goal</b><br/>QG"]
+        stk["<b>stakeholder</b><br/>STK"]
+    end
+    subgraph needs["Needs Must"]
+        req["<b>requirement</b><br/>FR UR RR PR SR SEC DR IR CR BR"]
+        acd["<b>acd</b><br/>ASM CON DEP"]
+    end
+    subgraph chesterton["Chesterton"]
+        adr["<b>adr</b><br/>ADR"]
+    end
+    subgraph wt["Whiskey Tango"]
+        risk["<b>risk</b><br/>TECH INTG SEC COMP VND OPS DEL"]
+    end
+    subgraph cerberus["Cerberus"]
+        ctl["<b>control</b><br/>CTL"]
+        thr["<b>threat</b><br/>no definition yet"]
+    end
+    subgraph ludgate["Ludgate"]
+        td["<b>technical-debt</b><br/>TD, proposed"]
+    end
+
+    req -- parents --> req
+    req -- parents --> goal
+    adr -- supersedes --> adr
+    risk -- threatens --> req
+    ctl -- addressed-by --> adr
+    ctl -- addressed-by --> risk
+    ctl -- addressed-by --> req
+    ctl -- addressed-by --> acd
+    goal -- stakeholders --> stk
+    qg -- stakeholders --> stk
+    req -- stakeholders --> stk
+    acd -- stakeholders --> stk
+    req -. "related, by convention" .-> qg
+    adr -. "related, by convention" .-> goal
+
+    classDef planned stroke-dasharray: 5 5,color:#888
+    class thr,td planned
+```
+
+**Solid arrows** are typed link fields: the definition restricts the field's targets to the kinds shown.
+
+**Dotted arrows** are conventions the kinds' descriptions ask for, and an artefact records them in `related`. A quality requirement refines its quality goal through `related`, and an ADR can cite the goal behind it there too.
+
+**`related` isn't drawn.** Every kind except `control` has a `related` field whose targets are `any`. It's symmetric, so it could join any two kinds. That's how a requirement, risk, ADR or ACD raised because of a control cites the control record.
+
+### The relationship vocabulary
+
+| Relationship | Held in | From → to | Inverse | Acyclic | Owner |
+| -- | -- | -- | -- | -- | -- |
+| `parents` | `requirement.parents` | requirement → requirement, goal | `children` | yes | core |
+| `related` | `related` in every kind except control | any → any | symmetric | no | core |
+| `supersedes` | `adr.supersedes` | adr → adr | `superseded-by` | yes | core |
+| `stakeholders` | `stakeholders` in goal, quality-goal, requirement and acd | → stakeholder | `stakeholder-of` | no | core |
+| `addressed-by` | `control.addressed-by` | control → adr, risk, requirement, acd | `addresses` | no | Cerberus |
+| `threatens` | `risk.requirements` | risk → requirement | `threatened-by` | no | Whiskey Tango |
+
+Every link field holds a list of qualified references, such as `goal/GOAL-0001`, so every relationship is zero-or-more at both ends.
+
+**Placeholders.** A `stakeholders` field allows placeholders. A role that isn't recorded yet goes in `stakeholders-pending` as plain text, and a graph shows it as an unresolved stakeholder node.
+
+## The kinds and their fields
+
+The diagram shows every field of every kind, in the order the definition gives.
+
+```mermaid
+erDiagram
+    ANY_ARTEFACT["any artefact (envelope)"] {
+        map provenance "req"
+        string id UK "req, e.g. FR-0042"
+        string uid PK "req, UUID"
+        string project-id "req"
+        string kind "req"
+        string[] derived-from "copy only"
+        date created
+        date updated
+        map updated-by
+        map schemes "assessed kinds only"
+    }
+    GOAL["goal"] {
+        string title "req"
+        int priority
+        string owner
+        string source "req"
+        ref[] stakeholders FK
+        string[] stakeholders-pending
+        ref[] related FK
+        string[] tags
+        enum status "req, draft|agreed|achieved|dropped"
+        string[] open-questions
+        text purpose "req, body"
+        text advantage "req, body"
+        text metric "req, body"
+        text notes "body"
+    }
+    QUALITY_GOAL["quality-goal"] {
+        string title "req"
+        enum quality "req, ISO/IEC 25010"
+        int priority "req"
+        string source "req"
+        ref[] stakeholders FK
+        string[] stakeholders-pending
+        ref[] related FK
+        string[] tags
+        enum status "req, draft|agreed|dropped"
+        string[] open-questions
+        text scenario "req, body"
+        text motivation "body"
+        text notes "body"
+    }
+    STAKEHOLDER["stakeholder"] {
+        string role "req, title field"
+        string person
+        string topic "req"
+        enum influence "req, high|medium|low"
+        enum interest "high|medium|low"
+        string contact
+        string source "req"
+        ref[] related FK
+        string[] tags
+        enum status "req, active|inactive"
+        string[] open-questions
+        text expectations "req, body"
+        text notes "body"
+    }
+    REQUIREMENT["requirement"] {
+        string title "req"
+        enum type "req, FURPS+ (10 types)"
+        string subtype
+        enum status "req, draft|proposed|approved|implemented|verified|deferred|rejected|obsolete"
+        string author "req"
+        string owner "req"
+        ref[] stakeholders FK
+        string[] stakeholders-pending
+        enum priority "req, must|should|could|wont"
+        enum criticality "high|medium|low"
+        enum risk "high|medium|low"
+        string source "req"
+        ref[] parents FK "requirement, goal"
+        ref[] related FK
+        string[] satisfies "free text"
+        string[] verified-by "free text"
+        enum verification-method "req, inspection|analysis|demonstration|test"
+        enum verification-status "not-started|in-progress|passed|failed"
+        string acceptance-criteria-ref
+        string release
+        string component
+        string[] tags
+        map[] compliance "framework + control"
+        text statement "req, body"
+        text rationale "body"
+        text acceptance-criteria "body"
+        text assumptions "body"
+        text open-questions "body"
+    }
+    ACD["acd"] {
+        string title "req"
+        enum type "req, assumption|constraint|dependency"
+        enum status "req, draft|confirmed|validated|superseded|resolved"
+        string author "req"
+        string owner "req"
+        ref[] stakeholders FK
+        string[] stakeholders-pending
+        string source "req"
+        enum impact-severity "low|medium|high|critical"
+        ref[] related FK
+        string[] tags
+        enum validation-status "unvalidated|in-progress|validated"
+        string validation-owner
+        text description "req, body"
+        text rationale "body"
+        text impact "body"
+        text validation-notes "body"
+        text open-questions "body"
+    }
+    ADR["adr"] {
+        string title "req"
+        enum status "req, proposed|accepted|rejected|deprecated|superseded"
+        ref[] supersedes FK "adr"
+        string author "req"
+        string owner "req"
+        string[] decision-makers
+        string[] consulted
+        string[] informed
+        string source "req"
+        ref[] related FK
+        string[] tags
+        text context "req, body"
+        text drivers "body"
+        text options "req, body"
+        text outcome "req, body"
+        text pros-and-cons "body"
+        text more-information "body"
+    }
+    RISK["risk"] {
+        string title "req"
+        enum category "req, TECH|INTG|SEC|COMP|VND|OPS|DEL"
+        enum status "req, open|mitigated|accepted|closed|retired"
+        string author "req"
+        string owner "req"
+        string source "req"
+        enum treatment "req, avoid|reduce|transfer|accept"
+        date review-date "default from rating"
+        ref[] requirements FK "threatens"
+        ref[] related FK
+        string component
+        string release
+        string[] tags
+        map[] compliance "framework + control"
+        scheme likelihood "req, from the scheme"
+        scheme impact "req, from the scheme"
+        scheme rating "derived, from the scheme"
+        text description "body"
+        text treatment-plan "body"
+        text residual-risk "body"
+        text triggers "body"
+        text assumptions "body"
+        text open-questions "body"
+    }
+    CONTROL["control"] {
+        string title "req, owner-only"
+        string domain "req, owner-only"
+        map catalogue "req, owner-only"
+        enum applicability "req, applies|undetermined|no-longer-applies"
+        string[] applies-because "req, owner-only"
+        enum status "req, draft|confirmed"
+        enum implementation-status "req, unassessed|implemented|partial|planned|alternative|not-applicable|gap"
+        enum responsibility "solution|provider|dependency|shared"
+        string met-by "free text"
+        enum confidence "verified|stated|assumed"
+        string[] to-verify
+        string[] to-do
+        ref[] addressed-by FK "adr, risk, requirement, acd"
+        map[] declined
+        text requirement "body"
+        text response "body"
+        text evidence "body"
+    }
+
+    ANY_ARTEFACT }o--o{ ANY_ARTEFACT : "related"
+    REQUIREMENT }o--o{ REQUIREMENT : "parents"
+    REQUIREMENT }o--o{ GOAL : "parents"
+    ADR }o--o{ ADR : "supersedes"
+    RISK }o--o{ REQUIREMENT : "threatens"
+    CONTROL }o--o{ ADR : "addressed-by"
+    CONTROL }o--o{ RISK : "addressed-by"
+    CONTROL }o--o{ REQUIREMENT : "addressed-by"
+    CONTROL }o--o{ ACD : "addressed-by"
+    GOAL }o--o{ STAKEHOLDER : "stakeholders"
+    QUALITY_GOAL }o--o{ STAKEHOLDER : "stakeholders"
+    REQUIREMENT }o--o{ STAKEHOLDER : "stakeholders"
+    ACD }o--o{ STAKEHOLDER : "stakeholders"
+```
+
+**Reading the diagram:**
+
+- **The envelope** (`any artefact`) holds the keys every artefact carries, whatever its kind ([definitions.md](../spec/definitions.md#the-envelope), [identity.md](../spec/identity.md), [provenance.md](../spec/provenance.md)). It isn't a kind. Every kind's front matter starts with it, and a kind can't declare a field with an envelope key's name. `uid` is the artefact's permanent identity and the key a graph uses. `id` is the label people use, unique for one kind within a project.
+- **The types** are simplified. `ref[]` is a link field: a list of qualified references, which go into the graph. `text` is a body field: Markdown under a level-2 heading in the body. `scheme` is a field added by the project's assessment scheme (below). Everything else is front matter.
+- **`req`** means the definition lists the field in `required`.
+- **`FK`** marks a link field. Its comment names the targets, or the relationship when that differs from the field's name.
+- **The enums** show their values. `requirement.type` takes the ten FURPS+ categories, and `quality-goal.quality` takes the nine ISO/IEC 25010:2023 characteristics.
+
+**Risk's assessment fields.** `likelihood`, `impact` and `rating` aren't declared in the risk definition. The definition requires every scheme to provide them, and the scheme the project chooses supplies their scales. A scheme may add factors and stages: `generic-5x5`, for example, adds `confidence` and a residual stage (`residual-likelihood`, `residual-rating` and so on). See [assessment-schemes.md](../spec/assessment-schemes.md).
+
+**Free-text references aren't in the graph.** Only link fields hold qualified references. These fields name other things in plain text, and a graph doesn't show them:
+
+| Kind | Fields |
+| -- | -- |
+| requirement | `satisfies`, `verified-by`, `component`, `compliance` |
+| risk | `component`, `compliance` |
+| control | `met-by`, `applies-because`, `catalogue` |
+| adr | `decision-makers`, `consulted`, `informed` (people are text) |
+| every kind | `owner`, `author`, `source` |
+
+## Lifecycles
+
+Each kind has its own statuses. Each status maps to one of four shared categories, so views can group artefacts across kinds.
+
+| Kind | Starts as | proposed | active | done | retired |
+| -- | -- | -- | -- | -- | -- |
+| goal | `draft` | `draft` | `agreed` | `achieved` | `dropped` |
+| quality-goal | `draft` | `draft` | `agreed` | — | `dropped` |
+| stakeholder | `active` | — | `active` | — | `inactive` |
+| requirement | `draft` | `draft`, `proposed`, `deferred` | `approved`, `implemented` | `verified` | `rejected`, `obsolete` |
+| acd | `draft` | `draft` | `confirmed`, `validated` | `resolved` | `superseded` |
+| adr | `proposed` | `proposed` | `accepted` | — | `rejected`, `deprecated`, `superseded` |
+| risk | `open` | — | `open`, `mitigated`, `accepted` | `closed` | `retired` |
+| control | `draft` | `draft` | `confirmed` | — | — |
+
+Only `adr` limits its transitions: `proposed` → `accepted` or `rejected`, then `accepted` → `deprecated` or `superseded`. Only the owner can move a `superseded` ADR back to `accepted`.
+
+`control.status` records whether a person has confirmed the response. The control's state against the catalogue is in `applicability` and `implementation-status`.

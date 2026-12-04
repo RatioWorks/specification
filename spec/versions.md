@@ -37,6 +37,14 @@ An artefact's version is `updated-by.definition` if that's present, and otherwis
 - **The Workbench may offer "migrate, then edit"** as one step that the person confirms, showing the diff.
 - **The owner's check script reports older artefacts,** and migrates them with `--fix` where the migration is declared.
 
+### Written before 2.0: version 1, in an older form
+
+A file written before 2.0 records no `provenance.definition`.
+
+- **A reader checks it against version 1 of its kind's definition,** and reports what it finds, as for any artefact: an `undeclared-field` for a 1.x key, a `missing-uid`, and so on. It reports `older-definition` (info) if the newest version it knows is later than 1.
+- **Every operation but `check` refuses it** (`requires-migration`). Recording a definition version means changing fields nobody asked to change, as a migration does.
+- **Only the owner brings it up to date.** The owner's check script does this with `--fix`. It records `provenance.definition: 1`, corrects the older forms the owner wrote, and adds a row to the change log. It isn't a `migrate`, because each definition starts at version 1 and declares no migration to it (D34). After that, a later version is reached by `migrate`, as for any older artefact.
+
 ## Migrations
 
 Each new version of a definition may declare, in `migration`, how to reach it from the version before:
