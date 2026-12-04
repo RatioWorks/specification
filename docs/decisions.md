@@ -1068,8 +1068,43 @@ Writing `schemas/scheme.schema.json` and `schemas/schemes-file.schema.json` sett
 
 **What the peers must change:** nothing beyond D21 and D27. Sullivan writes `.schemes.yml` in this shape, and an implementation that checks schemes reports these codes.
 
+### D33. The graph schema, gaps in the graph, and `case.yml` (RAT-252)
+
+Writing `schemas/graph.schema.json` and `schemas/case.schema.json` settled these, beside D17, D18 and D28.
+
+**An artefact without a usable `uid` is keyed `path:<path>`.** D28 keyed every artefact by its `uid`, but some have none that can serve.
+- **Why it's needed:** every 1.1 artefact written before `uid` was required lacks one. A graph must still give such a file a node and a deterministic key.
+- **The cases:** a missing `uid` (`missing-uid`), a malformed one (`malformed-identity`), or one shared with another file (`duplicate-uid`).
+- **A shared `uid`** happens only when someone copies a file by hand and leaves its `uid` as it was. Every file that shares it is keyed by its path, so no file wins by accident, and the repository's `duplicate-uid` issue lists them.
+- **This refines D28.** Everything that points at such an artefact uses its path key, a placeholder's `pending:<holder key>/…` included.
+
+**Smaller points:**
+- **An ambiguous reference has no edge,** only the issue on the artefact that holds it. The graph doesn't guess which of two artefacts with one ID is meant.
+- **A repository's issue carries `paths`,** the files it concerns, sorted, so an issue like `duplicate-uid` says where to look.
+- **`derived-from`** goes to the node keyed by the source's `uid` if there is one, and otherwise to `external:<uid>`. A source whose `uid` is shared is in that second case, and the `duplicate-uid` issue already flags it.
+- **What the graph schema checks:** each kind of node's keys, closed to others except `x-` keys, at the top and on a node only. A lineage edge is always `derived-from`, and a request edge `raised-for` or `completed-artefact`. Order can't be checked by a schema: the `graph/` fixtures check it.
+
+**`case.yml`.**
+- **Its keys:** `operation`, `description`, `definitions`, `schemes`, `fixed`, `input` and `expect`.
+- **Operations:** the seven writer operations, plus `allocate-id`, `resolve`, `derive`, `graph`, `check-definition`, `check-scheme`, `check-project-file` and `check-request`. Each operation requires its own inputs.
+- **`fixed`** holds `today`, the `uids` to take in order, the `provenance` values and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin, so owner-only cases need no key of their own.
+- **`input`:**
+  - the repository is `repo/` by default, and every path is relative to the case's directory;
+  - `guard` defaults to the input file's own hash, so only a `conflict` case gives one;
+  - `derive` takes a `method` in the catalogue's form and the `values` it reads.
+- **`expect`:**
+  - `result` is `ok` or `refused`, and is required for the writer operations;
+  - `files` is a directory of every file written, and nothing else in the repository may change;
+  - `value` is for `allocate-id`, `resolve` and `derive`, and `graph` names a JSON file;
+  - `issues` is always given, compared in any order by code, level and, where a case gives one, `path`.
+- **A graph fixture's expected graph** comes from the reference implementation and is reviewed (D18), so none is written by hand here. The schema is checked against a sample in the checks instead.
+
+**What the peers must change:**
+- **The Workbench:** key an artefact without a usable `uid` by its path, and draw no edge for an ambiguous reference.
+- **Every implementation's runner:** read `case.yml` in this shape.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D32). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D33). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

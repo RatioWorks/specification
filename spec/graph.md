@@ -24,7 +24,7 @@ A repository's artefacts and their links form a graph. This page defines the gra
 | `project-id` | The project the repository belongs to |
 | `nodes` | Every node, sorted by `key` |
 | `edges` | Every edge, sorted by `from`, then `relationship`, then `to` |
-| `issues` | Issues that belong to the repository as a whole, not to one node, such as a duplicate `uid` |
+| `issues` | Issues that belong to the repository as a whole, not to one node, such as a duplicate `uid`. Each is `{code, level, paths}`, where `paths` lists the files it concerns, sorted |
 
 **The graph leaves out** the definitions, which consumers read from the specification package or their vendored copy, and any timestamp, so the same repository always gives the same graph.
 
@@ -55,8 +55,8 @@ Every node has a `key`, unique in the graph, and a `node` saying what it is.
 
 | Key | Meaning |
 | -- | -- |
-| `key` | The artefact's `uid` |
-| `uid`, `kind`, `id`, `project-id` | From its front matter |
+| `key` | The artefact's `uid`, or `path:<path>` when it has none that's usable ([below](#an-artefact-without-a-usable-uid)) |
+| `uid`, `kind`, `id`, `project-id` | From its front matter, each where it's present and well formed |
 | `path` | Its path, relative to the root, with `/` separators |
 | `front-matter` | The front matter as written, with its flat keys. Values keep their types. Dates are strings |
 | `body` | Its body fields, by field name |
@@ -64,11 +64,21 @@ Every node has a `key`, unique in the graph, and a `node` saying what it is.
 | `category` | Its lifecycle category, if its kind declares categories |
 | `issues` | Issues found when checking it, each `{code, level}` |
 
+### An artefact without a usable `uid`
+
+An artefact is keyed `path:<path>`, by its path relative to the root, when its `uid` is:
+
+- **missing**, as in a file written before 2.0 (`missing-uid`);
+- **malformed** (`malformed-identity`);
+- **shared with another file**, which happens only when someone copies a file by hand and leaves its `uid` as it was (`duplicate-uid`). Every file that shares it is keyed by its path, so no file wins by accident.
+
+The node still has every other key, and its issues say why. A missing or malformed `uid` is an issue on the node. A shared one is an issue of the repository's, whose `paths` lists the files that share it. Everything that points at the artefact, an edge from a reference included, uses its path key.
+
 ### Other nodes
 
 | `node` | `key` | What it is |
 | -- | -- | -- |
-| `placeholder` | `pending:<holder uid>/<field>/<text>` | An artefact that should exist but doesn't yet ([definitions.md](definitions.md#placeholders)). It has `kind` (the link field's target kind) and `label` (its text) |
+| `placeholder` | `pending:<holder key>/<field>/<text>` | An artefact that should exist but doesn't yet ([definitions.md](definitions.md#placeholders)). It has `kind` (the link field's target kind) and `label` (its text) |
 | `external` | `external:<project-id>/<kind>/<id>`, or `external:<uid>` | An artefact outside the graph: one named by a reference across projects, with `project-id`, `kind` and `id`; or the source of a copy that isn't in this repository, with `uid` only |
 | `missing` | `missing:<kind>/<id>` | The target of a reference that resolves to nothing in this project. It has `kind` and `id` |
 | `request` | `request:<path>` | A request in `working/`, keyed by its path ([requests.md](requests.md#requests-in-a-graph)). It has `path` and `status` |
@@ -88,7 +98,8 @@ Every node has a `key`, unique in the graph, and a `node` saying what it is.
 
 - **Every declared edge has its inverse** as a derived edge, from the target back to the source, named by the vocabulary's `inverse`. A symmetric relationship's inverse has the same name.
 - **A reference to a placeholder, an external artefact or a missing target** is an edge to that node.
-- **`derived-from`** is an edge in the `lineage` layer, to the source's node if it's in the graph, and otherwise to the `external` node `external:<uid>`.
+- **An ambiguous reference**, to an ID that two artefacts share, has no edge: the graph doesn't guess which one is meant. The artefact that holds it has the issue (`ambiguous-reference`).
+- **`derived-from`** is an edge in the `lineage` layer, to the node whose key is the source's `uid` if there is one, and otherwise to the `external` node `external:<uid>`.
 
 ## Comparing graphs
 

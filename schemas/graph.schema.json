@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/graph-2.0.schema.json",
+  "title": "A repository's graph, version 2.0",
+  "description": "The graph every implementation produces from the same repository. See spec/graph.md. The order of nodes and edges is part of the format, but a schema can't check it: the graph/ fixtures do.",
+  "type": "object",
+  "required": [
+    "spec-version",
+    "project-id",
+    "nodes",
+    "edges",
+    "issues"
+  ],
+  "properties": {
+    "spec-version": {
+      "type": "string",
+      "pattern": "^2\\.[0-9]+$"
+    },
+    "project-id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "issues": {
+      "description": "Issues that belong to the repository as a whole, not to one node.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-[a-z][a-z0-9-]*$": true
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "path": {
+      "description": "A path relative to the repository root, with / separators.",
+      "type": "string",
+      "pattern": "^[^/].*[^/]$"
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "code",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/name"
+        },
+        "level": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "paths": {
+          "description": "For a repository's issue: the files it concerns, sorted.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "key",
+        "node"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node": {
+          "enum": [
+            "artefact",
+            "placeholder",
+            "external",
+            "missing",
+            "request"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-[a-z][a-z0-9-]*$": true
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "node": {
+                "const": "artefact"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "front-matter",
+              "body",
+              "derived",
+              "issues"
+            ],
+            "properties": {
+              "key": {
+                "description": "The artefact's uid, or path:<path> when its uid is missing, malformed or shared.",
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/uuid"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^path:[^/].*[^/]$"
+                  }
+                ]
+              },
+              "node": true,
+              "uid": {
+                "$ref": "#/$defs/uuid"
+              },
+              "kind": {
+                "$ref": "#/$defs/name"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "project-id": {
+                "$ref": "#/$defs/uuid"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "front-matter": {
+                "type": "object"
+              },
+              "body": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "derived": {
+                "type": "object"
+              },
+              "category": {
+                "enum": [
+                  "proposed",
+                  "active",
+                  "done",
+                  "retired"
+                ]
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/issue"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "node": {
+                "const": "placeholder"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "kind",
+              "label"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^pending:.+/[a-z][a-z0-9-]*/.+$"
+              },
+              "node": true,
+              "kind": {
+                "$ref": "#/$defs/name"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "node": {
+                "const": "external"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^external:"
+              },
+              "node": true,
+              "uid": {
+                "$ref": "#/$defs/uuid"
+              },
+              "project-id": {
+                "$ref": "#/$defs/uuid"
+              },
+              "kind": {
+                "$ref": "#/$defs/name"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "project-id",
+                  "kind",
+                  "id"
+                ],
+                "not": {
+                  "required": [
+                    "uid"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "uid"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "project-id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "id"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "node": {
+                "const": "missing"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "kind",
+              "id"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^missing:[a-z][a-z0-9-]*/.+$"
+              },
+              "node": true,
+              "kind": {
+                "$ref": "#/$defs/name"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "node": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "status"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^request:working/.+$"
+              },
+              "node": true,
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "relationship",
+        "origin",
+        "layer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relationship": {
+          "$ref": "#/$defs/name"
+        },
+        "origin": {
+          "enum": [
+            "declared",
+            "derived"
+          ]
+        },
+        "layer": {
+          "enum": [
+            "artefact",
+            "lineage",
+            "request"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "layer": {
+                "const": "lineage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relationship": {
+                "const": "derived-from"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layer": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relationship": {
+                "enum": [
+                  "raised-for",
+                  "completed-artefact"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

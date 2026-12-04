@@ -31,6 +31,35 @@ fixtures/
 
 A case names the operation, its inputs, and the expected result: either the expected files, or the issues expected. Its schema is `schemas/case.schema.json`.
 
+```yaml
+operation: transition
+description: A move the lifecycle doesn't allow is refused, and nothing is written.
+definitions: [requirement@1]
+fixed:
+  today: '2026-12-05'
+  provenance: {plugin: needs v0.2.0, architect: Jane Citizen, session: 2026-12-05-0930}
+input:
+  file: requirements/functional/FR-0042-approve-purchase-requisition.md
+  status: verified
+expect:
+  result: refused
+  issues:
+  - {code: disallowed-transition, level: error}
+```
+
+| Key | What it holds |
+| -- | -- |
+| `operation` | The writer operation, or `allocate-id`, `resolve`, `derive`, `graph`, `check-definition`, `check-scheme`, `check-project-file` or `check-request` |
+| `description` | What the case shows, in a sentence |
+| `definitions`, `schemes` | The definitions and schemes it uses, as `<name>@<n>` |
+| `fixed` | `today`, the `uids` to take in order, the `provenance` values, and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin |
+| `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run |
+| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, `resolve` and `derive`), `graph` (a JSON file), and `issues`, always |
+
+- **Paths are relative to the case's directory.**
+- **Only the files under `files` may change.** Any other change to the repository fails the case.
+- **Issues are compared in any order,** by code, level and, where the case gives one, `path`.
+
 - **Issues are compared by code and level, never by message.** The codes are in `issues.yml`, and each implementation words its messages its own way. A graph's issues use the same codes.
 - **A case fixes everything that would otherwise vary between runs:** the clock (`today`), the source of new `uid`s, and the provenance values (the plugin and its version, the writer, `architect`, `session`). A runner passes them to the writer, so every writer must accept them ([writer-operations.md](writer-operations.md#the-contract-every-operation-shares)).
 - **Expected files are compared byte for byte**, except graphs, which are compared as parsed JSON in their defined order ([graph.md](graph.md#comparing-graphs)).

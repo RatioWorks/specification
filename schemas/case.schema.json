@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/case-2.0.schema.json",
+  "title": "A fixture's case.yml, version 2.0",
+  "description": "What a fixture tests: the operation, its inputs, the values fixed for the run, and the expected result. Paths are relative to the case's directory. See spec/conformance.md.",
+  "type": "object",
+  "required": ["operation", "description", "expect"],
+  "additionalProperties": false,
+  "properties": {
+    "operation": {
+      "enum": [
+        "create", "update", "transition", "link", "unlink", "migrate", "copy", "check",
+        "allocate-id", "resolve", "derive", "graph",
+        "check-definition", "check-scheme", "check-project-file", "check-request"
+      ]
+    },
+    "description": {"type": "string", "minLength": 1},
+    "definitions": {
+      "description": "Definitions from kinds/ the case uses, as <kind>@<n>.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/versioned"}
+    },
+    "schemes": {
+      "description": "Schemes the case uses, as <scheme>@<n>: from the fixtures' own schemes/ or the library.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/versioned"}
+    },
+    "fixed": {
+      "description": "Everything that would otherwise vary between runs. A runner passes these to the writer.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "today": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "uids": {
+          "description": "The uids the writer takes, in order.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/uuid"}
+        },
+        "provenance": {
+          "description": "The provenance values. A writer given writer here isn't the owning plugin.",
+          "type": "object",
+          "required": ["plugin"],
+          "additionalProperties": false,
+          "properties": {
+            "plugin": {"type": "string", "minLength": 1},
+            "writer": {"type": "string", "minLength": 1},
+            "architect": {"type": "string", "minLength": 1},
+            "session": {"type": "string", "minLength": 1},
+            "source": {"type": "string", "minLength": 1},
+            "agent": {"type": "string", "minLength": 1}
+          }
+        },
+        "confirmed-by": {"type": "string", "minLength": 1}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repo": {"description": "The repository, a directory. Default repo/.", "$ref": "#/$defs/path"},
+        "file": {"description": "The artefact operated on, relative to the repository.", "$ref": "#/$defs/path"},
+        "definition": {"$ref": "#/$defs/path"},
+        "scheme": {"$ref": "#/$defs/path"},
+        "project-file": {"$ref": "#/$defs/path"},
+        "request": {"$ref": "#/$defs/path"},
+        "kind": {"$ref": "#/$defs/name"},
+        "payload": {"description": "create: the fields given.", "type": "object"},
+        "change": {"description": "update: each field and its new value; null removes it.", "type": "object", "minProperties": 1},
+        "status": {"description": "transition: the target status.", "type": "string", "minLength": 1},
+        "field": {"description": "link and unlink: the link field.", "$ref": "#/$defs/name"},
+        "reference": {"description": "link, unlink and resolve: a reference.", "type": "string", "minLength": 1},
+        "pending": {"description": "link and unlink: a placeholder's text.", "type": "string", "minLength": 1},
+        "to": {"description": "migrate: the version to reach, <kind>@<n> or <scheme>@<n>.", "$ref": "#/$defs/versioned"},
+        "destination": {"description": "copy: the destination repository, a directory.", "$ref": "#/$defs/path"},
+        "code": {"description": "allocate-id: the ID code.", "type": "string", "pattern": "^[A-Z]+$"},
+        "method": {"description": "derive: the operation, in the catalogue's form."},
+        "values": {"description": "derive: the fields' values.", "type": "object"},
+        "guard": {
+          "description": "The SHA-256 of the bytes the operation is based on. Default: the input file's own hash.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dry-run": {"type": "boolean"}
+      }
+    },
+    "expect": {
+      "type": "object",
+      "required": ["issues"],
+      "additionalProperties": false,
+      "properties": {
+        "result": {"enum": ["ok", "refused"]},
+        "files": {
+          "description": "A directory holding every file the operation writes, by its path in the repository, compared byte for byte. No other file may change.",
+          "$ref": "#/$defs/path"
+        },
+        "value": {"description": "allocate-id, resolve and derive: the value given. null for none."},
+        "graph": {"description": "graph: the expected graph, compared as parsed JSON.", "$ref": "#/$defs/path"},
+        "issues": {
+          "description": "Every issue reported, in any order.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "level"],
+            "additionalProperties": false,
+            "properties": {
+              "code": {"$ref": "#/$defs/name"},
+              "level": {"enum": ["error", "warning", "info"]},
+              "path": {"description": "The file the issue concerns, where there's more than one.", "$ref": "#/$defs/path"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"operation": {"enum": ["create", "update", "transition", "link", "unlink", "migrate", "copy"]}}},
+      "then": {"properties": {"expect": {"required": ["result"]}}}
+    },
+    {"if": {"properties": {"operation": {"const": "create"}}}, "then": {"properties": {"input": {"required": ["kind", "payload"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "update"}}}, "then": {"properties": {"input": {"required": ["file", "change"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "transition"}}}, "then": {"properties": {"input": {"required": ["file", "status"]}}, "required": ["input"]}},
+    {
+      "if": {"properties": {"operation": {"enum": ["link", "unlink"]}}},
+      "then": {
+        "required": ["input"],
+        "properties": {
+          "input": {
+            "required": ["file", "field"],
+            "oneOf": [{"required": ["reference"]}, {"required": ["pending"]}]
+          }
+        }
+      }
+    },
+    {"if": {"properties": {"operation": {"const": "migrate"}}}, "then": {"properties": {"input": {"required": ["file", "to"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "copy"}}}, "then": {"properties": {"input": {"required": ["file", "destination"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "check"}}}, "then": {"properties": {"input": {"required": ["file"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "allocate-id"}}}, "then": {"properties": {"input": {"required": ["code"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "resolve"}}}, "then": {"properties": {"input": {"required": ["reference"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "derive"}}}, "then": {"properties": {"input": {"required": ["method", "values"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "graph"}}}, "then": {"properties": {"expect": {"required": ["graph"]}}}},
+    {"if": {"properties": {"operation": {"const": "check-definition"}}}, "then": {"properties": {"input": {"required": ["definition"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "check-scheme"}}}, "then": {"properties": {"input": {"required": ["scheme"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "check-project-file"}}}, "then": {"properties": {"input": {"required": ["project-file"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "check-request"}}}, "then": {"properties": {"input": {"required": ["request"]}}, "required": ["input"]}}
+  ],
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"},
+    "versioned": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*@[1-9][0-9]*$"},
+    "uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "path": {"type": "string", "pattern": "^[^/].*$"}
+  }
+}
