@@ -87,7 +87,7 @@ A request isn't an artefact, and `raised-for` and `completed-artefact` aren't re
 
 ## Requests for placeholders
 
-A link field may record an artefact that should exist but doesn't yet, as a placeholder: a stakeholder named in a workshop, say, before anyone has written one up (`definitions.md`). The owner of the artefact that holds the placeholder may raise a request for it, to the owner of the target kind, with `raised-for` set to the artefact holding the placeholder. When the handler creates the artefact, the owner's check script finds the placeholder that matches its title, and resolves it into a reference.
+A link field may record an artefact that should exist but doesn't yet, as a placeholder: a stakeholder named in a workshop, say, before anyone has written one up ([definitions.md](definitions.md#placeholders)). The owner of the artefact that holds the placeholder may raise a request for it, to the owner of the target kind, with `raised-for` set to the artefact holding the placeholder. When the handler creates the artefact, the owner's check script finds the placeholder that matches its title, and resolves it into a reference.
 
 ## How a request reaches its handler
 

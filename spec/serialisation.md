@@ -91,7 +91,7 @@ The first line of the body is the top heading:
 
 ## Body fields
 
-A kind's definition may declare fields held in the body, each under a level-2 heading (`body: Description`). `definitions.md` says how they're declared. Here is how they're read and written:
+A kind's definition may declare fields held in the body, each under a level-2 heading (`body: Description`). [definitions.md](definitions.md#body-fields) says how they're declared. Here is how they're read and written:
 
 - **Where:** a level-2 heading whose text matches exactly. The field's value is the Markdown from that heading up to the next level-1 or level-2 heading, trimmed. Lower-level headings inside belong to the field.
 - **The value is always a Markdown string.**

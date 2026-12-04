@@ -36,7 +36,7 @@ type: functional
 ---
 ```
 
-The other keys the spec defines (`provenance`, `created`, `updated`, `updated-by`, `schemes`) are on [provenance.md](provenance.md) and in `definitions.md`. Every other field belongs to the kind's definition.
+The other keys the spec defines (`provenance`, `created`, `updated`, `updated-by`, `schemes`) are on [provenance.md](provenance.md) and [definitions.md](definitions.md#the-envelope). Every other field belongs to the kind's definition.
 
 ### The rules
 
@@ -159,7 +159,7 @@ control/CTL-0031
 | A kind the link field doesn't allow | `disallowed-target` | error |
 | A reference that doesn't match the pattern | `malformed-reference` | error |
 
-References never point at materialisations, data files or requests. Which fields hold references, and which kinds each one allows, is declared in the kind's definition (`definitions.md`).
+References never point at materialisations, data files or requests. Which fields hold references, and which kinds each one allows, is declared in the kind's definition ([definitions.md](definitions.md#link-fields)).
 
 Pattern for a qualified reference:
 

@@ -1,59 +1,53 @@
 # Published formats: `_format.md`
 
-Each owner publishes the format of each kind it owns, so that a requester, a person or an AI session can ask "what do you need?" the way one person would ask another, without that knowledge being copied into every plugin.
+Each kind's format is published in the project itself, so that a requester, a person or an AI session can ask "what do you need?" the way one person would ask another, without opening this repository. The file is `_format.md`, and it's **generated from the kind's definition alone** ([definitions.md](definitions.md)), so every writer produces the same bytes.
 
 ## The convention
 
 - **One `_format.md` per kind**, in that kind's directory: `requirements/_format.md`, `architecture-decisions/_format.md`, `security/controls/_format.md`, `security/threats/_format.md`. In a shared directory each kind has its own subdirectory, so each kind's format sits in its own subdirectory.
 - **It's a local materialisation** ([repository.md](repository.md#local-materialisations)): `derived: true`, no `id` or `uid`, and references never point at it.
-- **The owner writes it** when it creates the kind's directory, and **refreshes it on every write** to that kind, so it always matches the installed plugin.
-- An owner skill that exposes the format is optional. The file is the contract.
-- **The owner's format is the only one.** Sullivan publishes no schema for any kind. Its schemas ([schemas/](../schemas/)) cover only the family core: the project file and the request header. An owner that keeps a machine schema for its kinds keeps it in its own plugin, and may name it in the machine-readable block.
+- **Any writer may write it**, owner or not. The `create` and `copy` operations refresh it whenever they write an artefact of the kind.
+- **It never goes backwards.** A writer refreshes it only when its definition version is the same as or newer than the one the file records. A writer that knows only an older version leaves it alone.
+- **The file is the contract.** An owner skill that shows the format is optional.
 
 ## Contents
 
-An illustration (the values are examples, not Whiskey Tango's real format):
+The file has three parts, in this order, and nothing else:
 
 ````markdown
 ---
 derived: true
 kind: risk
 owner: whiskey-tango
-plugin-version: 0.4.0
+definition: risk@1
 ---
 
-# Format: risk
+# Format: Risk
 
-Guidance for people and AI: what a risk is in this project, what makes a good
-one, how to phrase its statement, and what a request for one should include.
+Something that may happen and would affect the project's objectives.
+A good risk names a cause, an event and a consequence.
 
 ```yaml
 kind: risk
-codes: {TECH: technical, INTG: integration, SEC: security, …}
-type-field: category
-folders: {TECH: technical, …}
-filename: "<ID>-<slug>.md"
-fields:
-  - {name: title, required: true, description: …}
-  - {name: category, required: true, values: [TECH, INTG, SEC, COMP, VND, OPS, DEL]}
-  - {name: likelihood, required: true, values: [1, 2, 3, 4, 5]}
-  - …
-link-fields: [related, requirements]
-statuses: [open, mitigating, accepted, closed]
-starting-status: open
+version: 1
+owner: whiskey-tango
+label: Risk
+…
 ```
 ````
 
 | Part | What it holds |
 | -- | -- |
-| Front matter | `derived: true`, `kind`, `owner` (the plugin name) and `plugin-version` |
-| Guidance | Prose for people and AI: what the kind is, what makes a good one, and what a request should give |
-| The machine-readable block | One fenced `yaml` block, holding at least `kind`, `codes`, `type-field` and `folders` (if the kind has type folders), `filename` and `fields` (each with `name`, `required`, and `values` or `description`). It may also give `link-fields`, `statuses` and `starting-status`, and anything else the owner finds useful. Readers ignore keys they don't recognise |
+| Front matter | `derived: true`, then `kind`, `owner` and `definition` (`<kind>@<n>`), from the definition, in that order |
+| Heading and guidance | `# Format: <label>`, a blank line, then the definition's `description`, as it is |
+| The definition | One fenced `yaml` block holding the definition file's bytes, exactly as they are in `kinds/<kind>/<n>.yml` |
 
-The machine-readable block is how a tool applies the path rule to a peer's kind ([repository.md](repository.md#computing-a-path)) and how a requester shapes an optional draft.
+- **No plugin version is recorded.** The file depends only on the definition, so writers of different versions produce identical bytes.
+- **Guidance for people and AI** (what the kind is, what makes a good one, what a request should give) belongs in the definition's `description`, so it reaches every project.
+- **Layout:** the canonical form for the front matter ([serialisation.md](serialisation.md#level-3-on-create-the-canonical-form)), one blank line between the parts, LF line endings and a trailing newline. The `serialise/` fixtures include a `_format.md` for each kind.
 
 ## Reading a format
 
-- A requester **may** read the owner's `_format.md` to shape a draft. It never has to: a request needs only the fixed header ([requests.md](requests.md)).
-- A tool that reads peer artefacts deterministically (Soap Dispenser, Sullivan's coverage) relies on the published format, and ignores fields it doesn't recognise.
-- A missing `_format.md` means the owner hasn't written to the project yet, or doesn't follow this convention yet. Sullivan's coverage report lists it.
+- A requester **may** read `_format.md` to shape a draft in the owner's fields. It never has to: a request needs only the fixed header ([requests.md](requests.md)). The owner treats any draft as a suggestion.
+- A tool that reads peer artefacts deterministically (Soap Dispenser, Sullivan's coverage) may read the definition from `_format.md` when it has no copy of its own.
+- A missing `_format.md` means no writer has written an artefact of the kind to the project yet. Sullivan's coverage report lists it.

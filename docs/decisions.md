@@ -905,8 +905,27 @@ Writing slice 2 of the 2.0 pages turned up gaps that D5, D6, D11, D13 and D18 di
 
 **What the peers must change:** nothing beyond D5, D6 and D11. Writers follow the key order and the body layout when they create a file.
 
+### D26. Details settled while writing the 2.0 pages: definitions and formats (RAT-251)
+
+Writing slice 3 of the 2.0 pages (`definitions.md`, `formats.md`) settled these.
+
+- **A definition carries its kind's codes and folders:** `types` (or `codes`, for a kind with no types), `type-field` and `folders`, so the path rule works from the definition alone. The register still lists them. Where they differ, the newest definition wins, and CI checks that they agree.
+- **Key names.** Per field: `reset-on-copy`, `empty-text` (D11's placeholder that reads as empty, renamed so it isn't confused with D13's placeholders), `owner-only` and `stored`. At the top level: `required` (a list, as in JSON Schema) and `codes`. `label`, `label-plural` and `description` are required.
+- **The schema subset** (D9): `type`, `title`, `description`, `enum`, `format: date`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `items`, `minItems`, `maxItems`, `uniqueItems`, `properties`, `required` and `additionalProperties`. There's no `$ref`, `oneOf`, `anyOf`, `allOf`, `not` or `if`. A map's values and a list's items may nest one level deep. This settles the depth D11 left to the meta-schema.
+- **More issue codes:** `undeclared-field` (warning), `placeholder-not-allowed` (error) and `resolvable-placeholder` (info).
+- **A link field is declared in `fields`**, as a string or a list of strings, **and in `links`**, with its relationship and targets.
+- **A required body field must have its section,** which may be empty.
+- **A released definition never changes.** This replaces D19's rule that labels, descriptions, `summary-fields` and field titles may change without a new version. Every change makes a new version, so a version always names the same bytes: `_format.md` stays identical across writers, and a vendored copy's pin holds. A version that changes only those things needs no migration steps.
+- **`_format.md`** (D10, D20) holds three parts and nothing else: front matter (`derived: true`, `kind`, `owner`, `definition`), then `# Format: <label>` and the definition's `description`, then the definition file's bytes in a `yaml` block. It records no plugin version. Guidance that owners keep in their `_format.md` today moves into `description`.
+- **`_format.md` never goes backwards.** A writer refreshes it only when its definition version is the same as or newer than the one the file records.
+
+**What the peers must change:**
+
+- **Every owner:** move the guidance in its `_format.md` into its kinds' `description` when they're drafted (RAT-253).
+- **Every writer:** generate `_format.md` in the form above, and never replace a newer one.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D25). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D26). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
