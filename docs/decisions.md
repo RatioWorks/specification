@@ -1240,7 +1240,7 @@ Writing `fixtures/` settled these, beside D10, D28 and D33.
 
 **Every issue code is expected by some fixture**, and CI fails otherwise, with two exceptions:
 - **`file-exists` is a guard, with no fixture.** Allocation counts every filename that starts with the ID, under the lock, so only a write made outside the lock reaches it.
-- **`path-in-plugin-tree` is deferred.** No page says what a plugin's own tree is, so no case can reach it yet.
+- **`path-in-plugin-tree` is deferred** to RAT-282. No page says what a plugin's own tree is, so no case can reach it yet.
 
 **What the peers must change:**
 - **Needs Must:** write the pending outputs, as the reference implementation (RAT-263).

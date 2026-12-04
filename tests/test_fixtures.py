@@ -205,7 +205,7 @@ class AnswersTest(unittest.TestCase):
 # Codes no fixture expects, and why. A guard has no fixture by design; a deferred code waits on a rule.
 AWAITING_A_RULE = {
     "file-exists": "a guard: allocation counts every filename with the ID's prefix, so only a race reaches it",
-    "path-in-plugin-tree": "deferred: no page says what a plugin's own tree is",
+    "path-in-plugin-tree": "deferred to RAT-282: no page says what a plugin's own tree is",
 }
 
 
