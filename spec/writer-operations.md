@@ -1,0 +1,119 @@
+# Writer operations
+
+Every writer, Python or TypeScript, owner or not, changes artefacts through the same seven operations, with the same results: `create`, `update`, `transition`, `link` and `unlink`, `migrate`, `copy`, and `check`, which writes nothing. The `writer/` fixtures pin them down ([conformance.md](conformance.md)).
+
+A writer that isn't the kind's owner, such as the Workbench, counts as the owner's writer when it conforms to the kind's definition and passes these fixtures.
+
+## The contract every operation shares
+
+1. **Check everything before touching anything.** An operation that fails uses no ID, saves no counter, creates no project file and writes nothing ([identity.md](identity.md#checking-before-using-anything-up)).
+2. **One operation changes one artefact file,** with an atomic save, and creates a new file exclusively. An action that touches two files is a sequence of operations, and isn't atomic across them. Chesterton's supersede, for example, is a `link` on the new ADR, then a `transition` on the old one.
+3. **A guard against changes made in between.** Every operation on an existing file takes the SHA-256 hash of the bytes it's based on, in lower-case hex, and refuses with `conflict` if the file has changed since.
+4. **Every operation has a dry run.** It returns the bytes it would write, its side effects and any issues, and changes nothing.
+5. **Inputs that would otherwise vary are passed in:** the clock (`today`), the source of new `uid`s, and the provenance values, including the writer's name and version. A writer must accept them, or no file it writes could be compared with a fixture.
+6. **Issues come back as codes** from `issues.yml`, each with its level. Each implementation words its messages its own way.
+7. **`manual-review` fields need a confirmation.** An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it (`unconfirmed-field`). In the Workbench, the person editing is the confirmer, and a model's proposal is confirmed when someone accepts it. A plugin asks the architect.
+
+**An artefact at an older definition version** is refused by every operation but `migrate` and `check`, and one at a newer version, or of a kind the writer has no definition for, by every operation but `check` ([versions.md](versions.md)).
+
+## The operations
+
+### `create`
+
+Writes a new artefact of a kind.
+
+- **Checks:** the payload against the definition. The starting status, or one in `create-statuses`. Qualified references, and the kinds each link field allows. Confirmations for `manual-review` fields.
+- **Writes:** the envelope, with `writer` in the provenance when the writer isn't the owner ([provenance.md](provenance.md)). Defaults, and stored derived values. Body fields under their headings, and the top heading. The canonical form ([serialisation.md](serialisation.md#level-3-on-create-the-canonical-form)), created exclusively. The first change-log row, if the kind keeps one.
+- **Side effects:** the ID counter ([identity.md](identity.md#allocating-an-id)). `_format.md` refreshed ([formats.md](formats.md)). The `plugins` entry in the project file, for the owner only.
+
+### `update`
+
+Changes fields of an existing artefact. Body fields are fields, so `update` covers them too.
+
+- **Checks:** the artefact is at the current definition version. No change to identity, `kind`, derived values or the lifecycle field. The result is valid.
+- **Writes:** targeted edits only ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). A field set to `null` is removed. Stored derived values are recomputed when their inputs change. The top heading is rewritten when the title changes, if it still matches the form it was generated in. `updated` and `updated-by`. A change-log row.
+- A kind with no declared body fields has one implicit body field, holding the whole body except the top heading and the change log. Free text between declared sections isn't editable by any operation.
+
+### `transition`
+
+Moves an artefact's lifecycle field to another status. It's the only operation that changes the lifecycle field ([definitions.md](definitions.md#the-lifecycle)).
+
+- **Checks:** the target status is declared, and the move is allowed from the current one. The fields the transition requires are present. The move isn't owner-only, unless the writer is the owner.
+- **Writes:** the lifecycle field, the required fields, `updated` and `updated-by`, and a change-log row.
+
+### `link` and `unlink`
+
+Add a reference to a link field, or take one away. A placeholder is added to, or taken from, the field's `-pending` list.
+
+- **Checks:** it's a link field, the reference is qualified, and the target's kind is allowed. A missing target is a warning (`broken-reference`), not a refusal. A loop in an `acyclic` relationship is refused (`cycle`). A placeholder is accepted only where the field allows them.
+- **Writes:** the reference, or the `-pending` entry. `link` may resolve a placeholder, moving it from `-pending` into the link field as a reference. An emptied list's key is removed. `updated` and `updated-by`, and a change-log row. **The target's file is never touched.**
+
+### `migrate`
+
+Moves an artefact to a newer definition version, or to a new assessment scheme version ([versions.md](versions.md#migrations)).
+
+- **Checks:** the declared migration steps exist for every version in between. No step is owner-only, unless the writer is the owner.
+- **Writes:** each step in turn, then `updated-by.definition` (or the entry in `schemes`) set to the new version. `updated`, and a change-log row. The result lists the `manual-review` fields to confirm.
+
+### `copy`
+
+Makes a new artefact from an existing one, in this project or another ([the copy rule](identity.md#the-copy-rule)).
+
+- **Checks:** the source has a valid `uid`.
+- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped and reported. A fresh change log, starting with the copy's row.
+- **Side effects:** the ID counter, and `_format.md`.
+
+### `check`
+
+Read-only: checks one file against its definition ([definitions.md](definitions.md#checking-an-artefact)).
+
+- **Writes:** nothing. It returns issues.
+- The index uses it, and so do the owners' check scripts, whose `--fix` applies the operations above.
+
+## What isn't an operation
+
+- **Deleting.** Retiring an artefact is a transition. Deleting a file is a person's act, in git.
+- **Completing a request.** That stays as [requests.md](requests.md) defines it.
+- **Validating a payload on its own.** Every operation's dry run, and `check`, cover it.
+
+## Writers that aren't the owner
+
+- **`_format.md` is generated from the definition alone,** so any writer may refresh it ([formats.md](formats.md)).
+- **The `plugins` entry in the project file** records what a plugin did. Only the owner writes it. A write by another writer is recorded in the artefact's provenance, as `writer`.
+- **ID counters.** Every writer allocates against the owner's `id-counters` ([identity.md](identity.md#allocating-an-id)).
+- **A repository with no project file.** A writer that isn't a plugin refuses to write, and points the person to `sullivan init` (`no-project-file`). Creating the project file on a first run stays with the plugins ([project-file.md](project-file.md#creating-the-project-file)).
+
+## The change log
+
+A kind whose definition sets `change-log: true` keeps a change log in each artefact: a table under `## Change log`, at the end of the body.
+
+```markdown
+## Change log
+
+| Date | Change | By |
+| -- | -- | -- |
+| 2026-12-03 | Created | Jane Citizen |
+| 2026-12-05 | Updated: title, owner | Jane Citizen |
+| 2026-12-05 | Status: draft → approved | Jane Citizen |
+| 2026-12-06 | Linked: parents requirement/FR-0003 | Sam Lee |
+```
+
+- **Every operation that changes the file appends one row,** after the last row. `check` and dry runs add none.
+- **Date** is the date of the operation, from the clock passed in, as `YYYY-MM-DD`.
+- **By** is the person the write was done with: `confirmed-by` if the operation carries one, otherwise the provenance's `architect`, otherwise the writer's name.
+- **The table has no version column.** A kind's own `version` field, if it has one, is the owner's, and other writers don't change it.
+- **If the section is missing,** the first operation that changes the file adds it at the end of the body, with its header.
+- **Change** is worded exactly as below, so fixtures can check it:
+
+| Operation | Change |
+| -- | -- |
+| `create` | `Created` |
+| `copy` | `Copied from <reference>`: the source, qualified with its project ID when it's in another project |
+| `update` | `Updated: <field>, <field>`: the fields changed, in the definition's order |
+| `transition` | `Status: <from> → <to>`, whatever the lifecycle field is called |
+| `link` | `Linked: <field> <reference>`, or `Linked: <field> pending <text>` for a placeholder |
+| `link`, resolving a placeholder | `Resolved: <field> <text> → <reference>` |
+| `unlink` | `Unlinked: <field> <reference>`, or `Unlinked: <field> pending <text>` |
+| `migrate` | `Migrated: <kind>@<n> → <kind>@<m>`, or `Migrated: <scheme>@<n> → <scheme>@<m>` |
+
+Stored derived values that an operation recomputes aren't listed: they follow from the fields that changed.

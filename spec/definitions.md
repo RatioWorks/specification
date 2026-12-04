@@ -100,7 +100,7 @@ assessments:
 | `links` | no | Which fields are link fields, and what they link to |
 | `lifecycle` | no | The kind's lifecycle field |
 | `assessments` | no | The assessments the kind takes, and what each requires |
-| `migration` | no | How to reach this version from the one before (`versions.md`) |
+| `migration` | no | How to reach this version from the one before ([versions.md](versions.md)) |
 
 The register lists every kind's codes, type field and type folders as well. Where the register and the newest definition differ, the definition wins, and CI here checks that they agree.
 
@@ -239,7 +239,7 @@ lifecycle:
 - **`transitions`**, when declared, are the only moves a writer may make. A transition may list the fields it **requires**, and a writer refuses the move without them. A transition marked **`owner-only: true`** is made only by the owning plugin.
 - **A status that isn't declared is an error** (`undeclared-status`). A writer won't move an artefact whose status isn't declared: a person corrects it first.
 - **Transitions bind writers, never edits by hand.** A file holds only its current status, so a check can't tell how it got there. A writer checks a move against the status on disk.
-- **Only the `transition` operation changes the lifecycle field.** An update never does (`writer-operations.md`).
+- **Only the `transition` operation changes the lifecycle field.** An update never does ([writer-operations.md](writer-operations.md)).
 
 A kind's other state fields (a control's `implementation-status`, say) are ordinary enumerated fields.
 
@@ -336,7 +336,7 @@ The fields an assessment adds come from the scheme, not the kind, and an artefac
 
 ## The change log
 
-A definition may opt in with `change-log: true`. Then every artefact of the kind keeps a table under `## Change log`, at the end of the body, and every writer appends a row on every operation that changes the file. The table's form and wording are on `writer-operations.md`. The change log isn't a body field, and no field holds it.
+A definition may opt in with `change-log: true`. Then every artefact of the kind keeps a table under `## Change log`, at the end of the body, and every writer appends a row on every operation that changes the file. The table's form and wording are on [writer-operations.md](writer-operations.md). The change log isn't a body field, and no field holds it.
 
 ## Checking an artefact
 
@@ -358,4 +358,4 @@ An artefact is checked against the definition version it records, never a newer 
 - **A version that changes only labels, descriptions, `summary-fields` or field titles needs no migration steps.** It changes no artefact's validity, so migrating to it only records the new version.
 - **Any other change** may need migration steps, declared in the new version's `migration`.
 
-How an artefact moves from one version to the next is on `versions.md`.
+How an artefact moves from one version to the next is on [versions.md](versions.md).

@@ -173,7 +173,7 @@ Schemes use the operations catalogue ([definitions.md](definitions.md#derived-va
 
 ## Moving to a new version, or another scheme
 
-Moving an artefact to a new scheme version, or to a different scheme, is a `migrate` (`versions.md`).
+Moving an artefact to a new scheme version, or to a different scheme, is a `migrate` ([versions.md](versions.md)).
 
 - **A person confirms every rating.** A new version may declare value mappings from the old one (from a 5-step scale to a 4-step one, say), but they only suggest values.
 - **Moving to a different scheme** works the same way, with or without a mapping.

@@ -100,4 +100,4 @@ A kind's definition may declare fields held in the body, each under a level-2 he
 - **On create**, body fields are written in the order the definition declares them, each as `## <heading>`, a blank line, the value, and a blank line.
 - **Headings the definition doesn't declare**, and any text before the first heading after the top heading, are free text. They're kept, and never validated or edited by any operation.
 - **A kind that declares no body fields** has one implicit body field: the whole body except the top heading.
-- **The change log**, `## Change log`, isn't a body field. Its rows are written by the writer operations (`writer-operations.md`).
+- **The change log**, `## Change log`, isn't a body field. Its rows are written by the writer operations ([writer-operations.md](writer-operations.md)).

@@ -104,7 +104,7 @@ A write checks everything that can fail before it uses up any state, so a reject
 7. Create the file exclusively. Fail rather than overwrite.
 8. On the owner's first write, record it under `plugins` in the project file.
 
-This is the `create` operation. The contract every writer operation shares is in `writer-operations.md`.
+This is the `create` operation. The contract every writer operation shares is in [writer-operations.md](writer-operations.md).
 
 ### Concurrency
 

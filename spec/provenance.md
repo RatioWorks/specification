@@ -58,7 +58,7 @@ A reader compares it with the newest version of the definition it knows:
 | The artefact's version is | The reader | Issue |
 | -- | -- | -- |
 | The newest it knows | Checks it, and may write it | — |
-| Older | Checks it against its own, older version, which stays valid. Writes to it only after `migrate` | `older-definition` (information) |
+| Older | Checks it against its own, older version, which stays valid. Writes to it only after `migrate` | `older-definition` (info) |
 | Newer, or a kind it has no definition for | Shows it, but doesn't check it or write it | `newer-definition` (warning) |
 
-Versions, and how an artefact moves from one to the next, are on `versions.md`.
+Versions, and how an artefact moves from one to the next, are on [versions.md](versions.md).

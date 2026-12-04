@@ -77,7 +77,7 @@ Beside the directories, the root holds a few files and folders that aren't artef
 
 **Tools ignore dot-directories at the root.** A folder such as `.cache/` or `.git/` is never part of the repository's content: no reader treats it as a directory of artefacts, and Sullivan's coverage report doesn't list it. The dot-files above are unaffected.
 
-**An index or a cache is never part of the repository.** It would change on every write, cause merge conflicts and go stale. A tool keeps its cache in the user's cache folder (`~/.cache/ratioworks/…`, or the platform's equivalent), keyed by `project-id` together with the checkout's path, because two checkouts of one project can differ. A tool's settings for a project, such as its views, are kept outside the repository too. A graph of the repository is written to stdout, or to a path the person gives (`graph.md`).
+**An index or a cache is never part of the repository.** It would change on every write, cause merge conflicts and go stale. A tool keeps its cache in the user's cache folder (`~/.cache/ratioworks/…`, or the platform's equivalent), keyed by `project-id` together with the checkout's path, because two checkouts of one project can differ. A tool's settings for a project, such as its views, are kept outside the repository too. A graph of the repository is written to stdout, or to a path the person gives ([graph.md](graph.md)).
 
 ## `working/`
 

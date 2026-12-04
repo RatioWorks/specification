@@ -942,8 +942,40 @@ Writing slice 4 of the 2.0 pages (`assessment-schemes.md`) settled these, beside
 - **Sullivan:** write `.schemes.yml` in this shape, and add scheme versions to it on request.
 - **Whiskey Tango:** read `review-interval` through `scheme-table` (RAT-253).
 
+### D28. Details settled while writing the 2.0 pages: versions, writer operations, the graph and conformance (RAT-251)
+
+Writing slice 5 of the 2.0 pages settled these, beside D17–D20.
+
+**Versions (D19).**
+
+- **Migration steps run in the order** `rename`, `remove`, `map`, `set`. `set` fills a field only if the artefact doesn't have it.
+- **A change that can't be declared** is marked `owner-only: true` in `migration`.
+- **Every operation but `migrate` and `check` refuses an older artefact.** This extends D19, which named `update`. Every operation but `check` refuses a newer artefact, or one of a kind the writer has no definition for.
+
+**Writer operations (D20).**
+
+- **The guard** is the SHA-256 of the file's bytes, in lower-case hex.
+- **New issue codes,** all errors: `unconfirmed-field`, `cycle` and `no-project-file`.
+- **The change log's wording** is the table in `spec/writer-operations.md`. **By** is `confirmed-by`, otherwise the provenance's `architect`, otherwise the writer's name. A missing `## Change log` section is added at the end of the body. A copy starts a fresh log.
+
+**The graph (D17, D18).**
+
+- **The document** has `spec-version`, `project-id`, `nodes`, `edges`, and `issues` for the repository as a whole.
+- **Every node has a `key` and a `node` type.** An artefact's key is its `uid`, and its node holds `front-matter`, `body`, `derived`, `category` and `issues`.
+- **Nodes that aren't artefacts** have prefixed keys: `pending:<holder uid>/<field>/<text>`, `external:<project-id>/<kind>/<id>` or `external:<uid>`, `missing:<kind>/<id>` and `request:<path>`. Edges join keys. This refines D17, where `from` and `to` were `uid`s. `missing` is new: the target of a broken reference.
+- **Edges carry `origin`** (`declared` or `derived`) **and `layer`**.
+- **A tool's extras go under one key,** `x-<tool>`.
+
+**Conformance (D18).**
+
+- **An implementation conforms for what it implements.** A runner skips the operations it doesn't have, and says so.
+- **Issues are compared by code and level.**
+- **CI here also checks** that the register matches each kind's newest definition (D26), and every scheme against its meta-schema.
+
+**What the peers must change:** nothing beyond D17–D20. The Workbench's index follows the graph shape above, with its extras under `x-workbench`.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D27). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D28). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
