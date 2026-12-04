@@ -1,0 +1,75 @@
+scheme: asil
+version: 1
+label: Automotive Safety Integrity Level (ASIL)
+description: >-
+  The hazard classification of ISO 26262: severity, exposure and
+  controllability give an ASIL, from QM (quality management only) to ASIL D,
+  the most stringent. Any class 0 gives QM. The keys are the ones a risk
+  requires, labelled in ISO 26262's words: impact is severity, and likelihood
+  is exposure. It has no review intervals, so a risk assessed under it has no
+  default review date. A neutral example, not any organisation's policy: set
+  its bands and intervals to your own appetite before you use it.
+scales:
+  severity:
+    levels:
+    - {value: 0, label: S0 No injuries}
+    - {value: 1, label: S1 Light and moderate injuries}
+    - {value: 2, label: "S2 Severe and life-threatening injuries, survival probable"}
+    - {value: 3, label: "S3 Life-threatening injuries, survival uncertain, or fatal injuries"}
+  exposure:
+    levels:
+    - {value: 0, label: E0 Incredible}
+    - {value: 1, label: E1 Very low probability}
+    - {value: 2, label: E2 Low probability}
+    - {value: 3, label: E3 Medium probability}
+    - {value: 4, label: E4 High probability}
+  controllability:
+    levels:
+    - {value: 0, label: C0 Controllable in general}
+    - {value: 1, label: C1 Simply controllable}
+    - {value: 2, label: C2 Normally controllable}
+    - {value: 3, label: C3 Difficult to control or uncontrollable}
+  asil:
+    levels:
+    - {value: qm, label: QM, tier: 1, guidance: Quality management only}
+    - {value: a,  label: ASIL A, tier: 2}
+    - {value: b,  label: ASIL B, tier: 3}
+    - {value: c,  label: ASIL C, tier: 4}
+    - {value: d,  label: ASIL D, tier: 5}
+factors:
+  impact:          {scale: severity, role: input, label: Severity}
+  likelihood:      {scale: exposure, role: input, label: Exposure}
+  controllability: {scale: controllability, role: input, label: Controllability}
+stages:
+- {name: inherent, assess: [impact, likelihood, controllability]}
+output:
+  field: rating
+  scale: asil
+  method:
+    lookup:
+      keys: [impact, likelihood, controllability]
+      table:
+        0:
+          0: {0: qm, 1: qm, 2: qm, 3: qm}
+          1: {0: qm, 1: qm, 2: qm, 3: qm}
+          2: {0: qm, 1: qm, 2: qm, 3: qm}
+          3: {0: qm, 1: qm, 2: qm, 3: qm}
+          4: {0: qm, 1: qm, 2: qm, 3: qm}
+        1:
+          0: {0: qm, 1: qm, 2: qm, 3: qm}
+          1: {0: qm, 1: qm, 2: qm, 3: qm}
+          2: {0: qm, 1: qm, 2: qm, 3: qm}
+          3: {0: qm, 1: qm, 2: qm, 3: a}
+          4: {0: qm, 1: qm, 2: a, 3: b}
+        2:
+          0: {0: qm, 1: qm, 2: qm, 3: qm}
+          1: {0: qm, 1: qm, 2: qm, 3: qm}
+          2: {0: qm, 1: qm, 2: qm, 3: a}
+          3: {0: qm, 1: qm, 2: a, 3: b}
+          4: {0: qm, 1: a, 2: b, 3: c}
+        3:
+          0: {0: qm, 1: qm, 2: qm, 3: qm}
+          1: {0: qm, 1: qm, 2: qm, 3: a}
+          2: {0: qm, 1: qm, 2: a, 3: b}
+          3: {0: qm, 1: a, 2: b, 3: c}
+          4: {0: qm, 1: b, 2: c, 3: d}

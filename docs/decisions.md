@@ -1161,8 +1161,50 @@ Writing `kinds/<kind>/1.yml` for the eight agreed kinds settled these, beside D9
 - **Cerberus:** rename `links` to `addressed-by`; move `derived-from` into `catalogue.control`; write `kind` and drop `type`.
 - **Sullivan:** write the top heading as `# <id> — <title>`, with an em dash; rename `open_questions` to `open-questions`.
 
+### D35. The library of neutral schemes (RAT-254)
+
+Writing `schemes/<name>/1.yml` for the five schemes D21 lists settled these, beside D21, D27 and D32.
+
+**The five schemes:**
+
+| Scheme | What it is | Output (tiers) |
+| -- | -- | -- |
+| `generic-3x3` | Likelihood and impact on three levels, with the rating read from a lookup table | low, medium, high (1, 3, 5) |
+| `generic-5x5` | D21's example, unchanged except its description: the product banded by thresholds, an optional residual stage, a modifier and an annotation | low, medium, high, extreme (1, 2, 4, 5) |
+| `generic-5x5-by-category` | Impact rated for safety, financial, operational, reputational and compliance consequences, with `max`. No residual stage | as `generic-5x5` |
+| `asil` | ISO 26262: severity S0–S3, exposure E0–E4 and controllability C0–C3, read from a three-key lookup table | QM, ASIL A–D (1–5) |
+| `fmea-rpn` | Severity, occurrence and detection, each from 1 to 10, with their product banded | low, medium, high, very-high (1, 2, 4, 5) |
+
+**Every library scheme can be chosen for a risk.** Risk is the only kind with an assessment, and a scheme that no kind can use is only a fixture. So ASIL and FMEA use the keys a risk requires (`likelihood`, `impact`, `rating` and the first stage `inherent`), and keep their domains' words in labels (D21):
+- **FMEA:** `impact` is labelled Severity, `likelihood` Occurrence, and `detection` is a factor of its own. These are FMEA's usual equivalences.
+- **ASIL:** `impact` is labelled Severity, `likelihood` Exposure, and `controllability` is a factor of its own. The output levels are `qm` and `a` to `d`, labelled QM and ASIL A to D.
+
+The alternative was the standards' own names, with ASIL waiting for a hazard kind.
+
+**ASIL includes the class 0s.** Any of S0, E0 or C0 gives QM. Otherwise the table follows the standard, which matches the sum S+E+C: 10 gives D, 9 gives C, 8 gives B, 7 gives A, and less gives QM. The table has 4×5×4 = 80 entries. Leaving out the zeros would halve it, but then a person couldn't record that there's no hazard.
+
+**FMEA uses the RPN, with illustrative bands:** low from 1, medium from 50, high from 100 and very-high from 200. No standard sets RPN bands. The AIAG-VDA handbook's Action Priority table replaced the RPN there, and it isn't reproduced. The scales' labels are short and generic.
+
+**Review intervals only where they're generic.** The three generic matrices have `tables.review-interval`. ASIL and FMEA don't, because their standards say nothing about review timing.
+- **A `scheme-table` the chosen scheme doesn't have gives no value, never an error,** just as a missing key doesn't (D27, D31). A `date-offset` whose interval gives no value gives none, so a risk under ASIL or FMEA has no default `review-date`, and a person sets it.
+- **The alternative** was for a kind to list the tables it requires, in `requires`. It wasn't chosen: that's a meta-schema change for a value that's only a default.
+
+**Each scheme says it's no organisation's policy.** Every library scheme's `description` ends: "A neutral example, not any organisation's policy: set its bands and intervals to your own appetite before you use it." Labels paraphrase the standards and copy no table.
+
+**The checks:**
+- every library scheme's description carries that sentence;
+- every library scheme provides what some kind's assessment requires;
+- the `valid-generic-5x5` fixture is byte-for-byte the library's `generic-5x5/1.yml`.
+
+The `derive/` fixtures, which compute outputs under these schemes, come with RAT-255.
+
+**What the peers must change:**
+- **Sullivan's `init`:** offer these five schemes for a risk, `generic-5x5` by default, and copy the chosen one into `.schemes.yml`.
+- **Whiskey Tango and the Workbench:** a risk whose scheme has no `review-interval` gets no default `review-date`. Ask for one instead.
+- **Whiskey Tango:** Aurecon's heat map becomes an organisation scheme, outside the specification (D21).
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D34). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D35). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

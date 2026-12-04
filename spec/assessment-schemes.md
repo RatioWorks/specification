@@ -4,13 +4,16 @@ An **assessment scheme** is versioned data that says how an artefact is assessed
 
 ## An example
 
-From the spec's library, `schemes/generic-5x5/1.yml` (abridged). The `schemes/` fixtures hold it in full:
+From the spec's library, `schemes/generic-5x5/1.yml` (abridged). The library file holds it in full, and the `schemes/` fixtures hold the same file:
 
 ```yaml
 scheme: generic-5x5
 version: 1
 label: Generic 5×5 risk matrix
-description: A neutral five-by-five likelihood and impact matrix, with a residual stage.
+description: >-
+  A five-by-five likelihood and impact matrix, banded by their product, with
+  an optional residual stage. A neutral example, not any organisation's
+  policy: set its bands and intervals to your own appetite before you use it.
 
 scales:
   five:
@@ -80,7 +83,7 @@ residual-tier: 2
 | `factors` | **yes** | What's rated |
 | `stages` | **yes** | The order in which it's rated |
 | `output` | **yes** | The field it produces, and how |
-| `tables` | no | Other tables, which a kind's defaults may read (`review-interval`, say). Each is keyed by the output's levels, with an entry for every one |
+| `tables` | no | Other tables, which a kind's defaults may read (`review-interval`, say). Each is keyed by the output's levels, with an entry for every one. A scheme may leave a table out: a default that reads it then gives no value |
 | `migration` | no | Value mappings from the version before, which suggest values when an artefact moves: under `map`, each factor or the output, mapping old values to this version's |
 
 The meta-schema, `schemas/scheme.schema.json`, says what a valid scheme is.
@@ -154,7 +157,17 @@ Schemes use the operations catalogue ([definitions.md](definitions.md#derived-va
 
 ## Choosing a scheme
 
-- **The spec's library** is `schemes/<name>/<n>.yml` in this repository. It holds neutral schemes only, never one organisation's policy, and ships in `@ratioworks/spec`. An organisation keeps its own library wherever it likes.
+- **The spec's library** is `schemes/<name>/<n>.yml` in this repository. It holds neutral schemes only, never one organisation's policy, and ships in `@ratioworks/spec`. Each one's `description` says so, and asks you to set its bands and intervals to your own appetite. An organisation keeps its own library wherever it likes.
+
+  | Scheme | What it is | Output |
+  | -- | -- | -- |
+  | `generic-3x3` | Likelihood and impact on three levels each, with the rating read from a table | low, medium, high |
+  | `generic-5x5` | Likelihood and impact on five levels each, banded by their product, with an optional residual stage. The example above | low, medium, high, extreme |
+  | `generic-5x5-by-category` | As `generic-5x5`, with impact rated for each category of consequence and the worst taken (`max`). No residual stage | low, medium, high, extreme |
+  | `asil` | ISO 26262's classification: severity, exposure and controllability, read from a table. Any class 0 gives QM | QM, ASIL A–D |
+  | `fmea-rpn` | FMEA's severity, occurrence and detection, each from 1 to 10, with their product (the RPN) banded. No standard sets the bands, so they're illustrative | low, medium, high, very high |
+
+  **Each one can be chosen for a risk.** They all provide `likelihood`, `impact`, `rating` and a first stage named `inherent`. ASIL and FMEA keep their own words in labels: `impact` is labelled Severity in both, and `likelihood` is labelled Exposure in ASIL and Occurrence in FMEA. ASIL and FMEA have no review intervals, so a risk assessed under either has no default `review-date`, and a person sets it.
 - **The project file says which scheme each assessment uses** ([project-file.md](project-file.md#assessments)):
 
   ```yaml
@@ -203,4 +216,4 @@ Moving an artefact to a new scheme version, or to a different scheme, is a `migr
 
 ## Fixtures
 
-The library's schemes double as fixtures (`derive/`): a 3×3 lookup, a 5×5 with a residual stage, ASIL (three inputs, giving QM or A–D), FMEA (S×O×D, banded by thresholds), and impact assessed per category, with `max`. The `schemes/` fixtures check the schemes themselves: valid ones, and an invalid one for each rule above.
+The library's schemes double as fixtures (`derive/`): a 3×3 lookup (`generic-3x3`), a 5×5 with a residual stage (`generic-5x5`), ASIL (three inputs, giving QM or A–D), FMEA (S×O×D, banded by thresholds), and impact assessed per category, with `max` (`generic-5x5-by-category`). The `schemes/` fixtures check the schemes themselves: valid ones, `generic-5x5` among them, and an invalid one for each rule above.

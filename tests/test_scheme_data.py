@@ -1,5 +1,6 @@
 """The scheme meta-schema, the schemes/ fixtures, the library in schemes/, and .schemes.yml's schema."""
 
+import glob
 import os
 import re
 import unittest
@@ -17,6 +18,16 @@ def issues_for(validator, scheme):
     if not validator.is_valid(json_form(scheme)):
         return [SCHEMA_CODE]
     return check(scheme)
+
+NEUTRAL = ("A neutral example, not any organisation's policy: "
+           "set its bands and intervals to your own appetite before you use it.")
+
+
+def fits(scheme, requires):
+    """Whether a scheme provides what an assessment requires: its factors, its output and its first stage."""
+    return (set(requires["factors"]) <= set(scheme["factors"])
+            and scheme["output"]["field"] == requires["output"]
+            and requires.get("first-stage", scheme["stages"][0]["name"]) == scheme["stages"][0]["name"])
 
 
 def library_files():
@@ -68,7 +79,7 @@ class SchemeFixturesTest(unittest.TestCase):
 
 
 class LibraryTest(unittest.TestCase):
-    """The neutral schemes. There are none until RAT-254; then these check each one."""
+    """The neutral schemes in schemes/."""
 
     def setUp(self):
         self.validator = schema_validator("scheme.schema.json")
@@ -90,6 +101,28 @@ class LibraryTest(unittest.TestCase):
         for name, versions in by_scheme.items():
             with self.subTest(name):
                 self.assertEqual(sorted(versions), list(range(1, len(versions) + 1)))
+
+    def test_each_scheme_says_it_is_no_organisations_policy(self):
+        for path in library_files():
+            with self.subTest(os.path.relpath(path, REPO_ROOT)):
+                self.assertIn(NEUTRAL, " ".join(load_yaml(path)["description"].split()))
+
+    def test_each_scheme_fits_an_assessment_some_kind_declares(self):
+        assessments = []
+        for path in glob.glob(os.path.join(REPO_ROOT, "kinds", "*", "*.yml")):
+            definition = load_yaml(path)
+            for name, assessment in (definition.get("assessments") or {}).items():
+                assessments.append((f"{definition['kind']}/{name}", assessment["requires"]))
+        self.assertTrue(assessments)
+        for path in library_files():
+            scheme = load_yaml(path)
+            with self.subTest(os.path.relpath(path, REPO_ROOT)):
+                self.assertTrue([name for name, requires in assessments if fits(scheme, requires)])
+
+    def test_the_fixture_copy_of_generic_5x5_is_the_library_file(self):
+        with open(os.path.join(LIBRARY, "generic-5x5", "1.yml"), "rb") as library, \
+                open(os.path.join(FIXTURES, "valid-generic-5x5", "scheme.yml"), "rb") as fixture_copy:
+            self.assertEqual(library.read(), fixture_copy.read())
 
 
 class SchemesFileSchemaTest(unittest.TestCase):
