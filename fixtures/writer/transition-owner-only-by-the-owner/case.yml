@@ -1,0 +1,26 @@
+operation: transition
+description: Chesterton may reinstate a superseded ADR.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: chesterton v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+  confirmed-by: Jane Citizen
+input:
+  file: architecture-decisions/ADR-0001-host-the-close-platform-on-a-managed-vm.md
+  status: accepted
+expect:
+  result: ok
+  pending: true
+  issues: []

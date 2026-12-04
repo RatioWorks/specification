@@ -1,0 +1,27 @@
+operation: transition
+description: In adr@2, a fixture's own, accepting needs decision-makers, and ADR-0003 has none.
+definitions:
+- adr@2
+- requirement@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: chesterton v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+  confirmed-by: Jane Citizen
+input:
+  file: architecture-decisions/ADR-0003-keep-close-evidence-for-seven-years.md
+  status: accepted
+expect:
+  result: refused
+  issues:
+  - code: missing-transition-field
+    level: error

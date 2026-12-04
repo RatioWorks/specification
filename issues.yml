@@ -196,7 +196,7 @@ issues:
   disallowed-transition:
     level: error
     page: writer-operations.md
-    summary: The move isn't allowed from the current status.
+    summary: The move isn't allowed from the current status, or a create gives a status it can't start at.
   missing-transition-field:
     level: error
     page: writer-operations.md

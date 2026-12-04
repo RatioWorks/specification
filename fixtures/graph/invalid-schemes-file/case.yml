@@ -1,0 +1,12 @@
+operation: graph
+description: .schemes.yml holds generic-5x5@1 twice.
+definitions:
+- requirement@1
+- risk@1
+schemes:
+- generic-5x5@1
+expect:
+  pending: true
+  issues:
+  - code: invalid-schemes-file
+    level: error

@@ -124,7 +124,7 @@ CI in this repository checks only that the specification agrees with itself:
 - every definition passes the definition meta-schema, and every scheme the scheme meta-schema;
 - `issues.yml` and `relationships.yml` match their schemas, every issue code is named on its page, and wherever a page gives a code's level, it's the level in `issues.yml`;
 - every `case.yml` matches its schema, every expected file parses, every issue code is in `issues.yml` at its level, every definition and scheme a case names exists, and every input a case names exists. Pending cases are reported;
-- every issue code in `issues.yml` is expected by at least one fixture;
+- every issue code in `issues.yml` is expected by at least one fixture, except `file-exists`, a guard only a race reaches ([identity.md](identity.md#checking-before-using-anything-up)), and `path-in-plugin-tree`, deferred until a page says what a plugin's own tree is;
 - every relative link in the pages resolves.
 
 It doesn't run any implementation.

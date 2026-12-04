@@ -71,7 +71,7 @@
         "status": {"description": "transition: the target status.", "type": "string", "minLength": 1},
         "field": {"description": "link and unlink: the link field.", "$ref": "#/$defs/name"},
         "reference": {"description": "link, unlink and resolve: a reference.", "type": "string", "minLength": 1},
-        "pending": {"description": "link and unlink: a placeholder's text.", "type": "string", "minLength": 1},
+        "pending": {"description": "link and unlink: a placeholder's text. link given a reference too: the placeholder the reference resolves.", "type": "string", "minLength": 1},
         "to": {"description": "migrate: the version to reach, <kind>@<n> or <scheme>@<n>.", "$ref": "#/$defs/versioned"},
         "destination": {"description": "copy: the destination repository, a directory.", "$ref": "#/$defs/path"},
         "code": {"description": "allocate-id: the ID code.", "type": "string", "pattern": "^[A-Z]+$"},
@@ -127,15 +127,17 @@
     {"if": {"properties": {"operation": {"const": "update"}}}, "then": {"properties": {"input": {"required": ["file", "change"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "transition"}}}, "then": {"properties": {"input": {"required": ["file", "status"]}}, "required": ["input"]}},
     {
-      "if": {"properties": {"operation": {"enum": ["link", "unlink"]}}},
+      "if": {"properties": {"operation": {"const": "link"}}},
       "then": {
         "required": ["input"],
-        "properties": {
-          "input": {
-            "required": ["file", "field"],
-            "oneOf": [{"required": ["reference"]}, {"required": ["pending"]}]
-          }
-        }
+        "properties": {"input": {"required": ["file", "field"], "anyOf": [{"required": ["reference"]}, {"required": ["pending"]}]}}
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "unlink"}}},
+      "then": {
+        "required": ["input"],
+        "properties": {"input": {"required": ["file", "field"], "oneOf": [{"required": ["reference"]}, {"required": ["pending"]}]}}
       }
     },
     {"if": {"properties": {"operation": {"const": "migrate"}}}, "then": {"properties": {"input": {"required": ["file", "to"]}}, "required": ["input"]}},

@@ -101,7 +101,7 @@ A write checks everything that can fail before it uses up any state, so a reject
 4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project-id`.
 5. Allocate the ID, under the lock.
 6. Build the front matter: `provenance`, `id`, a new `uid`, `project-id`, `kind`, then the rest.
-7. Create the file exclusively. Fail rather than overwrite (`file-exists`).
+7. Create the file exclusively. Fail rather than overwrite (`file-exists`). The scan in step 5 counts every file whose name starts with the ID, so only a write made outside the lock reaches this: it's a guard, and has no fixture.
 8. On the owner's first write, record it under `plugins` in the project file.
 
 This is the `create` operation. The contract every writer operation shares is in [writer-operations.md](writer-operations.md).
@@ -123,7 +123,7 @@ A copy into another project, or within the same one, is a new artefact, made by 
 | `provenance` | Fresh, with `source: derived from <source project-id>/<kind>/<source id>` |
 | The lifecycle field | The kind's starting status |
 | Fields the definition marks to reset | Reset |
-| Link fields | Dropped, because they name the source project's artefacts. The copy reports them |
+| Link fields | Dropped, because they name the source project's artefacts. The copy reports each one it drops (`link-dropped`) |
 | Everything else | Kept |
 
 The copy refuses a source with no valid `uid`, and uses nothing up when it refuses. Whether a field resets is declared for that field in the kind's definition. Being a link field doesn't imply it.

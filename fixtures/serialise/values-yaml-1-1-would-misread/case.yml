@@ -1,0 +1,45 @@
+operation: create
+description: Strings that YAML 1.1 reads as booleans, dates or numbers are quoted, so both versions read them back as strings.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  uids:
+  - 0c4f8e21-7a3b-4d59-9e16-2b8d5f0a7c43
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+  confirmed-by: Jane Citizen
+input:
+  kind: requirement
+  payload:
+    title: Answer no to a reopened period
+    type: functional
+    author: Jane Citizen
+    owner: Priya Shah
+    priority: could
+    source: 'yes'
+    verification-method: demonstration
+    parents:
+    - goal/GOAL-0001
+    statement: The controller can see, for each entity, which close steps are done.
+    acceptance-criteria: '- [ ] Each entity shows its steps and their status.'
+    release: 2027-01
+    tags:
+    - 'on'
+    - 'off'
+    - '1.10'
+    - '0x1F'
+expect:
+  result: ok
+  pending: true
+  issues: []

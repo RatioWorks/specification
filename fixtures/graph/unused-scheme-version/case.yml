@@ -1,0 +1,13 @@
+operation: graph
+description: .schemes.yml still holds generic-5x5@2, but the only risk records @1.
+definitions:
+- requirement@1
+- risk@1
+schemes:
+- generic-5x5@1
+- generic-5x5@2
+expect:
+  pending: true
+  issues:
+  - code: unused-scheme-version
+    level: info

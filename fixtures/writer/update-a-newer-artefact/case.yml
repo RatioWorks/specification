@@ -1,0 +1,27 @@
+operation: update
+description: The artefact records requirement@2, which the writer doesn't know.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  change:
+    release: R2
+expect:
+  result: refused
+  issues:
+  - code: unsupported-definition
+    level: error

@@ -140,12 +140,15 @@ class CaseSchemaTest(unittest.TestCase):
         base = {"operation": "transition", "description": "x",
                 "input": {"file": "a.md", "status": "approved"}, "expect": {"result": "ok", "issues": []}}
         self.assertEqual(self.errors(base), [])
+        resolving = {**base, "operation": "link",                               # link may resolve a placeholder
+                     "input": {"file": "a.md", "field": "stakeholders", "reference": "stakeholder/STK-0001", "pending": "x"}}
+        self.assertEqual(self.errors(resolving), [])
         bad = [
             {**base, "operation": "rename"},
             {**base, "expect": {"issues": []}},                                   # a writer op needs result
             {**base, "input": {"file": "a.md"}},                                  # transition needs status
             {**base, "operation": "link", "input": {"file": "a.md", "field": "parents"}},
-            {**base, "operation": "link",
+            {**base, "operation": "unlink",                                       # unlink takes one or the other
              "input": {"file": "a.md", "field": "parents", "reference": "requirement/FR-0001", "pending": "x"}},
             {**base, "input": {**base["input"], "colour": "blue"}},
             {**base, "expect": {"result": "ok"}},                                 # issues are always given

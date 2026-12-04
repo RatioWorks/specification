@@ -9,6 +9,8 @@ ENVELOPE = {
     "provenance", "id", "uid", "project-id", "derived-from", "kind",
     "created", "updated", "updated-by", "schemes", "derived",
 }
+# What a date-offset may start from besides a declared date field: the clock, and the envelope's dates.
+DATE_STARTS = {"today", "created", "updated"}
 OPERATIONS = {"lookup", "count", "date-offset", "via", "product", "sum", "weighted", "max", "thresholds"}
 
 
@@ -57,7 +59,7 @@ def field_names_in(op):
             names.update(a for a in args if isinstance(a, str))
         elif name == "thresholds" and isinstance(args["of"], str):
             names.add(args["of"])
-        elif name == "date-offset" and isinstance(args["from"], str) and args["from"] != "today":
+        elif name == "date-offset" and isinstance(args["from"], str) and args["from"] not in DATE_STARTS:
             names.add(args["from"])
     return names
 
@@ -206,7 +208,7 @@ def check(defn, relationships):
                     issues.add("invalid-operation")
             elif name == "date-offset":
                 frm = args["from"]
-                if isinstance(frm, str) and frm != "today" and frm in fields \
+                if isinstance(frm, str) and frm not in DATE_STARTS and frm in fields \
                         and fields[frm].get("format") != "date":
                     issues.add("invalid-operation")
             elif name == "lookup":

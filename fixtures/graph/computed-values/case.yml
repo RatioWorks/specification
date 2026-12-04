@@ -1,0 +1,7 @@
+operation: graph
+description: requirement@2, a fixture's own, counts each requirement's children and shows its parent's title. Computed values are in the graph, never in the files.
+definitions:
+- requirement@2
+expect:
+  pending: true
+  issues: []

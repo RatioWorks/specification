@@ -44,7 +44,7 @@ migration:
   remove: [subtype]
   map: {priority: {wont: could}}
   set:
-    review-by: {date-offset: {from: today, interval: P6M}}
+    review-by: {date-offset: {from: created, interval: P6M}}
   manual-review: [priority]
   owner-only: true
 

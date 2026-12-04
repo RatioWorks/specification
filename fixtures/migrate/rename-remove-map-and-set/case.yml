@@ -1,5 +1,5 @@
 operation: migrate
-description: 'requirement@1 to @2, a fixture''s own: component is renamed system, subtype removed, wont mapped to could, and review-by set six months from today. priority is listed for a person to confirm.'
+description: 'requirement@1 to @2, a fixture''s own: component is renamed system, subtype removed, wont mapped to could, and review-by set six months from created. priority is listed for a person to confirm.'
 definitions:
 - requirement@1
 - requirement@2

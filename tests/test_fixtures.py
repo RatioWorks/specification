@@ -202,13 +202,24 @@ class AnswersTest(unittest.TestCase):
                 self.assertCountEqual(case["expect"]["value"], list(dict.fromkeys(expected)))
 
 
+# Codes no fixture expects, and why. A guard has no fixture by design; a deferred code waits on a rule.
+AWAITING_A_RULE = {
+    "file-exists": "a guard: allocation counts every filename with the ID's prefix, so only a race reaches it",
+    "path-in-plugin-tree": "deferred: no page says what a plugin's own tree is",
+}
+
+
 class CoverageTest(unittest.TestCase):
     def test_every_issue_code_is_expected_by_some_fixture(self):
-        """Reported, not failing, until the fixtures are complete (RAT-255)."""
         expected = {issue["code"] for _name, _folder, case in all_cases() for issue in case["expect"]["issues"]}
-        missing = sorted(set(ISSUES) - expected)
-        if missing:
-            self.skipTest(f"{len(missing)} of {len(ISSUES)} codes not yet expected by a fixture: {', '.join(missing)}")
+        self.assertEqual(sorted(set(ISSUES) - expected - set(AWAITING_A_RULE)), [])
+
+    def test_each_code_awaiting_a_rule_is_known_and_still_uncovered(self):
+        expected = {issue["code"] for _name, _folder, case in all_cases() for issue in case["expect"]["issues"]}
+        for code in AWAITING_A_RULE:
+            with self.subTest(code):
+                self.assertIn(code, ISSUES)
+                self.assertNotIn(code, expected)
 
 
 if __name__ == "__main__":

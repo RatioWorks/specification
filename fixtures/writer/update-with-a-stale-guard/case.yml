@@ -1,0 +1,28 @@
+operation: update
+description: The guard is the hash of other bytes, so the file has changed since the writer read it.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  change:
+    release: R2
+  guard: 98a8489396abb9d5c5c743547ad9459ec61231fc21737371d9e3bfefd7c127c5
+expect:
+  result: refused
+  issues:
+  - code: conflict
+    level: error

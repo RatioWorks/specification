@@ -1,0 +1,9 @@
+operation: graph
+description: 'Two files share a uid: a file copied by hand. Each is keyed by its path, and the repository has the issue.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues:
+  - code: duplicate-uid
+    level: error
