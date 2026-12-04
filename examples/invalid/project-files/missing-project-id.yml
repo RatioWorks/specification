@@ -1,2 +1,3 @@
-# project_id is required
-project_name: No ID
+# project-id is required
+version: "2.0"
+project-name: No ID

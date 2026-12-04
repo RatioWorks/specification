@@ -1,6 +1,6 @@
-# After migration: no project_id, no output_dir.
-plugin_version: 0.4.0
-id_counters:
+# After migration: no project-id, no output-dir.
+plugin-version: 0.4.0
+id-counters:
   TECH: 2
   INTG: 1
   SEC: 3

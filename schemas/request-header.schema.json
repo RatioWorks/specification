@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ratioworks.systems/schemas/sullivan/request-header-1.0.schema.json",
-  "title": "Request file front matter, version 1.0",
+  "$id": "https://ratioworks.systems/schemas/specification/request-header-2.0.schema.json",
+  "title": "Request file front matter, version 2.0",
   "description": "The fixed header of a request in working/<domain>/. The location gives the domain; these are the required front-matter fields. Any other field is free and readers ignore it. See spec/requests.md.",
   "type": "object",
   "required": [

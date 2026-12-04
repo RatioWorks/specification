@@ -1,10 +1,10 @@
 # What each plugin following the specification must do in this project.
 # A plugin checks only its own config for a project_id, never another
 # plugin's (spec/project-file.md, "Creating the project file").
-project_file: absent
+project-file: absent
 
 # Every project_id in the older plugin configs. Only Sullivan reads them all.
-project_ids_found:
+project-ids-found:
   .chesterton.yml: ce0c6039-d9eb-4a73-97c8-a25a1a72976e
   .needs.yml: c9f5f281-0563-44d0-98e5-3cb72fd02776
   .risks.yml: c9f5f281-0563-44d0-98e5-3cb72fd02776
@@ -18,29 +18,29 @@ plugins:
   needs:
     reads: .needs.yml
     finds: c9f5f281-0563-44d0-98e5-3cb72fd02776
-    on_write: stop
+    on-write: stop
   chesterton:
     reads: .chesterton.yml
     finds: ce0c6039-d9eb-4a73-97c8-a25a1a72976e
-    on_write: stop
+    on-write: stop
   whiskey-tango:
     reads: .risks.yml
     finds: c9f5f281-0563-44d0-98e5-3cb72fd02776
-    on_write: stop
+    on-write: stop
   cerberus:
     reads: .cerberus.yml
     finds: c9f5f281-0563-44d0-98e5-3cb72fd02776
-    on_write: stop
+    on-write: stop
   # Any plugin with no config here (Ludgate, Armageddon, Soap Dispenser):
   # its own config holds no project_id, so it creates the project file.
   other:
     reads: null
     finds: null
-    on_write: create
+    on-write: create
 
 # sullivan init reads every older config. It stops, reports every ID it
 # found, and writes nothing (exit 3). With --check it reports the same.
-sullivan_init:
-  on_write: stop
-  exit_code: 3
-  creates_project_file: false
+sullivan-init:
+  on-write: stop
+  exit-code: 3
+  creates-project-file: false

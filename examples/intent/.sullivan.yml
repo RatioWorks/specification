@@ -1,6 +1,6 @@
-# Sullivan's own config. id_counters holds the last number used for each
+# Sullivan's own config. id-counters holds the last number used for each
 # ID code. The project ID and paths live in .project.yml, never here.
-id_counters:
+id-counters:
   STK: 3
   GOAL: 3
   QG: 3

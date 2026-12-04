@@ -1,40 +1,50 @@
 # Identity and references
 
-This is the mechanism Needs Must built and documented in *Document ID mechanism: uid, project-id and scanned human IDs*. The family adopts it unchanged, except that the project ID now lives in the project file. Needs Must's code (`scripts/needs_common.py`) is the reference implementation, and there's no shared library: each plugin implements this itself and tests it with its own fixtures.
+Every artefact carries its identity in its front matter: a human ID for people, a `uid` for graphs, the project it belongs to, and its kind. This page says how they're written, how IDs are allocated, how an artefact is copied, and how one artefact refers to another.
+
+Needs Must built this mechanism first, in *Document ID mechanism: uid, project-id and scanned human IDs*, and the family adopted it. There's no shared library: each implementation, Python or TypeScript, implements it itself, and tests it against the spec's fixtures (`ids/`, `resolve/`).
 
 ## Identity fields
 
-Every artefact carries these in its front matter:
-
 | Field | Example | Unique within | Purpose |
 | -- | -- | -- | -- |
-| `id` | `FR-0042` | one project | The label people use, the filename prefix, and the form used in links |
+| `id` | `FR-0042` | one project, for one kind | The label people use, the filename prefix, and the form used in references |
 | `uid` | `3f0e9a54-6c1d-4b7e-8a25-91d4c7e0b362` | everywhere | The artefact's own identity, written once and never changed. The key a graph uses |
 | `project-id` | `7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13` | everywhere | The project the artefact belongs to, from `.project.yml` |
 | `derived-from` | `[9d2e…]` | lineage | Only on a copy: the `uid` of the artefact it was copied from |
+| `kind` | `requirement` | — | The artefact's kind, a name from the register or the project file |
 
-**Order:** `id`, `uid`, `project-id`, then `derived-from` if present, then the rest. A provenance block may come first. A fixed order keeps the identity together and lets text edits find their place.
+`id`, `uid`, `project-id` and `kind` **must** be present. A file with no `kind` or no `uid` fails validation (`missing-kind`, `missing-uid`), and so does one whose `kind` disagrees with the code in its `id` (`kind-mismatch`). Older files without them are reported, and the owner's check script brings them up to date. A reader never works out a missing `kind` from anything else.
+
+**Order:** `provenance` first, then `id`, `uid`, `project-id`, `derived-from` if present, and `kind`, then the kind's own fields. A fixed order keeps the identity together and lets text edits find their place ([serialisation.md](serialisation.md)).
 
 ```yaml
 ---
-provenance: {plugin: needs v0.2.0, session: …, source: …, architect: …}
+provenance:
+  plugin: needs v0.2.0
+  definition: requirement@1
+  architect: Jane Citizen
+  session: 2026-12-03-1415
+  source: kick-off workshop
 id: FR-0042
 uid: 3f0e9a54-6c1d-4b7e-8a25-91d4c7e0b362
 project-id: 7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13
 kind: requirement
+created: '2026-12-03'
 title: Approve purchase requisition
 type: functional
 ---
 ```
 
-`kind` is recommended for new artefacts, so the path rule can be applied from the front matter alone ([repository.md](repository.md#computing-a-path)). Older artefacts without it stay valid.
+The other keys the spec defines (`provenance`, `created`, `updated`, `updated-by`, `schemes`) are on [provenance.md](provenance.md) and [definitions.md](definitions.md#the-envelope). Every other field belongs to the kind's definition.
 
 ### The rules
 
-1. **Identity is written by scripts, never by the model or a person.** A caller can't supply `id`, `uid` or `project-id`. Any it sends are ignored.
+1. **Identity is written by writers, never by the model or a person.** A caller can't supply `id`, `uid`, `project-id` or `kind`. Any it sends are ignored.
 2. **A human ID is never reused.** A retired or deleted ID stays retired, and gaps are never filled.
-3. **A copy is a new artefact**, with a new `id` and `uid`, the destination's `project-id`, and `derived-from` pointing at the source.
-4. **An artefact is never overwritten.** Files are created exclusively.
+3. **A human ID is never renumbered.** A duplicate is reported (`duplicate-id`), never fixed by renumbering: `uid` keeps the graph sound while a person decides.
+4. **A copy is a new artefact**, with a new `id` and `uid`, the destination's `project-id`, and `derived-from` pointing at the source.
+5. **An artefact is never overwritten.** Files are created exclusively.
 
 ### `uid`
 
@@ -44,14 +54,14 @@ type: functional
 
 ### `project-id`
 
-- Read from `project_id` in `.project.yml`, and stamped on every artefact as `project-id`.
-- Created by the first plugin to run ([project-file.md](project-file.md#creating-the-project-file)), unless its own config already holds a `project_id`: then it stops and the architect migrates by hand. A plugin reads only its own config, never another plugin's, and never adopts a project ID from one. Only Sullivan reads older plugin configs, to report their IDs during migration ([project-file.md](project-file.md#only-sullivan-reads-older-plugin-configs)).
+- Read from `project-id` in `.project.yml`, and stamped on every artefact as `project-id`.
+- Created by the first plugin to run ([project-file.md](project-file.md#creating-the-project-file)), unless its own config still holds a `project_id` from before the project file existed: then it stops and the architect migrates by hand. A plugin reads only its own config, never another plugin's, and never adopts a project ID from one. Only Sullivan reads older plugin configs, to report their IDs during migration ([project-file.md](project-file.md#only-sullivan-reads-older-plugin-configs)).
 - A value that's present but malformed is an error and is never replaced.
 - Never copy a project's `.project.yml` into another project.
 
 ### `derived-from`
 
-A list holding the `uid` of the immediate source. A copy of a copy points at its own source, so lineage is a chain. A kind whose source has no `uid` may define its own form, which its published format states: a Cerberus control record's `derived-from` holds the catalogue control ID (`dat-3`), with no version.
+A list holding the `uid` of the immediate source. A copy of a copy points at its own source, so lineage is a chain. It may point at an artefact in another project. It means lineage and nothing else: an identifier that isn't an artefact's `uid` (Cerberus's catalogue control ID, say) is an ordinary field of the kind. A graph shows `derived-from` as lineage, not as a relationship.
 
 ## Human IDs
 
@@ -61,36 +71,40 @@ A list holding the `uid` of the immediate source. A copy of a copy points at its
 
 ### Allocating an ID
 
-The owner's config (`.needs.yml` and so on) holds `id_counters`: one integer per code, the last number used. The counters stay in the plugin's config, not in the project file. Each plugin owns its own counters.
+The owner's config (`.needs.yml` and so on) holds `id-counters`: one integer per code, the last number used. The counters stay in the owner's config, not in the project file.
 
-As one step, under an exclusive lock on the project root folder:
+**Every writer allocates against the owner's counters**, whether it's the owner or not (the Workbench, say). It's the one exception to the rule that a plugin reads only its own config. Every writer uses the same algorithm, as one step, under an exclusive lock on the project root folder:
 
 ```
-current = id_counters[code]
+current = id-counters[code]
 on_disk = the highest number among filenames matching ^<CODE>-(\d+)(-|\.md$) in that code's folder
 next    = max(current, on_disk) + 1
-id_counters[code] = next       (atomic save)
+id-counters[code] = next       (atomic save)
 return  <CODE>-<next, zero-padded to 4>
 ```
 
-- Scan **filenames only**, with one directory listing, and only in that code's folder.
+- Scan **filenames only**, with one directory listing, and only in that code's folder. A scan of filenames alone, without the counter, would reissue the ID of a deleted file.
 - Escape the code in the pattern, so `SR` never matches `SEC`. Ignore files that only look similar.
 - A missing folder counts as 0. A path that exists but isn't a folder is an error.
-- If the files are ahead of the counter, continue after the highest file and say so on stderr.
+- If the files are ahead of the counter, continue after the highest file and say so.
 - The counter remembers IDs whose files were deleted, and the scan repairs a counter that's behind (reset, or lost in a merge).
 
-### A writer's order of operations
+**The lock.** Python takes `flock` on the root folder. Node has no built-in equivalent, so for now **only one session writes at a time**: the Workbench and Claude Code share one checkout, one after the other. A lock both languages honour is deferred to multi-user work.
 
-Checks that can fail come before anything that uses up state, so a rejected write never uses an ID or creates a project file:
+### Checking before using anything up
 
-1. Validate the payload.
-2. Resolve the root, and read `.project.yml` and the plugin's config.
-3. Resolve the output folder from the project file ([project-file.md](project-file.md#where-a-kind-lives)), and refuse any path inside the plugin's own tree.
-4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project_id`.
+A write checks everything that can fail before it uses up any state, so a rejected write never uses an ID, saves a counter or creates a project file:
+
+1. Validate the payload against the kind's definition.
+2. Resolve the root, and read `.project.yml` and the owner's config.
+3. Resolve the output folder from the project file ([project-file.md](project-file.md#where-a-kind-lives)), and refuse any path inside a plugin's own tree.
+4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project-id`.
 5. Allocate the ID, under the lock.
-6. Build the front matter: `id`, a new `uid`, `project-id`, then the rest.
+6. Build the front matter: `provenance`, `id`, a new `uid`, `project-id`, `kind`, then the rest.
 7. Create the file exclusively. Fail rather than overwrite.
-8. On the plugin's first write, record it under `plugins` in the project file.
+8. On the owner's first write, record it under `plugins` in the project file.
+
+This is the `create` operation. The contract every writer operation shares is in [writer-operations.md](writer-operations.md).
 
 ### Concurrency
 
@@ -98,7 +112,7 @@ A model may run several tool calls at once. Every read-modify-write of shared st
 
 ## The copy rule
 
-A copy into another project, or within the same one, is a new artefact. The owner's derive script makes it:
+A copy into another project, or within the same one, is a new artefact, made by the `copy` operation:
 
 | Field | In the copy |
 | -- | -- |
@@ -106,14 +120,15 @@ A copy into another project, or within the same one, is a new artefact. The owne
 | `uid` | New |
 | `project-id` | The destination's |
 | `derived-from` | `[<source uid>]` |
-| Provenance | Fresh, with `source: derived from <source project-id>/<source id>` |
-| Lifecycle | Reset to the kind's starting state, as the owner's format says |
-| Link fields | Dropped, because they name the source project's IDs. The script reports them |
-| Content | Kept |
+| `provenance` | Fresh, with `source: derived from <source project-id>/<kind>/<source id>` |
+| The lifecycle field | The kind's starting status |
+| Fields the definition marks to reset | Reset |
+| Link fields | Dropped, because they name the source project's artefacts. The copy reports them |
+| Everything else | Kept |
 
-The script refuses a source with no valid `uid`, and uses nothing up when it refuses.
+The copy refuses a source with no valid `uid`, and uses nothing up when it refuses. Whether a field resets is declared for that field in the kind's definition. Being a link field doesn't imply it.
 
-Each owner should also have a check: a script that reports foreign copies (a valid `project-id` that isn't this project's), duplicate `uid`s, duplicate human IDs and malformed identity, can backfill a missing `uid` by a text edit, and writes nothing under `--check` (exit `2` when something needs attention).
+**Each owner has a check script.** It reports foreign copies (a valid `project-id` that isn't this project's), duplicate `uid`s, duplicate human IDs and malformed identity, and can backfill a missing `uid` or `kind` by a text edit. Under `--check` it writes nothing, and exits `2` when something needs attention. With `--fix` it applies the writer operations.
 
 ## References
 
@@ -124,22 +139,30 @@ requirement/SEC-0001
 risk/SEC-0001
 adr/ADR-0007
 control/CTL-0031
-7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13/requirement/SEC-0001     (across projects, rarely needed)
+7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13/requirement/SEC-0001     (across projects)
 ```
 
+**Every stored reference is qualified**, as `<kind>/<id>`. A reference then resolves without reading any definition.
+
 - **`kind`** is a kind name from the register or the project file: lower-kebab-case, never a type. A requirement and a risk can both be `SEC-0001`. Only the kind tells them apart.
-- **`project-id`** is optional and left out by default, meaning "this project". Across projects, `uid` stays the canonical identity, and the path form is a readable locator.
-- **A bare ID** (`TECH-0001`) means the same kind as the artefact that contains it. Existing files like this stay valid.
-- **A reference across kinds or plugins is always qualified.** A request's `raised-for` is always qualified.
+- **`project-id`** is optional and left out by default, meaning "this project". Across projects, `<project-id>/<kind>/<id>` is the readable form, and `uid` stays the canonical identity. A graph shows such a reference as a node outside the project.
 - **The ID part** is letters, digits, `.`, `_` and `-`, starting with a letter or digit. It has no `/` and no whitespace.
-- **Resolving** a reference: find the kind's directory ([project-file.md](project-file.md#where-a-kind-lives)), then the file whose name starts with `<id>-` or is `<id>.md`. A reference that resolves to nothing is broken, and Sullivan's coverage report lists it. References never point at materialisations or requests.
+- **A bare ID** (`TECH-0001`) is an older form. It's reported (`bare-reference`), and the owner's check script qualifies it.
+- **References don't hold `uid`s.** Within a project, `<kind>/<id>` names one artefact: a human ID is never reused or renumbered, and the path is computed, so moving a file doesn't break a reference. A graph turns each reference into a `uid` when it's built.
+
+**Resolving** a reference: find the kind's directory ([project-file.md](project-file.md#where-a-kind-lives)), then the file whose name starts with `<id>-` or is `<id>.md`.
+
+| What's found | Issue | Level |
+| -- | -- | -- |
+| Nothing | `broken-reference`. The target may still be in flight | warning |
+| Two artefacts with that ID | `ambiguous-reference`. The duplicate ID is already an error | error |
+| A kind the link field doesn't allow | `disallowed-target` | error |
+| A reference that doesn't match the pattern | `malformed-reference` | error |
+
+References never point at materialisations, data files or requests. Which fields hold references, and which kinds each one allows, is declared in the kind's definition ([definitions.md](definitions.md#link-fields)).
 
 Pattern for a qualified reference:
 
 ```
 ^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[A-Za-z0-9][A-Za-z0-9._-]*$
 ```
-
-## Provenance
-
-Every artefact has a provenance block: the plugin, its version, the session, the source and the architect. Its exact shape is the owner's. It doesn't record a specification version.

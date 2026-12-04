@@ -875,8 +875,116 @@ How a peer holds its pins is the peer's own business, until step 2 brings in ven
 - **Needs Must, Chesterton, Cerberus and Whiskey Tango (RAT-258 to RAT-261):** cite `RatioWorks/specification@v1.1` wherever they now cite `sullivan/spec/` or `sullivan/examples/`. Their hand-copied fixtures, such as Needs Must's `tests/data/family/`, stay until step 2.
 - **The Workbench (RAT-262):** its architecture document cites the tag.
 
+### D24. Kebab-case keys in plugin configs too, and moving a project file to 2.0 (RAT-251)
+
+**Every 2.0 plugin uses kebab-case keys in its own config as well.** This replaces D11's sentence "A plugin's own config (`.needs.yml` and so on) is the plugin's to name". One rule for every key is simpler to state, check and follow than one with an exception.
+
+- **The counters are `id-counters`**, and it's the one key the spec fixes in a plugin's config. A writer that isn't the owner allocates against the owner's counters (D20), so it has to know the name.
+- **Inside `overrides`**, each entry's keys are that plugin's config keys, so they're kebab-case too. `overrides` can't set `project-id`, `id-counters` or paths (`output-dir`, `acd-output-dir`).
+- **Configs from before the project file** keep their older keys (`project_id`, `output_dir`), because they're older forms. A plugin checks its own for `project_id` when it creates the project file, and only Sullivan reads the others. A plugin renames the snake_case keys left in its own config, as it brings any older file up to date (D11).
+
+**The 2.0 project file requires `version`.** A file without one is version 1.0, so a 2.0 file has to say so. The first plugin to run writes `version` and `project-id`, and the schema accepts only `2.x`.
+
+**1.1 promised that every major version keeps `project_id`, and 2.0 breaks that promise** by renaming it. A 1.1 plugin can't find the project ID in a 2.0 file. So before Sullivan moves a project file to 2.0 (D22), it lists the plugins recorded under `plugins`, warns that any still on 1.1 will no longer find the project ID, and moves the file only when the architect confirms. A 2.0 plugin reads a 1.x file under the 1.1 rules, may write artefacts stamped with its ID, and doesn't write the project file, its own `plugins` entry included.
+
+**What the peers must change:**
+
+- **Every 2.0 plugin:** rename its config keys to kebab-case, `id_counters` to `id-counters` included. When it creates a project file, write `version` as well as `project-id`.
+- **Sullivan:** when moving a project file to 2.0, rename `project_name` and `data_files` as well as `project_id`, and ask the architect to confirm first.
+
+### D25. Details settled while writing the 2.0 pages: identity, serialisation and provenance (RAT-251)
+
+Writing slice 2 of the 2.0 pages turned up gaps that D5, D6, D11, D13 and D18 didn't settle.
+
+- **New issue codes**, beside D18's: `missing-uid` (error), `kind-mismatch` (error: `kind` disagrees with the ID's code), `duplicate-id` (error), `disallowed-target` (error: a reference to a kind the link field doesn't allow) and `malformed-reference` (error). They go into `issues.yml`.
+- **Issues have three levels: `error`, `warning` and `info`.** This refines D18, which named two. D19 reports `older-definition` as information.
+- **The canonical key order** (D5 level 3) is `provenance`; `id`, `uid`, `project-id`, `derived-from`; `kind`; `created`, `updated`, `updated-by`, `schemes`; then the kind's own fields in the order its definition declares them.
+- **On update** (D5 level 2), a new key goes where the canonical order would put it among the keys already there. A key set to `null` is removed, with its line (D20).
+- **Body fields on create** are written in the order the definition declares them, each as `## <heading>`, a blank line, the value and a blank line.
+- **Provenance keys:** `plugin` and `definition` are required. `architect`, `session` and `source` are *should*, and `agent` is *may* (D6).
+
+**What the peers must change:** nothing beyond D5, D6 and D11. Writers follow the key order and the body layout when they create a file.
+
+### D26. Details settled while writing the 2.0 pages: definitions and formats (RAT-251)
+
+Writing slice 3 of the 2.0 pages (`definitions.md`, `formats.md`) settled these.
+
+- **A definition carries its kind's codes and folders:** `types` (or `codes`, for a kind with no types), `type-field` and `folders`, so the path rule works from the definition alone. The register still lists them. Where they differ, the newest definition wins, and CI checks that they agree.
+- **Key names.** Per field: `reset-on-copy`, `empty-text` (D11's placeholder that reads as empty, renamed so it isn't confused with D13's placeholders), `owner-only` and `stored`. At the top level: `required` (a list, as in JSON Schema) and `codes`. `label`, `label-plural` and `description` are required.
+- **The schema subset** (D9): `type`, `title`, `description`, `enum`, `format: date`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `items`, `minItems`, `maxItems`, `uniqueItems`, `properties`, `required` and `additionalProperties`. There's no `$ref`, `oneOf`, `anyOf`, `allOf`, `not` or `if`. A map's values and a list's items may nest one level deep. This settles the depth D11 left to the meta-schema.
+- **More issue codes:** `undeclared-field` (warning), `placeholder-not-allowed` (error) and `resolvable-placeholder` (info).
+- **A link field is declared in `fields`**, as a string or a list of strings, **and in `links`**, with its relationship and targets.
+- **A required body field must have its section,** which may be empty.
+- **A released definition never changes.** This replaces D19's rule that labels, descriptions, `summary-fields` and field titles may change without a new version. Every change makes a new version, so a version always names the same bytes: `_format.md` stays identical across writers, and a vendored copy's pin holds. A version that changes only those things needs no migration steps.
+- **`_format.md`** (D10, D20) holds three parts and nothing else: front matter (`derived: true`, `kind`, `owner`, `definition`), then `# Format: <label>` and the definition's `description`, then the definition file's bytes in a `yaml` block. It records no plugin version. Guidance that owners keep in their `_format.md` today moves into `description`.
+- **`_format.md` never goes backwards.** A writer refreshes it only when its definition version is the same as or newer than the one the file records.
+
+**What the peers must change:**
+
+- **Every owner:** move the guidance in its `_format.md` into its kinds' `description` when they're drafted (RAT-253).
+- **Every writer:** generate `_format.md` in the form above, and never replace a newer one.
+
+### D27. Details settled while writing the 2.0 pages: assessment schemes (RAT-251)
+
+Writing slice 4 of the 2.0 pages (`assessment-schemes.md`) settled these, beside D21.
+
+- **A scheme's keys:** `scheme`, `version`, `label`, `description`, `scales`, `factors`, `stages` and `output` are required. `tables` holds tables that a kind's defaults may read. `migration` holds value mappings from the version before, which only suggest values.
+- **Every output level carries a tier.** D21 said a level *may* carry one. Tiers are stored, and views compare artefacts across schemes by tier, so every level needs one.
+- **A level's `value`** is a number or a kebab-case string.
+- **Tier labels** go in `.schemes.yml`, under `tier-labels`.
+- **`.schemes.yml`** holds an optional `tier-labels`, and `schemes`: a list of whole scheme documents.
+- **A new issue code:** `unknown-scheme` (error). An artefact records a scheme version that `.schemes.yml` doesn't hold.
+- **A kind's default reads a scheme's table** with a `lookup` that names `scheme-table` (Whiskey Tango's `review-date` reads `review-interval`). Its exact form comes with the operations' fixtures (RAT-252).
+- **Sullivan adds a new scheme version to `.schemes.yml`**, at the architect's request, after `init` as well as during it. The owner's `migrate` then moves artefacts to it.
+
+**What the peers must change:**
+
+- **Sullivan:** write `.schemes.yml` in this shape, and add scheme versions to it on request.
+- **Whiskey Tango:** read `review-interval` through `scheme-table` (RAT-253).
+
+### D28. Details settled while writing the 2.0 pages: versions, writer operations, the graph and conformance (RAT-251)
+
+Writing slice 5 of the 2.0 pages settled these, beside D17–D20.
+
+**Versions (D19).**
+
+- **Migration steps run in the order** `rename`, `remove`, `map`, `set`. `set` fills a field only if the artefact doesn't have it.
+- **A change that can't be declared** is marked `owner-only: true` in `migration`.
+- **Every operation but `migrate` and `check` refuses an older artefact.** This extends D19, which named `update`. Every operation but `check` refuses a newer artefact, or one of a kind the writer has no definition for.
+
+**Writer operations (D20).**
+
+- **The guard** is the SHA-256 of the file's bytes, in lower-case hex.
+- **New issue codes,** all errors: `unconfirmed-field`, `cycle` and `no-project-file`.
+- **The change log's wording** is the table in `spec/writer-operations.md`. **By** is `confirmed-by`, otherwise the provenance's `architect`, otherwise the writer's name. A missing `## Change log` section is added at the end of the body. A copy starts a fresh log.
+
+**The graph (D17, D18).**
+
+- **The document** has `spec-version`, `project-id`, `nodes`, `edges`, and `issues` for the repository as a whole.
+- **Every node has a `key` and a `node` type.** An artefact's key is its `uid`, and its node holds `front-matter`, `body`, `derived`, `category` and `issues`.
+- **Nodes that aren't artefacts** have prefixed keys: `pending:<holder uid>/<field>/<text>`, `external:<project-id>/<kind>/<id>` or `external:<uid>`, `missing:<kind>/<id>` and `request:<path>`. Edges join keys. This refines D17, where `from` and `to` were `uid`s. `missing` is new: the target of a broken reference.
+- **Edges carry `origin`** (`declared` or `derived`) **and `layer`**.
+- **A tool's extras go under one key,** `x-<tool>`.
+
+**Conformance (D18).**
+
+- **An implementation conforms for what it implements.** A runner skips the operations it doesn't have, and says so.
+- **Issues are compared by code and level.**
+- **CI here also checks** that the register matches each kind's newest definition (D26), and every scheme against its meta-schema.
+
+**What the peers must change:** nothing beyond D17–D20. The Workbench's index follows the graph shape above, with its extras under `x-workbench`.
+
+### D29. Who writes a kind, and no back-links (RAT-251)
+
+Revising the principles for 2.0 settled two points that D3 and D13 implied but didn't state.
+
+- **Writes follow the owner's definition.** The owner writes its kinds, and so may any writer that conforms to the definition, such as the Workbench (D3). **A plugin never writes another plugin's kinds**: it raises a request. This replaces 1.1's principle that writes go through the owner.
+- **No back-links.** 1.1 let a plugin that needs an audit trail write back-links in its own artefacts, including a requester when it closes a request. D13 writes each relationship in one direction only, and always derives the inverse, so that allowance is dropped. A requester may still record, in its own artefact, that a request was declined.
+
+**What the peers must change:** stop writing back-links when closing a request, where a plugin does. Each owner's check script reports a link field that only holds an inverse.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D23). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D29). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.

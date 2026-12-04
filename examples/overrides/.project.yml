@@ -2,9 +2,9 @@
 # first wrote them, under docs/, and the project file maps each directory to
 # its old location instead of moving any files.
 
-version: "1.0"
-project_id: 017cf7e6-145c-4e05-9607-14c55073a8b7
-project_name: Reporting Platform
+version: "2.0"
+project-id: 017cf7e6-145c-4e05-9607-14c55073a8b7
+project-name: Reporting Platform
 base: docs
 
 directories:
@@ -34,7 +34,7 @@ directories:
     kinds:
       control: controls
     # The facts file stays at cerberus/profiles/, where .cerberus.yml names it;
-    # new projects keep it at the top of security/ as a data file (1.1).
+    # new projects keep it at the top of security/ as a data file.
   # A directory the register doesn't have. It's allowed; the family can see
   # its context because it's registered here.
   interface-specifications:

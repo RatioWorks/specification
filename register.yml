@@ -1,4 +1,4 @@
-# The default register of directories and kinds (family specification 1.1).
+# The default register of directories and kinds (Ratio specification 2.0, draft).
 #
 # This file is the data behind register.md. Where they differ, this file wins.
 # It gives the defaults a plugin uses when the project file doesn't say
@@ -10,14 +10,14 @@
 #
 # A kind's `types` maps each ID code to the canonical type name. `folders`
 # maps each code to the type folder under the kind's directory; it's absent
-# for a kind with no type folders. `type_field` is the front-matter field
+# for a kind with no type folders. `type-field` is the front-matter field
 # that holds the type.
 #
-# A directory's `data_files` lists name patterns (with * wildcards) of the
+# A directory's `data-files` lists name patterns (with * wildcards) of the
 # non-artefact files its owner keeps at the top of the directory (spec
-# repository.md, "Data files"). Added in 1.1.
+# repository.md, "Data files").
 
-version: "1.1"
+version: "2.0"
 
 plugins:
   needs:
@@ -46,7 +46,7 @@ directories:
       requirement:
         subdirectory: .
         status: agreed
-        type_field: type
+        type-field: type
         types:
           FR: functional
           UR: usability
@@ -77,7 +77,7 @@ directories:
       acd:
         subdirectory: .
         status: agreed
-        type_field: type
+        type-field: type
         types:
           ASM: assumption
           CON: constraint
@@ -104,7 +104,7 @@ directories:
       risk:
         subdirectory: .
         status: agreed
-        type_field: category
+        type-field: category
         types:
           TECH: technical
           INTG: integration
@@ -138,7 +138,7 @@ directories:
     owner: cerberus
     status: agreed
     # The facts and profile for the solution are data files, not kinds (1.1).
-    data_files: ["*.facts.json", "*.profile.json"]
+    data-files: ["*.facts.json", "*.profile.json"]
     kinds:
       # Cerberus settles the code and fields for threat (THR proposed).
       control:
@@ -181,7 +181,7 @@ directories:
     # short narrative of purpose and context: a data file, not an artefact.
     owner: sullivan
     status: agreed
-    data_files: ["overview.md"]
+    data-files: ["overview.md"]
     kinds:
       goal:
         subdirectory: goals
@@ -231,7 +231,7 @@ directories:
 
 # Directories under discussion, not committed. Plugins must not create them
 # from the register; a project may still register them itself.
-not_committed:
+not-committed:
   - continuity-recovery
   - operations
   - retirement
@@ -239,5 +239,5 @@ not_committed:
 # Codes that two kinds share. A reference across kinds is always qualified
 # (risk/SEC-0001), so a shared code is unambiguous. A new code should avoid
 # every code here.
-shared_codes:
+shared-codes:
   SEC: [requirement, risk]

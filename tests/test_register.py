@@ -32,14 +32,14 @@ class RegisterTest(unittest.TestCase):
         self.register = load_register()
 
     def test_version(self):
-        self.assertEqual(self.register["version"], "1.1")
+        self.assertEqual(self.register["version"], "2.0")
         with open(os.path.join(REPO_ROOT, "README.md"), encoding="utf-8") as f:
-            self.assertIn("**Version 1.1.**", f.read())
+            self.assertIn("**Version 2.0, draft.**", f.read())
 
     def test_data_files_are_name_patterns_in_owned_directories(self):
         found = False
         for dname, directory in self.register["directories"].items():
-            patterns = directory.get("data_files")
+            patterns = directory.get("data-files")
             if patterns is None:
                 continue
             found = True
@@ -57,6 +57,20 @@ class RegisterTest(unittest.TestCase):
 
     def test_agreed_names_are_all_present(self):
         self.assertLessEqual(AGREED_NAMES, set(self.register["directories"]))
+
+    def test_keys_are_kebab_case(self):
+        """D11, D24: every key the spec defines is kebab-case. ID codes are values used as keys."""
+        def keys(node, path):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if path[-1:] not in (["types"], ["folders"], ["shared-codes"]):
+                        yield path + [key]
+                    yield from keys(value, path + [str(key)])
+            elif isinstance(node, list):
+                for item in node:
+                    yield from keys(item, path)
+        for path in keys(self.register, []):
+            self.assertRegex(str(path[-1]), NAME_RE, "/".join(map(str, path)))
 
     def test_names(self):
         names = list(self.register["directories"]) + list(self.register["plugins"])
@@ -114,13 +128,13 @@ class RegisterTest(unittest.TestCase):
                 code_kinds.setdefault(code, []).append(kname)
             if "folders" in kind:
                 self.assertEqual(set(kind["folders"]), set(types), kname)
-                self.assertIn("type_field", kind, kname)
+                self.assertIn("type-field", kind, kname)
         shared = {c: sorted(k) for c, k in code_kinds.items() if len(k) > 1}
-        self.assertEqual(shared, {c: sorted(k) for c, k in self.register["shared_codes"].items()})
+        self.assertEqual(shared, {c: sorted(k) for c, k in self.register["shared-codes"].items()})
         self.assertNotIn("REQ", code_kinds)
 
     def test_not_committed_directories_are_not_registered(self):
-        for name in self.register["not_committed"]:
+        for name in self.register["not-committed"]:
             self.assertNotIn(name, self.register["directories"])
 
     def test_register_page_lists_every_directory(self):
@@ -133,7 +147,7 @@ class RegisterTest(unittest.TestCase):
 
     def test_register_as_a_project_file_is_valid(self):
         """What init would write from the register passes the project-file schema."""
-        doc = {"version": self.register["version"], "project_id": "7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13",
+        doc = {"version": self.register["version"], "project-id": "7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13",
                "directories": {n: {"path": n, "owner": d["owner"],
                                    "kinds": {k: v["subdirectory"] for k, v in d["kinds"].items()}}
                                for n, d in self.register["directories"].items()}}

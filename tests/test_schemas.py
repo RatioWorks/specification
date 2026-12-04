@@ -7,6 +7,7 @@ import jsonschema
 from helpers import load_schema
 
 UUID = "7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13"
+BASE = {"version": "2.0", "project-id": UUID}
 
 
 def validator(name):
@@ -26,60 +27,67 @@ class ProjectFileSchemaTest(unittest.TestCase):
     def bad(self, doc):
         self.assertFalse(self.v.is_valid(doc), f"{doc!r} should be invalid")
 
-    def test_project_id_alone_is_valid(self):
-        self.ok({"project_id": UUID})
-        self.ok({"project_id": UUID.upper()})
+    def test_version_and_project_id_alone_are_valid(self):
+        self.ok(BASE)
+        self.ok({**BASE, "project-id": UUID.upper()})
 
     def test_project_id_is_required_and_canonical(self):
-        self.bad({})
-        self.bad({"project_id": UUID[:-1]})
-        self.bad({"project_id": UUID + "\n"})
-        self.bad({"project_id": " " + UUID})
-        self.bad({"project_id": UUID.replace("-", "")})
+        self.bad({"version": "2.0"})
+        self.bad({**BASE, "project-id": UUID[:-1]})
+        self.bad({**BASE, "project-id": UUID + "\n"})
+        self.bad({**BASE, "project-id": " " + UUID})
+        self.bad({**BASE, "project-id": UUID.replace("-", "")})
+
+    def test_the_1x_key_is_not_the_2x_key(self):
+        self.bad({"version": "2.0", "project_id": UUID})
 
     def test_unknown_keys_are_allowed(self):
-        self.ok({"project_id": UUID, "added_in_1_1": {"anything": True}})
-        self.ok({"project_id": UUID, "directories": {"requirements": {"path": "reqs", "colour": "blue"}}})
+        self.ok({**BASE, "added-in-2-1": {"anything": True}})
+        self.ok({**BASE, "directories": {"requirements": {"path": "reqs", "colour": "blue"}}})
 
     def test_version(self):
-        self.ok({"project_id": UUID, "version": "1.0"})
-        self.ok({"project_id": UUID, "version": "2.13"})
-        self.bad({"project_id": UUID, "version": 1.0})
-        self.bad({"project_id": UUID, "version": "1"})
-        self.bad({"project_id": UUID, "version": "1.0.0"})
+        self.ok({**BASE, "version": "2.13"})
+        self.bad({"project-id": UUID})
+        for bad in (2.0, "2", "2.0.0", "1.1", "1.0", "3.0"):
+            self.bad({**BASE, "version": bad})
+
+    def test_assessments(self):
+        self.ok({**BASE, "assessments": {"risk/risk": "generic-5x5"}})
+        self.bad({**BASE, "assessments": {"risk": "generic-5x5"}})
+        self.bad({**BASE, "assessments": {"risk/risk": "Generic 5x5"}})
 
     def test_data_files(self):
-        self.ok({"project_id": UUID, "directories": {"security": {"data_files": ["*.facts.json"]}}})
-        self.bad({"project_id": UUID, "directories": {"security": {"data_files": ["facts/*.json"]}}})
-        self.bad({"project_id": UUID, "directories": {"security": {"data_files": "*.facts.json"}}})
+        self.ok({**BASE, "directories": {"security": {"data-files": ["*.facts.json"]}}})
+        self.bad({**BASE, "directories": {"security": {"data-files": ["facts/*.json"]}}})
+        self.bad({**BASE, "directories": {"security": {"data-files": "*.facts.json"}}})
 
     def test_paths(self):
         for good in (".", "docs", "docs/architecture", "a.b", "..x"):
-            self.ok({"project_id": UUID, "base": good})
+            self.ok({**BASE, "base": good})
         for bad in ("", "/srv", "../x", "docs/..", "a/../b", "docs/", "C:/x", "a\\b", "a\nb", "docs\n"):
-            self.bad({"project_id": UUID, "base": bad})
+            self.bad({**BASE, "base": bad})
 
     def test_names(self):
-        self.ok({"project_id": UUID, "directories": {"interface-specifications": {}}})
+        self.ok({**BASE, "directories": {"interface-specifications": {}}})
         for bad in ("Requirements", "architecture_decisions", "-x", "x-", "x--y", "1x", "x\n"):
-            self.bad({"project_id": UUID, "directories": {bad: {}}})
+            self.bad({**BASE, "directories": {bad: {}}})
 
     def test_directory_kinds(self):
-        self.ok({"project_id": UUID, "directories": {"security": {
+        self.ok({**BASE, "directories": {"security": {
             "owner": "cerberus", "kinds": {"control": "controls", "threat": "threats"}}}})
-        self.ok({"project_id": UUID, "directories": {"costs": {"owner": None, "kinds": {}}}})
-        self.bad({"project_id": UUID, "directories": {"security": {"kinds": {"control": "a/b"}}}})
-        self.bad({"project_id": UUID, "directories": {"security": {"kinds": {"control": ".."}}}})
+        self.ok({**BASE, "directories": {"costs": {"owner": None, "kinds": {}}}})
+        self.bad({**BASE, "directories": {"security": {"kinds": {"control": "a/b"}}}})
+        self.bad({**BASE, "directories": {"security": {"kinds": {"control": ".."}}}})
 
     def test_overrides_cannot_set_paths_counters_or_id(self):
-        self.ok({"project_id": UUID, "overrides": {"chesterton": {"architect": "J"}}})
-        for key in ("project_id", "id_counters", "output_dir", "acd_output_dir"):
-            self.bad({"project_id": UUID, "overrides": {"needs": {key: "x"}}})
+        self.ok({**BASE, "overrides": {"chesterton": {"architect": "J"}}})
+        for key in ("project-id", "id-counters", "output-dir", "acd-output-dir"):
+            self.bad({**BASE, "overrides": {"needs": {key: "x"}}})
 
     def test_plugin_kinds_are_paths(self):
-        self.ok({"project_id": UUID, "plugins": {"cerberus": {
+        self.ok({**BASE, "plugins": {"cerberus": {
             "version": "0.3.0", "kinds": {"control": "security/controls"}}}})
-        self.bad({"project_id": UUID, "plugins": {"cerberus": {"kinds": {"control": "/security"}}}})
+        self.bad({**BASE, "plugins": {"cerberus": {"kinds": {"control": "/security"}}}})
 
 
 class RequestHeaderSchemaTest(unittest.TestCase):

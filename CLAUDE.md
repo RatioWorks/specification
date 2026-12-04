@@ -25,7 +25,9 @@ uv run --no-project --with pyyaml --with jsonschema python3 -m unittest discover
 
 ## Where things are now
 
-**This repository is in force: version 1.1**, moved from `~/Development/Aurecon/sullivan/spec/` and `sullivan/examples/` (D22, step 1). Sullivan's `spec/` is replaced by a pointer here (RAT-257). Version 2.0 is drafted here next (D22, step 2).
+**Version 1.1 is in force, at the `v1.1` tag** (D23). It was moved from `~/Development/Aurecon/sullivan/spec/` and `sullivan/examples/` (D22, step 1), and Sullivan's `spec/` is replaced by a pointer here (RAT-257).
+
+**`main` is the 2.0 draft** (D22, step 2). It isn't in force until it's released. Each change keeps it consistent with itself: a page changes together with the data, schemas, examples and checks it affects.
 
 Related material:
 - Peer plugins: `~/Development/Aurecon/<plugin>/`. Needs Must (`needs`) is the reference implementation of the current spec.

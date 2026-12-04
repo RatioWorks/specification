@@ -38,8 +38,8 @@ class ProjectFileExamplesTest(unittest.TestCase):
                 doc = load_yaml(example(name, PROJECT_FILE))
                 self.assertEqual(errors(PROJECT_SCHEMA, doc), [])
 
-    def test_minimal_holds_only_the_project_id(self):
-        self.assertEqual(list(load_yaml(example("minimal", PROJECT_FILE))), ["project_id"])
+    def test_minimal_holds_only_the_version_and_project_id(self):
+        self.assertEqual(list(load_yaml(example("minimal", PROJECT_FILE))), ["version", "project-id"])
 
     def test_full_writes_out_the_whole_register(self):
         register = load_register()
@@ -80,12 +80,15 @@ class ProjectFileExamplesTest(unittest.TestCase):
         for config in LEGACY_CONFIGS:
             with self.subTest(config):
                 doc = load_yaml(example("overrides", config))
-                for key in ("project_id", "output_dir", "acd_output_dir"):
+                for key in ("project-id", "output-dir", "acd-output-dir",
+                            "project_id", "output_dir", "acd_output_dir"):
                     self.assertNotIn(key, doc)
-                self.assertIn("id_counters", doc)
+                self.assertIn("id-counters", doc)
+                for key in doc:
+                    self.assertNotIn("_", key, "2.0 plugin configs use kebab-case keys (D24)")
 
     def test_no_example_project_file_reuses_another_projects_id(self):
-        ids = [load_yaml(example(n, PROJECT_FILE))["project_id"] for n in ("minimal", "full", "overrides")]
+        ids = [load_yaml(example(n, PROJECT_FILE))["project-id"] for n in ("minimal", "full", "overrides")]
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_invalid_examples_fail(self):
@@ -105,10 +108,10 @@ class DriftExampleTest(unittest.TestCase):
     def test_expected_outcome_matches_the_configs(self):
         expected = load_yaml(example("drift", "expected.yml"))
         found = {c: load_yaml(example("drift", c))["project_id"] for c in LEGACY_CONFIGS}
-        self.assertEqual(expected["project_ids_found"], found)
-        self.assertEqual(expected["project_file"], "absent")
-        self.assertEqual(expected["sullivan_init"]["on_write"], "stop")
-        self.assertFalse(expected["sullivan_init"]["creates_project_file"])
+        self.assertEqual(expected["project-ids-found"], found)
+        self.assertEqual(expected["project-file"], "absent")
+        self.assertEqual(expected["sullivan-init"]["on-write"], "stop")
+        self.assertFalse(expected["sullivan-init"]["creates-project-file"])
 
     def test_each_plugin_checks_only_its_own_config(self):
         plugins = load_yaml(example("drift", "expected.yml"))["plugins"]
@@ -117,7 +120,7 @@ class DriftExampleTest(unittest.TestCase):
             with self.subTest(name):
                 own = plugin["reads"] and load_yaml(example("drift", plugin["reads"])).get("project_id")
                 self.assertEqual(plugin["finds"], own or None)
-                self.assertEqual(plugin["on_write"], "stop" if own else "create")
+                self.assertEqual(plugin["on-write"], "stop" if own else "create")
 
 
 class OnlySullivanReadsOlderConfigsTest(unittest.TestCase):
@@ -152,7 +155,7 @@ class RequestExamplesTest(unittest.TestCase):
     def test_valid_requests(self):
         register = load_register()
         domains = kind_domains(register)
-        project_id = load_yaml(example("full", PROJECT_FILE))["project_id"]
+        project_id = load_yaml(example("full", PROJECT_FILE))["project-id"]
         paths = files_under(example("full", "working"), ".md")
         self.assertEqual(len(paths), 3)
         statuses = set()

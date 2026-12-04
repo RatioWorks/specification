@@ -1,8 +1,8 @@
-# After migration: no project_id, no output_dir or acd_output_dir.
-project_name: Reporting Platform
+# After migration: no project-id, no output-dir or acd-output-dir.
+project-name: Reporting Platform
 architect: Jane Citizen
-plugin_version: 0.2.0
-id_counters:
+plugin-version: 0.2.0
+id-counters:
   FR: 12
   UR: 0
   RR: 3
