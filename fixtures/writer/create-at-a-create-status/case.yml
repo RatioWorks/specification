@@ -34,5 +34,5 @@ input:
     outcome: Cold storage.
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []
