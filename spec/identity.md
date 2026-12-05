@@ -2,7 +2,7 @@
 
 Every artefact carries its identity in its front matter: a human ID for people, a `uid` for graphs, the project it belongs to, and its kind. This page says how they're written, how IDs are allocated, how an artefact is copied, and how one artefact refers to another.
 
-Needs Must built this mechanism first, in *Document ID mechanism: uid, project-id and scanned human IDs*, and the family adopted it. There's no shared library: each implementation, Python or TypeScript, implements it itself, and tests it against the spec's fixtures (`ids/`, `resolve/`).
+Needs Must built this mechanism first, in *Document ID mechanism: uid, project-id and scanned human IDs*, and the family adopted it. The Python plugins share one implementation of it, in the core library Sullivan owns and the peers vendor. The Workbench implements it itself, in TypeScript. Both are tested against the spec's fixtures (`ids/`, `resolve/`) ([conformance.md](conformance.md#testing-in-parts)).
 
 ## Identity fields
 

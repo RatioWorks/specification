@@ -30,7 +30,7 @@ uv run --no-project --with pyyaml --with jsonschema python3 -m unittest discover
 **`main` is the 2.0 draft** (D22, step 2). It isn't in force until it's released. Each change keeps it consistent with itself: a page changes together with the data, schemas, examples and checks it affects.
 
 Related material:
-- Peer plugins: `~/Development/Aurecon/<plugin>/`. Needs Must (`needs`) is the reference implementation of the current spec.
+- Peer plugins: `~/Development/Aurecon/<plugin>/`. There's no reference implementation (D37). Sullivan owns the core library the Python plugins vendor, and each owner implements and tests its own kinds.
 - Workbench architecture: `~/Development/Ratioworks/workbench/docs/architecture/workbench-architecture.md`
 - The Workbench's artefact-model proposal, the starting point for this work: `~/Development/Ratioworks/workbench/docs/specs/sullivan-spec-artefact-model.md`. It isn't normative. Where it conflicts with the decisions log, the log wins.
 

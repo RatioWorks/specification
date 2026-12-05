@@ -1247,8 +1247,54 @@ Writing `fixtures/` settled these, beside D10, D28 and D33.
 - **Every writer:** refuse a create at a status outside `starting-status` and `create-statuses` with `disallowed-transition`. Keep a `date-offset` to the month's last day, and accept `created` and `updated` as its start. Resolve another project's reference to nothing, without an issue. Accept a reference and a placeholder together on `link`. Report each dropped link field on `copy`.
 - **Every implementation:** vendor `fixtures/` at its pin, with a runner that reports pending cases (D10).
 
+## 2026-12-05
+
+### D37. The core library, kind owners, and testing the spec in parts (RAT-296)
+
+**This replaces "the reference implementation"** in D18, D22 and D36. Those decisions gave one plugin three jobs: Needs Must showed how to build a plugin, it produced the expected outputs, and 2.0 was released when it passed its fixtures. That stopped working once the spec defined every kind. The implementations are spread across the plugins, and Needs Must implements only requirements and ACDs. So it couldn't produce the 10 outputs for ADRs, risks and the sample repo (RAT-283), and it skipped `check-scheme` because it has no assessments. No one plugin can produce every output.
+
+**Three roles, held separately:**
+
+- **The specification defines what's correct.** An expected output is part of the specification once a person has reviewed it, whichever implementation produced it first. That's already true after review (D18). This makes it the only source of correctness: no implementation's behaviour is correct just because it's the reference.
+- **Sullivan owns the core library.** This is the code the Python plugins share: the writer operations, reading definitions and schemes, serialisation and targeted edits, resolving references, the graph, the project file, and checking request files. It names no plugin and no kind. It reads each kind from its definition, as data. Each peer vendors it, pinned, with a test that fails if the copy doesn't match its pin, as it does the specification (D10). Changes to it are made in Sullivan, never in a peer's copy.
+- **Each owner implements its kinds, and tests them.** An owner's writer is a thin layer over the library. It runs the fixtures for its own kinds through that writer. In its own tests, it covers what it does beyond its definition: its older forms (D11), how it handles the requests it receives, and anything it derives that no definition describes.
+
+**Why Sullivan.** The spec holds no code (D9), so the library needs a home in some plugin. Sullivan owns no domain of its own beyond the statement of intent, and it already owns the shared things: the project file, `init`, the move to 2.0 (D22, D24) and `.schemes.yml` (D21, D27). The library starts as a copy of Needs Must's, made neutral, and Needs Must then vendors it back.
+
+**The spec is tested in parts, and that's accepted.** Under the multi-plugin architecture, no single run proves the whole specification:
+
+- **The core library runs every fixture,** for every kind, with the kinds' definitions as data. A case about requirements tests `create`, with `kinds/requirement/1.yml` as its input, and needs no plugin's code. That covers almost every case.
+- **Each owner runs the cases about its own kinds** through its own writer. This shows that its layer over the library doesn't change what the library does.
+- **Behaviour across plugins is tested as rules,** in the library: owner-only fields, another writer allocating against the owner's counter, link targets. Whether the plugins fit together in practice is checked by the sample repository: every owner's check script must pass over it.
+
+To make this work, **each case names the kinds it's about**, in a `kinds` key in `case.yml`. A case with no `kinds` tests only the core. **Every kind has cases of its own**, for each operation that applies to it. That's RAT-297. A directory split (`core/`, `kinds/<kind>/`) was considered and rejected. The core library runs every case, so a split would either duplicate the kind cases or hide them from the core.
+
+**Two releases, separately:**
+
+- **A version of the specification is released when the core library passes every fixture, with none pending.** The library's runner produces the outputs that are still pending, and a person reviews them. This replaces D22's "when Needs Must passes its fixtures", and the release check in D36.
+- **A plugin conforms to a version when it passes the cases for its own kinds,** on a library that implements that version. It says which library version it passed with. Releasing the spec doesn't wait on every peer.
+
+**Showing how to build a plugin.** There's no reference implementation. Sullivan's writer for goals, quality goals and stakeholders is the worked example of a kind built on the library. Those kinds don't use types, derived values, assessments, `copy` or requests. For each of those, the fixtures and the library's documentation are the reference, and they point to a peer that uses it.
+
+**The Workbench** is in TypeScript and can't vendor a Python library. It implements the core itself and runs every fixture, as the core library does. That keeps D9's test: an implementation in another language is built from the prose, the data and the fixtures alone.
+
+**What testing in parts doesn't catch:**
+
+- **Peers pinned to different library versions** can disagree. Each library version says which version of the specification it implements, and a plugin's conformance names the library version it passed with.
+- **What a plugin does that the library doesn't see,** such as a skill that edits files by hand, is outside every fixture. It's the owner's to test.
+- **A kind with no plugin yet** (Armageddon's, Ludgate's) is covered by the core library through its definition. Only its owner's own behaviour waits.
+
+**What changes here:** `spec/conformance.md` (where expected outputs come from, which cases a runner chooses, and what releases a version), `README.md` (what releases 2.0), `spec/identity.md` (one shared library for the Python plugins, where it said there was none), `CLAUDE.md` (Needs Must is no longer the reference implementation), `schemas/case.schema.json` (`kinds`, RAT-297), and the change log's 2.0 row.
+
+**What the peers must change:**
+
+- **Sullivan:** take ownership of the core library (RAT-285), make it neutral, and release it for the peers to vendor. Run every fixture with its runner, and produce the outputs still pending, for review (RAT-283). Its intent writer is the worked example for the other peers (RAT-267).
+- **Needs Must:** vendor the core library back from Sullivan, pinned (RAT-295). Keep its older forms and its request handling in its own scripts. It's no longer the reference implementation (RAT-263).
+- **Chesterton, Whiskey Tango, Cerberus, Ludgate, Armageddon and Soap Dispenser:** in their 2.0 issues, vendor the core library from Sullivan, rather than building one. Run the cases for their own kinds.
+- **The Workbench:** implement the core in TypeScript, and run every fixture (RAT-268).
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
 
-None. Every topic from the reconciliation is settled (D11–D36). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
+None. Every topic from the reconciliation is settled (D11–D37). The work that follows is tracked under the two milestones in P-RAT-14, and in each peer's project.
