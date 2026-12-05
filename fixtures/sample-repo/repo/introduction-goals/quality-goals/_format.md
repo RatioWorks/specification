@@ -54,6 +54,7 @@ fields:
     title: Priority
     description: Its rank among the quality goals, 1 the highest. arc42 asks for the top three, five at most.
     minimum: 1
+    maximum: 5
     manual-review: true
   source:
     type: string
