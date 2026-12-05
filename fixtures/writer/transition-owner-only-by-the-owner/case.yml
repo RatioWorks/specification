@@ -22,5 +22,5 @@ input:
   status: accepted
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []
