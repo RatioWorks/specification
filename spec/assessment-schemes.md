@@ -149,9 +149,10 @@ Schemes use the operations catalogue ([definitions.md](definitions.md#derived-va
 
 - **`schemes`**, in the envelope, records each assessment's scheme and version: `schemes: {risk: generic-5x5@1}`. It's present only on kinds that have assessments.
 - **The assessment's fields are flat keys**, named by stage, so their shape is the same under every scheme.
+- **Their order in the file:** after the kind's own fields, one assessment after another in the order the definition declares them. Within an assessment, stage by stage: the factors in the order the stage's `assess` lists them, then the output, then the tier. A factor assessed per category has its categories first, in the order `per-category` lists them, then the factor itself. The example above is in this order.
 - **The current assessment lives on the artefact,** and git keeps the history.
 
-**An artefact is checked against its kind and its recorded scheme version together.** The fields an assessment adds come from the scheme. A stored output or tier that disagrees with what the recorded scheme computes is reported (`stored-value-mismatch`), and is checked against that scheme, never the newest one, so nothing is quietly re-rated. A scheme version the project's `.schemes.yml` doesn't hold is an error (`unknown-scheme`), and the fields that assessment adds aren't checked.
+**An artefact is checked against its kind and its recorded scheme version together.** The fields an assessment adds come from the scheme. A stored output or tier that disagrees with what the recorded scheme computes is reported (`stored-value-mismatch`), and is checked against that scheme, never the newest one, so nothing is quietly re-rated. An artefact that records no scheme for one of its kind's assessments, or a scheme version the project's `.schemes.yml` doesn't hold, is an error (`unknown-scheme`), and the fields that assessment adds aren't checked.
 
 **What a kind requires.** Every scheme used for an assessment must provide the factor and output IDs the kind's definition requires, so they're stable keys across schemes. For risk, they're `likelihood`, `impact` and `rating`. A scheme may add factors, stages and annotations. The keys of a kind's assessments must not clash with each other, with the kind's own fields, or with the envelope.
 
