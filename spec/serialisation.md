@@ -72,7 +72,7 @@ A new file **should** be written in this form, PyYAML's own style:
 - **No line folding:** a long string stays on one line, however long.
 - **UTF-8, LF line endings,** and a trailing newline.
 - **One blank line** after the closing `---`, then the top heading.
-- **Keys in order:** `provenance`, the identity fields (`id`, `uid`, `project-id`, `derived-from`), `kind`, `created`, `updated`, `updated-by`, `schemes`, then the kind's fields in the order its definition declares them. Keys the writer doesn't recognise keep their place.
+- **Keys in order:** `provenance`, the identity fields (`id`, `uid`, `project-id`, `derived-from`), `kind`, `created`, `updated`, `updated-by`, `schemes`, then the kind's fields in the order its definition declares them, then the fields its assessments add, in the order [assessment-schemes.md](assessment-schemes.md#what-an-artefact-holds) gives. Keys the writer doesn't recognise keep their place.
 - **Empty optional fields are left out,** unless the kind's definition says otherwise.
 
 Byte-identical output isn't required beyond the `serialise/` fixtures: a writer that differs elsewhere still conforms, as long as it parses the same (level 1).

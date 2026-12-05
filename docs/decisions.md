@@ -774,6 +774,11 @@ assessments:
 
 **Stored values.** Outputs and tiers are stored derived values, derived from the artefact's own fields (D15). Any write recomputes them when their inputs change. A mismatch is checked against the scheme the artefact records, never the newest one, so nothing is quietly re-rated.
 
+**Settled while building the core library's schemes (RAT-299):**
+
+- **Where an assessment's fields go in the file.** After the kind's own fields: stage by stage, the factors in the order the stage lists them, then the output, then the tier. A factor assessed per category has its categories first, then the factor itself, as inputs come before what's derived from them. The `valid-risk` fixture was already in this order.
+- **An artefact that records no scheme for an assessment** is `unknown-scheme`, as one that records a version `.schemes.yml` doesn't hold. Its assessment's fields can't be checked either way.
+
 **The operations.**
 
 - `lookup` takes any number of keys, for ASIL and the AIAG Action Priority table. A lookup table is nested maps in the order of its keys, and must cover every combination.

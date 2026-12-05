@@ -261,7 +261,7 @@ issues:
   unknown-scheme:
     level: error
     page: assessment-schemes.md
-    summary: The artefact records a scheme version that .schemes.yml doesn't hold.
+    summary: The artefact records no scheme for one of its kind's assessments, or a scheme version that .schemes.yml doesn't hold.
   unused-scheme-version:
     level: info
     page: assessment-schemes.md
