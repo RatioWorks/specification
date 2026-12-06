@@ -55,7 +55,7 @@ The other keys the spec defines (`provenance`, `created`, `updated`, `updated-by
 ### `project-id`
 
 - Read from `project-id` in `.project.yml`, and stamped on every artefact as `project-id`.
-- Created by the first plugin to run ([project-file.md](project-file.md#creating-the-project-file)), unless its own config still holds a `project_id` from before the project file existed: then it stops and the architect migrates by hand. A plugin reads only its own config, never another plugin's, and never adopts a project ID from one. Only Sullivan reads older plugin configs, to report their IDs during migration ([project-file.md](project-file.md#only-sullivan-reads-older-plugin-configs)).
+- Created by the first plugin to run ([project-file.md](project-file.md#creating-the-project-file)), unless its own config still holds a `project_id` from before the project file existed: then it stops and the architect migrates by hand. A plugin reads only its own config, never another plugin's, and never adopts a project ID from one. Only Sullivan reads older plugin configs, to report their IDs during migration and before it creates a project file ([project-file.md](project-file.md#only-sullivan-reads-older-plugin-configs)).
 - A value that's present but malformed is an error and is never replaced.
 - Never copy a project's `.project.yml` into another project.
 

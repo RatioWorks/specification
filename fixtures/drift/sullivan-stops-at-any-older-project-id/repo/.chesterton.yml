@@ -1,0 +1,6 @@
+# Chesterton ran first and generated the project ID.
+project_id: ce0c6039-d9eb-4a73-97c8-a25a1a72976e
+output_dir: adrs
+plugin_version: 0.1.0
+id_counters:
+  ADR: 3

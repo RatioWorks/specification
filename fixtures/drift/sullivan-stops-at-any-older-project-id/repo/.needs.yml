@@ -1,0 +1,10 @@
+# Needs Must ran second. It adopts a project ID only from .cerberus.yml or
+# .risks.yml, so it didn't see Chesterton's and generated a new one.
+project_id: c9f5f281-0563-44d0-98e5-3cb72fd02776
+output_dir: requirements
+acd_output_dir: acds
+plugin_version: 0.1.0
+id_counters:
+  FR: 4
+  SEC: 1
+  ASM: 2

@@ -1324,6 +1324,26 @@ To make this work, **each case names the kinds it's about**, in a `kinds` key in
 - **Sullivan:** the core library's test that two assessments clash becomes a test that they're `definition-schema`.
 - **Everyone else:** nothing. No kind takes two assessments.
 
+### D39. Sullivan's writers check the older configs before creating a project file (RAT-286)
+
+**This extends D24's "only Sullivan reads older plugin configs" from `sullivan init` to Sullivan's writers.** A plugin that finds no project file creates one, after checking its own config for a `project_id`. Sullivan's own config has never held one. So a Sullivan writer that ran first on an existing project would always create a new ID, even though Sullivan is the one plugin allowed to see the IDs its peers left behind.
+
+**Before it creates a project file, a Sullivan writer checks `.needs.yml`, `.chesterton.yml`, `.cerberus.yml` and `.risks.yml`, as `sullivan init` does.** If any holds a `project_id`, it stops with `project-id-in-config`, reports every ID it found, writes nothing, and points the architect to `sullivan init`. It never adopts an ID from them. Mapping existing output folders to path overrides stays `sullivan init`'s job.
+
+**Nothing changes for the peers.** Each still reads only its own config, and the list of older configs is still closed. The trade-off stays for a peer that runs first. It closes for Sullivan.
+
+**Alternatives considered:**
+
+- **Create the file after checking only `.sullivan.yml`,** as any peer does. That's simpler, but Sullivan would then create a second ID in exactly the case it already knows how to catch.
+- **Refuse to write without a project file,** and point to `sullivan init`, as Sullivan's 1.1 writers did. That's stricter than the page, which says the first plugin to run creates the file.
+
+**What changes here:** `spec/project-file.md` (step 1 and "Only Sullivan reads older plugin configs"), `spec/identity.md`, `project-id-in-config`'s summary in `issues.yml`, `fixtures/drift/README.md`, a new fixture `drift/sullivan-stops-at-any-older-project-id`, the drift check in `tests/`, and the change log's 2.0 row.
+
+**What the peers must change:**
+
+- **Sullivan:** its writers check the older configs before creating a project file (RAT-286). The core library's `Plugin` takes the older configs to check, and only Sullivan passes them.
+- **Everyone else:** nothing.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
