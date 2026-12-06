@@ -370,7 +370,7 @@ A field's `default` is a constant, or an operation from the catalogue. **It's ap
 
 ## Assessments
 
-A kind may take one or more **assessments**, each rated under an assessment scheme that the project chooses. The definition says what each one requires of any scheme used for it:
+A kind may take one **assessment**, rated under an assessment scheme that the project chooses. The definition says what it requires of any scheme used for it:
 
 ```yaml
 assessments:
@@ -381,7 +381,9 @@ assessments:
       first-stage: inherent
 ```
 
-The fields an assessment adds come from the scheme, not the kind, and an artefact records the scheme and version it was assessed under in `schemes`. Their keys must not clash with each other, with the kind's own fields, or with the envelope. Schemes, and how an artefact is checked against its kind and its scheme together, are on [assessment-schemes.md](assessment-schemes.md).
+The fields an assessment adds come from the scheme, not the kind, and an artefact records the scheme and version it was assessed under in `schemes`. Their keys must not clash with the kind's own fields or with the envelope.
+
+**At most one assessment per kind.** Its first stage's keys have no prefix (`likelihood`, `rating`, `tier`), so a second assessment's keys would clash with them. The assessment keeps those bare keys. If a kind ever needs a second assessment, a later version may let it declare a prefix for its keys, which changes nothing already stored (D38). Schemes, and how an artefact is checked against its kind and its scheme together, are on [assessment-schemes.md](assessment-schemes.md).
 
 ## The change log
 
@@ -403,7 +405,7 @@ A definition may opt in with `change-log: true`. Then every artefact of the kind
 | An operation's arguments fit it, as in [derived values](#derived-values). A value from `count` or `via` isn't `stored` | `invalid-operation` |
 | Derived values don't read each other in a loop | `derived-loop` |
 | A `lookup` table covers every combination of its keys' values | `incomplete-table` |
-| The fields an assessment adds don't clash with the kind's own fields, with the envelope, or with another assessment's | `key-clash` |
+| The fields an assessment adds don't clash with the kind's own fields or with the envelope | `key-clash` |
 
 A definition is checked against the meta-schema first, because only a valid shape can be checked further. The `definitions/` fixtures hold valid definitions, and an invalid one for each rule.
 

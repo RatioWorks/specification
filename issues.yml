@@ -162,7 +162,7 @@ issues:
   key-clash:
     level: error
     page: definitions.md
-    summary: A field an assessment adds clashes with the kind's own fields, the envelope or another assessment.
+    summary: A field an assessment adds clashes with the kind's own fields or the envelope.
 
   # Definition versions (versions.md)
 

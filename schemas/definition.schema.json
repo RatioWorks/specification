@@ -52,8 +52,10 @@
     },
     "lifecycle": {"$ref": "#/$defs/lifecycle"},
     "assessments": {
+      "description": "At most one assessment per kind, whose first stage keeps its keys unprefixed (D38).",
       "type": "object",
       "minProperties": 1,
+      "maxProperties": 1,
       "propertyNames": {"$ref": "#/$defs/name"},
       "additionalProperties": {"$ref": "#/$defs/assessment"}
     },
