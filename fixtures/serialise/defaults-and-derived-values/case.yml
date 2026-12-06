@@ -35,5 +35,5 @@ input:
     - requirement/FR-0001
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []

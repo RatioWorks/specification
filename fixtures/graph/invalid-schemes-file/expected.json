@@ -1,0 +1,136 @@
+{
+  "spec-version": "2.0",
+  "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+  "nodes": [
+    {
+      "key": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "node": "artefact",
+      "uid": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "kind": "requirement",
+      "id": "FR-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "requirements/functional/FR-0001-reconcile-bank-accounts-automatically.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "FR-0001",
+        "uid": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "requirement",
+        "created": "2026-12-02",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "needs",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1000"
+        },
+        "title": "Reconcile bank accounts automatically",
+        "type": "functional",
+        "status": "approved",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "priority": "must",
+        "source": "requirements workshop, 2 Dec 2026",
+        "verification-method": "test"
+      },
+      "body": {
+        "statement": "The platform reconciles each bank account against the general ledger every day of the close, and lists every unmatched item.",
+        "rationale": "Manual bank reconciliations take three of the eight days of the close.",
+        "acceptance-criteria": "- Every account is reconciled by 9 am on each close day.\n- Each unmatched item shows its amount, date and the ledger it's missing from.",
+        "assumptions": "Bank feeds arrive daily (acd/ASM-0001).",
+        "open-questions": ""
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
+      "node": "artefact",
+      "uid": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
+      "kind": "risk",
+      "id": "TECH-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "risks/technical/TECH-0001-a-bank-feed-outage-delays-the-close.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "whiskey-tango v0.3.0",
+          "definition": "risk@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-04-1000",
+          "source": "risk workshop, 4 Dec 2026"
+        },
+        "id": "TECH-0001",
+        "uid": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "risk",
+        "created": "2026-12-04",
+        "schemes": {
+          "risk": "generic-5x5@1"
+        },
+        "title": "A bank feed outage delays the close",
+        "category": "TECH",
+        "status": "open",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "source": "risk workshop, 4 Dec 2026",
+        "treatment": "reduce",
+        "review-date": "2027-03-04",
+        "requirements": [
+          "requirement/FR-0001"
+        ],
+        "likelihood": 3,
+        "impact": 4,
+        "confidence": "medium",
+        "rating": "high",
+        "tier": 4,
+        "residual-likelihood": 2,
+        "residual-control-effectiveness": 3,
+        "residual-rating": "medium",
+        "residual-tier": 2
+      },
+      "body": {
+        "description": "If Treasury's feed service is down on a close day, bank reconciliations can't run, and the close slips by a day or more.",
+        "treatment-plan": "Agree a fallback with Treasury: statements uploaded by hand when the feed is late.",
+        "residual-risk": "With the fallback, a late feed costs hours, not days.",
+        "triggers": "No feed by 6 am on a close day.",
+        "assumptions": "",
+        "open-questions": ""
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
+      "relationship": "threatened-by",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "threatens",
+      "origin": "declared",
+      "layer": "artefact"
+    }
+  ],
+  "issues": [
+    {
+      "code": "invalid-schemes-file",
+      "level": "error",
+      "paths": [
+        ".schemes.yml"
+      ]
+    }
+  ]
+}

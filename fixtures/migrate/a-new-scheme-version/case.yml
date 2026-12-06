@@ -17,7 +17,7 @@ input:
   to: generic-5x5@2
 expect:
   result: ok
-  pending: true
+  files: expected
   value:
   - likelihood
   - impact

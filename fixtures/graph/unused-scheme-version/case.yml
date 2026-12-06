@@ -7,7 +7,7 @@ schemes:
 - generic-5x5@1
 - generic-5x5@2
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: unused-scheme-version
     level: info
