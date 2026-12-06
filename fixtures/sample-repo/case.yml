@@ -3,5 +3,5 @@ description: The sample project's graph. It has no issues, because the sample ha
 input:
   repo: repo
 expect:
-  pending: true
+  graph: expected.json
   issues: []

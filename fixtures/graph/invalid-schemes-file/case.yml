@@ -6,7 +6,7 @@ definitions:
 schemes:
 - generic-5x5@1
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: invalid-schemes-file
     level: error
