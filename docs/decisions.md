@@ -1298,6 +1298,32 @@ To make this work, **each case names the kinds it's about**, in a `kinds` key in
 - **Chesterton, Whiskey Tango, Cerberus, Ludgate, Armageddon and Soap Dispenser:** in their 2.0 issues, vendor the core library from Sullivan, rather than building one. Run the cases for their own kinds.
 - **The Workbench:** implement the core in TypeScript, and run every fixture (RAT-268).
 
+## 2026-12-06
+
+### D38. One assessment per kind, for now (RAT-301)
+
+**This replaces D21's "a kind may have several assessments".** The naming rules couldn't support a second assessment. Every assessment's first stage has no prefix (D21), and every stage stores a tier beside its output. So two assessments on one kind would always clash on `tier`, and on any factor key their schemes share. Taken as written, `key-clash` made every kind with two assessments invalid.
+
+**A kind takes at most one assessment.** The meta-schema says so (`maxProperties: 1`), and a definition with two is `definition-schema`. Only `risk` takes one today. The requirement's `priority` and `sizing` were only an example in prose, and no definition or peer plan uses two.
+
+**The assessment keeps its bare keys for good:** `likelihood`, `rating`, `tier` and the rest. If a kind ever needs a second assessment, a later version may let that one declare a prefix for its keys (`assessments: {sizing: {prefix: sizing, …}}`), with at most one left unprefixed. Adding it then renames nothing already stored. How a declared prefix combines with a stage's prefix, and what the project file and views show, is designed when a real kind needs it.
+
+**Alternatives considered:**
+
+- **Prefix every assessment but the first.** The order of `assessments` would start to matter, and removing the first would rename keys.
+- **Prefix every assessment when there's more than one.** Adding a second would rename the first one's keys, which needs a migration.
+- **Name the tier after the output** (`rating-tier`). That renames `tier` and `residual-tier` in every risk, and in 59 fixture files, for something nothing needs yet.
+- **A declared prefix now.** It would work, but it means designing and testing a feature with no user, and 2.0 is otherwise ready.
+
+**The shapes stay as they are.** An artefact's `schemes` is still keyed by assessment, and the project file's `assessments` by `<kind>/<assessment>`, so a second assessment needs no change to either.
+
+**What changes here:** `spec/definitions.md` and `spec/assessment-schemes.md` (at most one assessment, and `key-clash` no longer compares assessments), the definition meta-schema (`maxProperties: 1`), `key-clash`'s summary in `issues.yml`, a new fixture `definitions/two-assessments`, and the change log's 2.0 row.
+
+**What the peers must change:**
+
+- **Sullivan:** the core library's test that two assessments clash becomes a test that they're `definition-schema`.
+- **Everyone else:** nothing. No kind takes two assessments.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

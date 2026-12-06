@@ -1,0 +1,51 @@
+kind: risk
+version: 1
+owner: whiskey-tango
+label: Risk
+label-plural: Risks
+description: >-
+  Something that may happen and would affect the project's objectives.
+  A good risk names a cause, an event and a consequence.
+types: {TECH: technical, SEC: security}
+type-field: category
+summary-fields: [rating, category, owner]
+required: [title, category, owner, status]
+fields:
+  title:
+    type: string
+  category:
+    type: string
+    enum: [TECH, SEC]
+    labels: {TECH: Technical, SEC: Security}
+  owner:
+    type: string
+    manual-review: true
+  status:
+    type: string
+    enum: [open, accepted, closed]
+  review-date:
+    type: string
+    format: date
+    default:
+      date-offset:
+        from: today
+        interval: {lookup: {keys: [rating], scheme-table: {assessment: risk, table: review-interval}}}
+  related:
+    type: array
+    items: {type: string}
+links:
+  related: {targets: any}
+lifecycle:
+  starting-status: open
+  categories: {open: active, accepted: active, closed: done}
+assessments:
+  risk:
+    requires:
+      factors: [likelihood, impact]
+      output: rating
+      first-stage: inherent
+  sizing:
+    requires:
+      factors: [effort]
+      output: size
+      first-stage: estimate

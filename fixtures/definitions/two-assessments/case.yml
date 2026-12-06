@@ -1,0 +1,7 @@
+operation: check-definition
+description: A kind takes at most one assessment, since each one's first stage keeps its keys unprefixed.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}
