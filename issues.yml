@@ -239,7 +239,7 @@ issues:
   project-id-in-config:
     level: error
     page: project-file.md
-    summary: There's no project file, and the plugin's own config still holds a project ID, so the plugin stops.
+    summary: There's no project file, and the plugin's own config (for Sullivan, any older plugin config) still holds a project ID, so the plugin stops.
   project-id-mismatch:
     level: error
     page: project-file.md

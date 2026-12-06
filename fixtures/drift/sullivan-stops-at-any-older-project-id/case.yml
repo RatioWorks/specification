@@ -1,0 +1,25 @@
+operation: create
+description: Sullivan has no ID in its own config, but it checks every older plugin config before it creates a project file. It finds the two IDs in .needs.yml and .chesterton.yml, so it stops and writes nothing, rather than giving the project a third.
+definitions:
+- goal@1
+fixed:
+  today: '2026-12-05'
+  uids:
+  - 5b8e2f4a-9c1d-4e7b-a3f6-0d2c8e91b475
+  confirmed-by: Jane Citizen
+  provenance:
+    plugin: sullivan v0.3.0
+input:
+  kind: goal
+  payload:
+    title: Close the books in three days
+    source: close workshop, 3 Dec 2026
+    status: draft
+    purpose: Finance closes each month faster.
+    advantage: Managers see the month's figures a week sooner.
+    metric: Working days from month end to a closed ledger.
+expect:
+  result: refused
+  issues:
+  - code: project-id-in-config
+    level: error

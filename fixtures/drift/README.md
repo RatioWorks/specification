@@ -23,7 +23,8 @@ There's no `.project.yml`. Under the specification, a plugin checks **only its
 own config** for a `project_id`, never another plugin's
 ([spec/project-file.md](../../spec/project-file.md#creating-the-project-file)).
 The cases here state it as fixtures: each plugin that finds an ID in its own
-config is refused (`project-id-in-config`), and a writer that isn't a plugin is
+config is refused (`project-id-in-config`), and so is Sullivan, which checks
+every older config, and a writer that isn't a plugin is
 refused (`no-project-file`). Two more cases show a project file beside an older
 config that still holds an ID: the same ID (`stale-config-key`), and a
 different one (`project-id-mismatch`).
@@ -36,6 +37,7 @@ different one (`project-id-mismatch`).
 | Cerberus | `.cerberus.yml` | `c9f5f281-…` | Stops, the same way |
 | Any other plugin (Ludgate, Armageddon, Soap Dispenser) | its own config, which holds no ID | nothing | Creates `.project.yml` with a **new** project ID |
 | Sullivan (`sullivan init`) | all four older configs | both IDs | Stops (exit 3), reports every ID, and writes nothing |
+| Sullivan's writers | all four older configs | both IDs | Stops (`project-id-in-config`), reports every ID, and writes nothing |
 
 A plugin that stops never adopts the ID it found and never generates a new one.
 Each one sees only its own ID, so none of them can tell the project has two:

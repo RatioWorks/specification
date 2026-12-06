@@ -136,8 +136,10 @@ class DriftFixturesTest(unittest.TestCase):
                 self.assertEqual(len(set(found.values())), 2, "the drift case has two project IDs")
 
     def test_a_plugin_is_refused_for_its_own_id_and_a_writer_for_no_project_file(self):
-        owners = {"needs": ".needs.yml", "chesterton": ".chesterton.yml",
-                  "whiskey-tango": ".risks.yml", "cerberus": ".cerberus.yml"}
+        # Each peer checks only its own config; Sullivan checks every older one (D39).
+        owners = {"needs": [".needs.yml"], "chesterton": [".chesterton.yml"],
+                  "whiskey-tango": [".risks.yml"], "cerberus": [".cerberus.yml"],
+                  "sullivan": list(LEGACY_CONFIGS)}
         for name, case in cases("drift"):
             repo = fixture("drift", name, case["input"].get("repo", "repo"))
             if os.path.exists(os.path.join(repo, PROJECT_FILE)):
@@ -149,8 +151,8 @@ class DriftFixturesTest(unittest.TestCase):
                     self.assertEqual(codes(case), {"no-project-file"})
                 else:
                     plugin = provenance["plugin"].split()[0]
-                    own = load_yaml(os.path.join(repo, owners[plugin]))
-                    self.assertIn("project_id", own)
+                    checked = [load_yaml(os.path.join(repo, c)) for c in owners[plugin]]
+                    self.assertTrue(any("project_id" in c for c in checked))
                     self.assertEqual(codes(case), {"project-id-in-config"})
 
     def test_a_project_file_beside_an_older_config(self):
