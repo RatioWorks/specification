@@ -16,11 +16,12 @@ fixed:
     plugin: whiskey-tango v0.3.0
     architect: Jane Citizen
     session: 2026-12-10-0900
+  confirmed-by: Jane Citizen
 input:
   file: risks/technical/TECH-0001-a-bank-feed-outage-delays-the-close.md
   change:
     likelihood: 2
 expect:
   result: ok
-  pending: true
+  files: expected
   issues: []
