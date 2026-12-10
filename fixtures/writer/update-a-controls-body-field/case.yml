@@ -1,0 +1,27 @@
+operation: update
+description: 'evidence is a body field: its section is replaced, and the others are kept.'
+definitions:
+- control@1
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: cerberus v0.4.0
+    architect: Jane Citizen
+    session: 2026-12-10-1400
+input:
+  file: security/controls/CTL-0001-aut-1-single-sign-on.md
+  change:
+    evidence: The provider's SOC 2 report, and the identity team's federation record.
+expect:
+  result: ok
+  files: expected
+  issues: []

@@ -1,0 +1,38 @@
+operation: create
+description: 'The owner creates a control: CTL-0002, at the starting status, with implementation-status at its default and a change log.'
+definitions:
+- control@1
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  uids:
+  - 5e2c7a90-3b1d-4f68-a4c2-8d9e0f1b2c34
+  provenance:
+    plugin: cerberus v0.4.0
+    architect: Jane Citizen
+    session: 2026-12-10-1400
+    source: solution facts, 10 Dec 2026
+input:
+  kind: control
+  payload:
+    title: LOG-1 Security event logging
+    domain: Logging and monitoring
+    catalogue:
+      control: log-1
+      version: '2026.1'
+    applicability: applies
+    applies-because:
+    - The platform holds financial data
+    requirement: Security events are logged centrally and kept for at least a year.
+expect:
+  result: ok
+  files: expected
+  issues: []
