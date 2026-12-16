@@ -1359,9 +1359,11 @@ To make this work, **each case names the kinds it's about**, in a `kinds` key in
 
 | Level | What it protects | Issue | When it refuses |
 | -- | -- | -- | -- |
-| **Required** | The repository, IDs, paths and the graph, and who wrote it | `missing-field`, error | Every write |
+| **Required** | The title, type and lifecycle that the folders, IDs and graph depend on, and who wrote it | `missing-field`, error | Every write |
 | **Expected** | How complete an artefact is for its stage | `expected-field`, info, or `overdue-field`, warning | Never |
 | **Gates** | Statuses that other people or plugins rely on | `unmet-gate`, error | Only moving to, or creating at, the gated status |
+
+**The envelope is unchanged.** `id`, `uid`, `project-id`, `kind`, provenance and `schemes` aren't part of any definition's `required` list. Their checks stay errors on every write, as identity.md and provenance.md define them.
 
 **Required shrinks to the structural floor:** the title field, the type field where the kind has one, the lifecycle field, and `author` where the kind has one. Everything else that's required today becomes expected. `invalid-field` still applies to any value that's present: a wrong value is worse than none, because it reads as an answer.
 
