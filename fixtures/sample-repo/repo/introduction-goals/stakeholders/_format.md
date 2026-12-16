@@ -2,7 +2,7 @@
 derived: true
 kind: stakeholder
 owner: sullivan
-definition: stakeholder@1
+definition: stakeholder@2
 ---
 
 # Format: Stakeholder
@@ -11,7 +11,7 @@ A stakeholder is a role with an interest in the project: someone who should know
 
 ```yaml
 kind: stakeholder
-version: 1
+version: 2
 owner: sullivan
 label: Stakeholder
 label-plural: Stakeholders
@@ -28,7 +28,9 @@ codes: [STK]
 title-field: role
 summary-fields: [person, influence, interest]
 
-required: [role, topic, influence, source, status, expectations]
+required: [role, status]
+expected:
+  active: [topic, influence, source, expectations]
 fields:
   role:
     type: string

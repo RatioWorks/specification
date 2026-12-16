@@ -1465,6 +1465,40 @@ To make this work, **each case names the kinds it's about**, in a `kinds` key in
   - Archway labels only required fields "(required)", and shows how complete each artefact is;
   - **separately from this decision,** Archway's create form gives editors to fields an assessment scheme adds, without which a risk can't be created at all.
 
+### D41. Details settled while implementing D40 (RAT-433)
+
+**"Only loosens" means every valid artefact stays valid.** D40's test (no migration steps, no new required field, no field removed) let through versions that tighten: a narrowed enum, a new `pattern`, a removed status. Because `update` checks only what it changes, an artefact could reach such a version quietly and keep a value that's now invalid. So a version only loosens when, against the version before it:
+
+- it has no `migration`;
+- every field is still declared, with the same `type` and validation keywords, except that an `enum` may gain values, and it stays in the front matter or in the body, as it was;
+- `required` adds nothing;
+- derived values are unchanged, and no stored derived value is added;
+- the title, type and lifecycle fields, `types`, `codes`, `folders` and `assessments` are unchanged;
+- each link field keeps its relationship, its targets and its placeholders.
+
+Labels, descriptions, defaults, new fields, `expected`, `gates`, `transitions` and `create-statuses` may change: none of them makes a stored artefact invalid. **A version with no `migration` must only loosen,** and one that tightens declares a `migration`, so its artefacts take an explicit `migrate`. CI checks every version in `kinds/`, and every case's own definition, against the version before it ([versions.md](../spec/versions.md#a-version-that-only-loosens)).
+
+**A case's own definition replaces the spec's at the same version, for that case.** With a real version 2 of most kinds, the fixtures' own `requirement@2` and `adr@2` would otherwise break conformance.md's rule that a case keeps only "a version the spec doesn't have". Renumbering them on top of the real version 2 would tie them to files the C4 solution model is about to change. Each case's own definition's `label` now ends `(a fixture's own)`, and CI checks it.
+
+- `writer/update-an-older-artefact` changed outcome under D40: its own version 2 changed only a label, so an update would now reach it. It now uses a version 2 with migration steps, and still tests `requires-migration`.
+- `writer/update-reaches-a-loosening-version` takes the label-only version 2, as the D40 fixture for a version that only loosens. It's a case's own, so it stays stable whatever C4 does to the real `requirement@2`.
+
+**The smaller details:**
+
+- **`person` is used only as a field's `default`.** Anywhere else, including a migration's `set`, the definition is invalid (`invalid-operation`). Its one form is `{person: confirmed-by}`.
+- **`expected` needs `categories`, and `gates` needs a lifecycle whose field declares every gated status** (`invalid-lifecycle`). `expected` takes no `retired` list. Fields named in either must be declared, or added by an assessment (`undeclared-field-reference`), so risk can expect `likelihood` and `impact`.
+- **Every operation that writes returns `expected-field` and `overdue-field`** for the artefact as it would be written, dry run or not, so skills and MCP tools get the to-do list. A refused operation returns only its other issues. Fixtures at version 1 don't change, because version 1 declares no `expected`.
+- **`check` doesn't report gates.** Like transitions, they bind writers on a move, and a file can't say how it reached its status. A gated field that's also expected is reported as `overdue-field` once it's late.
+- **An assessment's first stage with only some values** gives no output and no error, as with none. An unrated artefact still records its scheme in `schemes`.
+- **The sample repository's artefacts stay at version 1,** as written. Its `_format.md` files are regenerated at version 2, and CI checks each artefact against the version it records, not the newest.
+
+**Order with the C4 solution model.** D40 lands first, on `main`. The C4 work then changes the same `kinds/<kind>/2.yml` files, before 2.1 is released, so each kind still gets one version 2. If C4 gives a kind's version 2 migration steps, that kind's artefacts take an explicit `migrate` (D40). The peers update their vendored copy once, after both: each peer's issue for D40 (RAT-436 to RAT-441) is blocked by the 2.1 release (RAT-435), and the C4 work adds its own changes to the same issues.
+
+**What the peers must change,** beyond D40's list:
+
+- **Every writer:** return `expected-field` and `overdue-field` from every operation that writes; treat a body section holding only its `empty-text` as absent for expected fields, gates and a transition's `requires`.
+- **The core library and ratio-core:** reach a version that only loosens, by this rule, on the next write, and refuse the others with `requires-migration`.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

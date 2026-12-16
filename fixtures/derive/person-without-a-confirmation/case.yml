@@ -1,0 +1,9 @@
+operation: derive
+description: An operation without confirmed-by gives person no value, never an error, so a default that uses it isn't applied.
+input:
+  method:
+    person: confirmed-by
+  values: {}
+expect:
+  value: null
+  issues: []

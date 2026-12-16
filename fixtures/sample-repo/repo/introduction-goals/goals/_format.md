@@ -2,7 +2,7 @@
 derived: true
 kind: goal
 owner: sullivan
-definition: goal@1
+definition: goal@2
 ---
 
 # Format: Goal
@@ -11,7 +11,7 @@ A goal states why the project exists: a business objective, short enough that ev
 
 ```yaml
 kind: goal
-version: 1
+version: 2
 owner: sullivan
 label: Goal
 label-plural: Goals
@@ -27,7 +27,10 @@ description: >-
 codes: [GOAL]
 summary-fields: [status, priority, owner]
 
-required: [title, source, status, purpose, advantage, metric]
+required: [title, status]
+expected:
+  proposed: [purpose, source]
+  active: [advantage, metric]
 fields:
   title:
     type: string

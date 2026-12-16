@@ -1,10 +1,10 @@
 # The kinds and how they connect
 
-An overview of the kinds the specification defines, their fields, and the relationships between them. It describes the 2.0 draft on `main`.
+An overview of the kinds the specification defines, their fields, and the relationships between them. It describes the 2.1 draft on `main`.
 
 **This page isn't normative.** It summarises:
 
-- each kind's definition (`kinds/<kind>/1.yml`);
+- each kind's newest definition (`kinds/<kind>/<n>.yml`);
 - the relationship vocabulary (`relationships.yml`);
 - the register (`register.yml`);
 - the envelope and link-field rules ([spec/definitions.md](../spec/definitions.md)).
@@ -126,46 +126,46 @@ erDiagram
         string title "req"
         int priority
         string owner
-        string source "req"
+        string source "exp proposed"
         ref[] stakeholders FK
         string[] stakeholders-pending
         ref[] related FK
         string[] tags
         enum status "req, draft|agreed|achieved|dropped"
         string[] open-questions
-        text purpose "req, body"
-        text advantage "req, body"
-        text metric "req, body"
+        text purpose "exp proposed, body"
+        text advantage "exp active, body"
+        text metric "exp active, body"
         text notes "body"
     }
     QUALITY_GOAL["quality-goal"] {
         string title "req"
-        enum quality "req, ISO/IEC 25010"
-        int priority "req"
-        string source "req"
+        enum quality "exp proposed, ISO/IEC 25010"
+        int priority "exp active"
+        string source "exp proposed"
         ref[] stakeholders FK
         string[] stakeholders-pending
         ref[] related FK
         string[] tags
         enum status "req, draft|agreed|dropped"
         string[] open-questions
-        text scenario "req, body"
+        text scenario "exp proposed, body"
         text motivation "body"
         text notes "body"
     }
     STAKEHOLDER["stakeholder"] {
         string role "req, title field"
         string person
-        string topic "req"
-        enum influence "req, high|medium|low"
+        string topic "exp active"
+        enum influence "exp active, high|medium|low"
         enum interest "high|medium|low"
         string contact
-        string source "req"
+        string source "exp active"
         ref[] related FK
         string[] tags
         enum status "req, active|inactive"
         string[] open-questions
-        text expectations "req, body"
+        text expectations "exp active, body"
         text notes "body"
     }
     REQUIREMENT["requirement"] {
@@ -173,26 +173,26 @@ erDiagram
         enum type "req, FURPS+ (10 types)"
         string subtype
         enum status "req, draft|proposed|approved|implemented|verified|deferred|rejected|obsolete"
-        string author "req"
-        string owner "req"
+        string author "req, default confirmed-by"
+        string owner "exp active"
         ref[] stakeholders FK
         string[] stakeholders-pending
-        enum priority "req, must|should|could|wont"
+        enum priority "exp active, must|should|could|wont"
         enum criticality "high|medium|low"
         enum risk "high|medium|low"
-        string source "req"
+        string source "exp proposed"
         ref[] parents FK "requirement, goal"
         ref[] related FK
         string[] satisfies "free text"
         string[] verified-by "free text"
-        enum verification-method "req, inspection|analysis|demonstration|test"
+        enum verification-method "exp active, inspection|analysis|demonstration|test"
         enum verification-status "not-started|in-progress|passed|failed"
         string acceptance-criteria-ref
         string release
         string component
         string[] tags
         map[] compliance "framework + control"
-        text statement "req, body"
+        text statement "exp proposed, body"
         text rationale "body"
         text acceptance-criteria "body"
         text assumptions "body"
@@ -202,17 +202,17 @@ erDiagram
         string title "req"
         enum type "req, assumption|constraint|dependency"
         enum status "req, draft|confirmed|validated|superseded|resolved"
-        string author "req"
-        string owner "req"
+        string author "req, default confirmed-by"
+        string owner "exp active"
         ref[] stakeholders FK
         string[] stakeholders-pending
-        string source "req"
+        string source "exp proposed"
         enum impact-severity "low|medium|high|critical"
         ref[] related FK
         string[] tags
         enum validation-status "unvalidated|in-progress|validated"
         string validation-owner
-        text description "req, body"
+        text description "exp proposed, body"
         text rationale "body"
         text impact "body"
         text validation-notes "body"
@@ -222,18 +222,18 @@ erDiagram
         string title "req"
         enum status "req, proposed|accepted|rejected|deprecated|superseded"
         ref[] supersedes FK "adr"
-        string author "req"
-        string owner "req"
-        string[] decision-makers
+        string author "req, default confirmed-by"
+        string owner "exp active"
+        string[] decision-makers "exp active"
         string[] consulted
         string[] informed
-        string source "req"
+        string source "exp proposed"
         ref[] related FK
         string[] tags
-        text context "req, body"
+        text context "exp proposed, body"
         text drivers "body"
-        text options "req, body"
-        text outcome "req, body"
+        text options "exp proposed, body"
+        text outcome "exp active, body"
         text pros-and-cons "body"
         text more-information "body"
     }
@@ -241,10 +241,10 @@ erDiagram
         string title "req"
         enum category "req, TECH|INTG|SEC|COMP|VND|OPS|DEL"
         enum status "req, open|mitigated|accepted|closed|retired"
-        string author "req"
-        string owner "req"
-        string source "req"
-        enum treatment "req, avoid|reduce|transfer|accept"
+        string author "req, default confirmed-by"
+        string owner "exp active"
+        string source "exp active"
+        enum treatment "exp active, avoid|reduce|transfer|accept"
         date review-date "default from rating"
         ref[] requirements FK "threatens"
         ref[] related FK
@@ -252,8 +252,8 @@ erDiagram
         string release
         string[] tags
         map[] compliance "framework + control"
-        scheme likelihood "req, from the scheme"
-        scheme impact "req, from the scheme"
+        scheme likelihood "exp active, from the scheme"
+        scheme impact "exp active, from the scheme"
         scheme rating "derived, from the scheme"
         text description "body"
         text treatment-plan "body"
@@ -301,7 +301,7 @@ erDiagram
 
 - **The envelope** (`any artefact`) holds the keys every artefact carries, whatever its kind ([definitions.md](../spec/definitions.md#the-envelope), [identity.md](../spec/identity.md), [provenance.md](../spec/provenance.md)). It isn't a kind. Every kind's front matter starts with it, and a kind can't declare a field with an envelope key's name. `uid` is the artefact's permanent identity and the key a graph uses. `id` is the label people use, unique for one kind within a project.
 - **The types** are simplified. `ref[]` is a link field: a list of qualified references, which go into the graph. `text` is a body field: Markdown under a level-2 heading in the body. `scheme` is a field added by the project's assessment scheme (below). Everything else is front matter.
-- **`req`** means the definition lists the field in `required`.
+- **`req`** means the definition lists the field in `required`: every write refuses an artefact without it. **`exp proposed`** and **`exp active`** mean the field is in `expected` at that lifecycle category: a missing one is reported, never refused ([definitions.md](../spec/definitions.md#required-expected-and-gates)). No kind declares a gate yet.
 - **`FK`** marks a link field. Its comment names the targets, or the relationship when that differs from the field's name.
 - **The enums** show their values. `requirement.type` takes the ten FURPS+ categories, and `quality-goal.quality` takes the nine ISO/IEC 25010:2023 characteristics.
 

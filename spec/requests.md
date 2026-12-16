@@ -102,4 +102,4 @@ So each skill's description should name its domain plainly.
 
 ## Requests for upstream artefacts
 
-Requirements are upstream of most plugins, so the rule is stricter. A plugin proposes the requirement to the architect in the session, checks the existing requirements for conflicts first, and writes the request only if the architect accepts. It leaves the fields a person owns (author, owner, priority) as `TBC`. Amending an existing requirement is out of scope: report the conflict, and let the architect handle it.
+Requirements are upstream of most plugins, so the rule is stricter. A plugin proposes the requirement to the architect in the session, checks the existing requirements for conflicts first, and writes the request only if the architect accepts. It leaves the fields a person owns (author, owner, priority) as `TBC`. `TBC` stays in the draft: the requirement written from it leaves out any that a person hasn't decided yet ([definitions.md](definitions.md#common-fields)). Amending an existing requirement is out of scope: report the conflict, and let the architect handle it.

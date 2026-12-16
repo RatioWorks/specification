@@ -2,16 +2,16 @@
 derived: true
 kind: risk
 owner: whiskey-tango
-definition: risk@1
+definition: risk@2
 ---
 
 # Format: Risk
 
-A risk is an uncertain event that would affect the solution's objectives if it happened. Whiskey Tango records each one as a statement with a cause, an event and a consequence ("Because <cause>, <event> may occur, leading to <consequence>"), rated under the project's assessment scheme. The rating is derived from the likelihood and the impact, never supplied. A good request for one gives the cause (a fact or condition that exists now), the event (what might happen), the consequence (the effect on the solution or the business), and the records it comes from, one risk per item. A person settles the likelihood, impact, treatment, residual ratings, owner and author, and only a person accepts a risk.
+A risk is an uncertain event that would affect the solution's objectives if it happened. Whiskey Tango records each one as a statement with a cause, an event and a consequence ("Because <cause>, <event> may occur, leading to <consequence>"), rated under the project's assessment scheme. The rating is derived from the likelihood and the impact, never supplied. A good request for one gives the cause (a fact or condition that exists now), the event (what might happen), the consequence (the effect on the solution or the business), and the records it comes from, one risk per item. A risk can be recorded before it's assessed: leave out what isn't known yet, rather than guessing. A person settles the likelihood, impact, treatment, residual ratings, owner and author, and only a person accepts a risk.
 
 ```yaml
 kind: risk
-version: 1
+version: 2
 owner: whiskey-tango
 label: Risk
 label-plural: Risks
@@ -23,9 +23,10 @@ description: >-
   derived from the likelihood and the impact, never supplied. A good request
   for one gives the cause (a fact or condition that exists now), the event
   (what might happen), the consequence (the effect on the solution or the
-  business), and the records it comes from, one risk per item. A person settles
-  the likelihood, impact, treatment, residual ratings, owner and author, and
-  only a person accepts a risk.
+  business), and the records it comes from, one risk per item. A risk can be
+  recorded before it's assessed: leave out what isn't known yet, rather than
+  guessing. A person settles the likelihood, impact, treatment, residual
+  ratings, owner and author, and only a person accepts a risk.
 
 types:
   TECH: technical
@@ -47,7 +48,9 @@ folders:
 summary-fields: [rating, status, category, owner]
 change-log: true
 
-required: [title, category, status, author, owner, source, likelihood, impact, treatment]
+required: [title, category, status, author]
+expected:
+  active: [source, owner, likelihood, impact, treatment]
 fields:
   title:
     type: string
@@ -75,6 +78,7 @@ fields:
     title: Author
     description: Who documented the risk.
     manual-review: true
+    default: {person: confirmed-by}
   owner:
     type: string
     title: Owner

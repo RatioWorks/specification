@@ -39,6 +39,20 @@
     "summary-fields": {"$ref": "#/$defs/names"},
     "change-log": {"type": "boolean"},
     "required": {"$ref": "#/$defs/names"},
+    "expected": {
+      "description": "Each lifecycle category mapped to the fields a complete artefact has by then. retired takes no list.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"enum": ["proposed", "active", "done"]},
+      "additionalProperties": {"$ref": "#/$defs/fieldList"}
+    },
+    "gates": {
+      "description": "Each status mapped to the fields an artefact must have to arrive there.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/status"},
+      "additionalProperties": {"$ref": "#/$defs/fieldList"}
+    },
     "fields": {
       "type": "object",
       "minProperties": 1,
@@ -78,6 +92,12 @@
     },
     "names": {
       "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
+    },
+    "fieldList": {
+      "type": "array",
+      "minItems": 1,
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/name"}
     },
@@ -299,7 +319,7 @@
         "type": "object",
         "minProperties": 1,
         "maxProperties": 1,
-        "propertyNames": {"enum": ["lookup", "count", "date-offset", "via", "product", "sum", "weighted", "max", "thresholds"]}
+        "propertyNames": {"enum": ["lookup", "count", "date-offset", "via", "product", "sum", "weighted", "max", "thresholds", "person"]}
       },
       "then": {"$ref": "#/$defs/operation"}
     },
@@ -375,6 +395,10 @@
           "minProperties": 1,
           "propertyNames": {"$ref": "#/$defs/name"},
           "additionalProperties": {"type": "number"}
+        },
+        "person": {
+          "description": "The operation's confirmed-by. Used only as a field's default.",
+          "const": "confirmed-by"
         },
         "thresholds": {
           "type": "object",

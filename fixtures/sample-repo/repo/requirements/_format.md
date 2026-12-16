@@ -2,16 +2,16 @@
 derived: true
 kind: requirement
 owner: needs
-definition: requirement@1
+definition: requirement@2
 ---
 
 # Format: Requirement
 
-A requirement says what the solution must do, or how well, as one testable shall-statement: "<subject> shall <verb> <object> <qualifier>". Needs Must writes requirements following ISO/IEC/IEEE 29148 and the INCOSE rules, classified with FURPS+. A good requirement states the need, not the design; says who needs it, and how you'd know it's met; and cites the records it comes from. A request for one should give the same, and say if it conflicts with an existing requirement. A person confirms the author, owner, priority and status, whatever a request suggests: leave them as TBC if you don't know.
+A requirement says what the solution must do, or how well, as one testable shall-statement: "<subject> shall <verb> <object> <qualifier>". Needs Must writes requirements following ISO/IEC/IEEE 29148 and the INCOSE rules, classified with FURPS+. A good requirement states the need, not the design; says who needs it, and how you'd know it's met; and cites the records it comes from. A request for one should give the same, and say if it conflicts with an existing requirement. A requirement can be captured with only its title and type: leave out what isn't known yet, rather than guessing, and add it as it's settled. A person confirms the author, owner, priority and status, whatever a request suggests.
 
 ```yaml
 kind: requirement
-version: 1
+version: 2
 owner: needs
 label: Requirement
 label-plural: Requirements
@@ -22,8 +22,10 @@ description: >-
   classified with FURPS+. A good requirement states the need, not the design;
   says who needs it, and how you'd know it's met; and cites the records it
   comes from. A request for one should give the same, and say if it conflicts
-  with an existing requirement. A person confirms the author, owner, priority
-  and status, whatever a request suggests: leave them as TBC if you don't know.
+  with an existing requirement. A requirement can be captured with only its
+  title and type: leave out what isn't known yet, rather than guessing, and add
+  it as it's settled. A person confirms the author, owner, priority and status,
+  whatever a request suggests.
 
 types:
   FR: functional
@@ -51,7 +53,10 @@ folders:
 summary-fields: [status, priority, type, owner]
 change-log: true
 
-required: [title, type, status, author, owner, priority, source, verification-method, statement]
+required: [title, type, status, author]
+expected:
+  proposed: [statement, source]
+  active: [owner, priority, verification-method]
 fields:
   title:
     type: string
@@ -87,6 +92,7 @@ fields:
     title: Author
     description: Who wrote it down.
     manual-review: true
+    default: {person: confirmed-by}
   owner:
     type: string
     title: Owner

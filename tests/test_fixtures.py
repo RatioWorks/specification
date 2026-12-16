@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 
-from definition_rules import check as check_definition
+from definition_rules import check as check_definition, tightenings
 from helpers import (REPO_ROOT, evaluate, files_under, front_matter, json_form, load_register, load_yaml,
                      schema_validator)
 from scheme_rules import check as check_scheme
@@ -87,12 +87,22 @@ class EveryCaseTest(unittest.TestCase):
                     self.assertEqual(definitions.is_valid(json_form(data)) and check_definition(data, relationships), [])
                     self.assertEqual((data["kind"], str(data["version"])), (kind, version))
                     self.assertIn(f"{kind}@{version}", case.get("definitions", []))
+                    self.assertTrue(data["label"].endswith("(a fixture's own)"), "labelled as a case's own")
             for scheme, version, path in own_files(folder, "schemes"):
                 with self.subTest(name, scheme=f"{scheme}@{version}"):
                     data = load_yaml(path)
                     self.assertEqual(schemes.is_valid(json_form(data)) and check_scheme(data), [])
                     self.assertEqual((data["scheme"], str(data["version"])), (scheme, version))
                     self.assertIn(f"{scheme}@{version}", case.get("schemes", []))
+
+    def test_each_definition_of_a_cases_own_with_no_migration_only_loosens(self):
+        """versions.md: a version with no migration only loosens the one before it, the case's own or the spec's."""
+        for name, folder, case in all_cases():
+            for kind, version, _path in own_files(folder, "kinds"):
+                data = definition(folder, f"{kind}@{version}")
+                if int(version) > 1 and "migration" not in data:
+                    with self.subTest(name, definition=f"{kind}@{version}"):
+                        self.assertIsNone(tightenings(definition(folder, f"{kind}@{int(version) - 1}"), data))
 
     def test_each_input_exists(self):
         for name, folder, case in all_cases():
@@ -140,8 +150,9 @@ class AnswersTest(unittest.TestCase):
         for name, folder, case in all_cases():
             if case["operation"] == "derive":
                 with self.subTest(name):
-                    today = case.get("fixed", {}).get("today")
-                    self.assertEqual(evaluate(case["input"]["method"], case["input"]["values"], today),
+                    fixed = case.get("fixed", {})
+                    self.assertEqual(evaluate(case["input"]["method"], case["input"]["values"], fixed.get("today"),
+                                              fixed.get("confirmed-by")),
                                      case["expect"]["value"])
 
     def test_each_derive_case_from_a_scheme_uses_its_method(self):

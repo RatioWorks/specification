@@ -1,0 +1,27 @@
+operation: transition
+description: In requirement@2, a fixture's own, approved has a gate that needs the statement. FR-0003's Statement section holds only its empty-text, _None._, so the statement isn't present, and the move is refused.
+definitions:
+- requirement@2
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+  confirmed-by: Jane Citizen
+input:
+  file: requirements/functional/FR-0003-report-the-closes-progress-by-entity.md
+  status: approved
+expect:
+  result: refused
+  issues:
+  - code: unmet-gate
+    level: error

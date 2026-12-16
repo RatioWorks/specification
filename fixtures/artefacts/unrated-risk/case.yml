@@ -1,0 +1,26 @@
+operation: check
+description: 'TECH-0002, at risk@2, records its scheme but isn''t rated yet. An assessment''s first stage with no values gives no output and no error, so an unrated risk is valid. A risk starts in the active category, so each field it expects then is reported, at info: source, owner, likelihood, impact and treatment.'
+definitions:
+- risk@2
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+schemes:
+- generic-5x5@1
+input:
+  file: risks/technical/TECH-0002-the-close-platform-vendor-changes-its-api.md
+expect:
+  result: ok
+  issues:
+  - code: expected-field
+    level: info
+  - code: expected-field
+    level: info
+  - code: expected-field
+    level: info
+  - code: expected-field
+    level: info
+  - code: expected-field
+    level: info

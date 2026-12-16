@@ -1,0 +1,6 @@
+operation: check-definition
+description: Required, expected and gates, with author filled in from confirmed-by.
+input:
+  definition: definition.yml
+expect:
+  issues: []

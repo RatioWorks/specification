@@ -64,7 +64,7 @@ expect:
 - **Issues are compared by code and level, never by message.** The codes are in `issues.yml`, and each implementation words its messages its own way. A graph's issues use the same codes.
 - **A case fixes everything that would otherwise vary between runs:** the clock (`today`), the source of new `uid`s, and the provenance values (the plugin and its version, the writer, `architect`, `session`). A runner passes them to the writer, so every writer must accept them ([writer-operations.md](writer-operations.md#the-contract-every-operation-shares)).
 - **Expected files are compared byte for byte**, except graphs, which are compared as parsed JSON in their defined order ([graph.md](graph.md#comparing-graphs)).
-- **A case may name definitions,** by kind and version, from `kinds/`. A case that needs a version the spec doesn't have, such as a newer one to migrate to, keeps it in its own `kinds/<kind>/<n>.yml`, as it keeps a scheme of its own in `schemes/<scheme>/<n>.yml`. A case's own definitions and schemes are for that case only.
+- **A case may name definitions,** by kind and version, from `kinds/`. A case that needs a definition the spec doesn't have, such as a newer version to migrate to, or a kind with a gate, keeps it in its own `kinds/<kind>/<n>.yml`, as it keeps a scheme of its own in `schemes/<scheme>/<n>.yml`. A case's own definitions and schemes are for that case only, and **replace the spec's at the same version, for that case**: a case's own `requirement@2` is the one it uses, even where `kinds/requirement/2.yml` exists. Each one's `label` ends `(a fixture's own)`, so it can't be mistaken for the spec's.
 
 ### Runners
 

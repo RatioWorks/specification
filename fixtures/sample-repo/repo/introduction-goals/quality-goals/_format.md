@@ -2,7 +2,7 @@
 derived: true
 kind: quality-goal
 owner: sullivan
-definition: quality-goal@1
+definition: quality-goal@2
 ---
 
 # Format: Quality goal
@@ -11,7 +11,7 @@ A quality goal is one of the top three to five quality goals for the architectur
 
 ```yaml
 kind: quality-goal
-version: 1
+version: 2
 owner: sullivan
 label: Quality goal
 label-plural: Quality goals
@@ -28,7 +28,10 @@ description: >-
 codes: [QG]
 summary-fields: [quality, priority, status]
 
-required: [title, quality, priority, source, status, scenario]
+required: [title, status]
+expected:
+  proposed: [quality, scenario, source]
+  active: [priority]
 fields:
   title:
     type: string

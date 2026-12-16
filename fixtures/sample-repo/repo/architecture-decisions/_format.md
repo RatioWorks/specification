@@ -2,16 +2,16 @@
 derived: true
 kind: adr
 owner: chesterton
-definition: adr@1
+definition: adr@2
 ---
 
 # Format: Architecture decision
 
-An ADR records one architecture decision: the problem, the options considered, the option chosen and why, and what follows from it. Chesterton writes ADRs in MADR 4 form. A person decides, and an accepted ADR is never edited: a newer ADR supersedes it. A good request for one gives the problem, not just a preferred answer; the options you know of, at least two if you can; the drivers behind it (requirements, constraints, risks or controls, cited as references); and who decides. A person confirms the chosen option, the author, the owner and the status, whatever a request suggests.
+An ADR records one architecture decision: the problem, the options considered, the option chosen and why, and what follows from it. Chesterton writes ADRs in MADR 4 form. A person decides, and an accepted ADR is never edited: a newer ADR supersedes it. A good request for one gives the problem, not just a preferred answer; the options you know of, at least two if you can; the drivers behind it (requirements, constraints, risks or controls, cited as references); and who decides. A proposed ADR can be captured with only its title: leave out what isn't known yet, rather than guessing. A person confirms the chosen option, the author, the owner and the status, whatever a request suggests.
 
 ```yaml
 kind: adr
-version: 1
+version: 2
 owner: chesterton
 label: Architecture decision
 label-plural: Architecture decisions
@@ -22,14 +22,19 @@ description: >-
   edited: a newer ADR supersedes it. A good request for one gives the problem,
   not just a preferred answer; the options you know of, at least two if you
   can; the drivers behind it (requirements, constraints, risks or controls,
-  cited as references); and who decides. A person confirms the chosen option,
-  the author, the owner and the status, whatever a request suggests.
+  cited as references); and who decides. A proposed ADR can be captured with
+  only its title: leave out what isn't known yet, rather than guessing. A
+  person confirms the chosen option, the author, the owner and the status,
+  whatever a request suggests.
 
 codes: [ADR]
 summary-fields: [status, owner, decision-makers]
 change-log: true
 
-required: [title, status, author, owner, source, context, options, outcome]
+required: [title, status, author]
+expected:
+  proposed: [context, options, source]
+  active: [outcome, owner, decision-makers]
 fields:
   title:
     type: string
@@ -51,10 +56,11 @@ fields:
     title: Author
     description: Who captured the ADR.
     manual-review: true
+    default: {person: confirmed-by}
   owner:
     type: string
     title: Owner
-    description: Who is accountable for it, or TBC.
+    description: Who is accountable for it.
     manual-review: true
   decision-makers:
     type: array

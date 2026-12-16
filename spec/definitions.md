@@ -12,7 +12,7 @@ Every kind has a **definition**: data that says what an artefact of that kind ho
 
 ## An example
 
-An abridged definition of a risk, to show the parts. It isn't Whiskey Tango's real definition, which is `kinds/risk/1.yml`.
+An abridged definition of a risk, to show the parts. It isn't Whiskey Tango's real definition, which is `kinds/risk/2.yml`.
 
 ```yaml
 kind: risk
@@ -30,7 +30,9 @@ folders: {TECH: technical, INTG: integration, SEC: security}
 summary-fields: [rating, category, owner]
 change-log: true
 
-required: [title, category, owner, status]
+required: [title, category, status]
+expected:
+  active: [owner, likelihood, impact]
 fields:
   title:
     type: string
@@ -95,7 +97,9 @@ assessments:
 | `title-field` | no | The field that holds the title, if it isn't `title` |
 | `summary-fields` | no | The fields that best sum up an artefact of the kind, in order |
 | `change-log` | no | `true` if artefacts of the kind keep a change log. Default `false` |
-| `required` | no | The fields an artefact must have |
+| `required` | no | The fields an artefact must have from its first write ([required, expected and gates](#required-expected-and-gates)) |
+| `expected` | no | The fields a complete artefact has at each lifecycle category |
+| `gates` | no | The fields an artefact must have to reach each status listed |
 | `fields` | **yes** | Each field's schema, in the order they're written |
 | `links` | no | Which fields are link fields, and what they link to |
 | `lifecycle` | no | The kind's lifecycle field |
@@ -169,7 +173,7 @@ Beside its schema, a field may carry these keys, which the specification defines
 
 A field with `body` is held in the body, not the front matter. Its value is always a Markdown string, so a body field can't be an enum or a number. How it's read and written is on [serialisation.md](serialisation.md#body-fields).
 
-- **The headings are the owner's choice.** A required body field must have its section, which may be empty.
+- **The headings are the owner's choice.** A required body field must have its section, which may be empty. An expected or gated body field counts only when its section holds more than its `empty-text` ([what "present" means](#what-present-means)).
 - **A kind that declares no body fields** has one free-text body.
 - **The change log isn't a body field** (below).
 
@@ -186,7 +190,7 @@ A kind doesn't have to have any of these. But **if a kind records one of these t
 | -- | -- | -- |
 | `title` | What the artefact is called | Text. A kind may name a different field with `title-field` |
 | `status` | Its lifecycle field | An enum. A kind may name a different field with `lifecycle.field` |
-| `owner` | Who is accountable for it | Text: a person or a role, or `TBC` |
+| `owner` | Who is accountable for it | Text: a person or a role |
 | `author` | Who wrote it down | Text |
 | `source` | Where it came from: a workshop, a document or a conversation | Text |
 | `tags` | Free tags | A list of text |
@@ -195,6 +199,7 @@ A kind doesn't have to have any of these. But **if a kind records one of these t
 - **Only `title` and `status` can be replaced by another field**, because they carry structural meaning: the card heading and the lifecycle.
 - **Priority stays with each kind**, in the field and on the scale that suit its domain. Priorities don't compare across kinds.
 - **People are text.** There are no users in the specification.
+- **An unknown value is left out,** never written as `TBC` or another stand-in. `null` already means absent, and a check can see an absent field ([expected fields](#expected-fields)) but can't tell a stand-in from an answer. `TBC` stays in request drafts, where it marks what a person decides ([requests.md](requests.md)).
 
 ## Enumerated fields
 
@@ -236,12 +241,66 @@ lifecycle:
 
 - **`starting-status`** is the status a new artefact gets. **`create-statuses`** lists the others an artefact may be created with. When it's left out, a new artefact always starts at `starting-status`. A create at any other status is refused (`disallowed-transition`).
 - **`categories`** map every status to one of four fixed categories: `proposed`, `active`, `done` and `retired`. If a kind gives categories, it gives one for every status. A kind that gives none doesn't appear in views that group across kinds by category.
-- **`transitions`**, when declared, are the only moves a writer may make. A transition may list the fields it **requires**, and a writer refuses the move without them. A transition marked **`owner-only: true`** is made only by the owning plugin.
+- **`transitions`**, when declared, are the only moves a writer may make. A transition may list the fields it **requires**, and a writer refuses the move unless they're [present](#what-present-means) (`missing-transition-field`). A transition marked **`owner-only: true`** is made only by the owning plugin. A condition on arriving at a status, wherever the move starts, is a [gate](#gates) instead.
 - **A status that isn't declared is an error** (`undeclared-status`). A writer won't move an artefact whose status isn't declared: a person corrects it first.
 - **Transitions bind writers, never edits by hand.** A file holds only its current status, so a check can't tell how it got there. A writer checks a move against the status on disk.
 - **Only the `transition` operation changes the lifecycle field.** An update never does ([writer-operations.md](writer-operations.md)).
 
 A kind's other state fields (a control's `implementation-status`, say) are ordinary enumerated fields.
+
+## Required, expected and gates
+
+Three keys say which fields an artefact must have, and when:
+
+| Key | What it protects | Issue | When it refuses |
+| -- | -- | -- | -- |
+| `required` | What the folders, IDs and graph depend on, and who wrote it | `missing-field`, error | Every write |
+| `expected` | How complete an artefact is for its stage | `expected-field`, info, or `overdue-field`, warning | Never |
+| `gates` | Statuses that other people or plugins rely on | `unmet-gate`, error | Only on arriving at the gated status |
+
+```yaml
+required: [title, type, status, author]
+expected:
+  proposed: [statement, source]
+  active: [owner, priority, verification-method]
+gates:
+  approved: [statement, priority, owner]
+```
+
+**A field that's present but wrong is still an error** (`invalid-field`), at every level. A wrong value is worse than none, because it reads as an answer.
+
+### What "present" means
+
+The same rule applies to expected fields, gates and a transition's `requires`:
+
+- **A front-matter field is present** when it holds a value other than `null`.
+- **A body field is present** when its section holds text other than the field's `empty-text`, ignoring the whitespace around it. An empty section, or one holding only `_None._` where that's the `empty-text`, doesn't count.
+
+A required body field keeps a weaker rule: it only needs its section, which may be empty.
+
+### Required fields
+
+`required` lists the structural floor: the title field, the type field if the kind has one, the lifecycle field, and `author` if the kind has one. The envelope isn't part of it: its keys are checked on every write, as [identity.md](identity.md) and [provenance.md](provenance.md) define them.
+
+- **Every write refuses an artefact without its required fields** (`missing-field`).
+- **They're checked after [defaults](#defaults) are applied.** A field a default fills in counts as given, as the lifecycle field's starting status does.
+
+### Expected fields
+
+`expected` maps lifecycle categories (`proposed`, `active`, `done`) to the fields a complete artefact has by then. `retired` takes no list.
+
+- **The fields expected of an artefact** are those listed for its current category and for every category before it, in the order `proposed`, `active`, `done`. A `retired` artefact expects nothing, and nor does one whose lifecycle field is missing or holds an undeclared status.
+- **A missing field expected at the current category** is `expected-field` (info). **A missing field expected at an earlier category** is `overdue-field` (warning): an approved requirement with no verification method, for example.
+- **Expected fields never refuse a write.** They're the to-do list for skills, and the measure of how complete an artefact is in views.
+- **A kind needs `categories` to declare `expected`.**
+
+### Gates
+
+`gates` maps a status to the fields an artefact must have to arrive there.
+
+- **`transition` and `create` check them.** A move to a gated status, or a create at one, is refused while a gated field isn't present (`unmet-gate`).
+- **A gate doesn't restrict moves.** `transitions` still decide which moves are allowed, and a gate only adds a condition on arriving. A transition's `requires` stays, for a condition that depends on where the move starts.
+- **Gates bind writers, as transitions do.** `check` doesn't report them, because a file can't say how it reached its status. A gated field that's also expected is reported as `overdue-field` once it's late.
 
 ## Link fields
 
@@ -333,6 +392,7 @@ rating:
 | `via` | One field of the artefact that a single-reference link points to. A placeholder gives its text. A missing link gives nothing. A missing target gives nothing, with a warning |
 | `product`, `sum`, `weighted`, `max` | Arithmetic over fields |
 | `thresholds` | A number banded into named ranges |
+| `person` | The person the operation is done with: its `confirmed-by`. Only in a `default` |
 
 Each operation is a map with one key, the operation's name. Its forms:
 
@@ -345,6 +405,7 @@ via:         {link: parent-goal, field: title}
 product:     [likelihood, impact]                       # sum and max take the same form
 weighted:    {cost: 0.4, value: 0.6}                    # each field and its weight
 thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, high: 10, extreme: 17}}
+person:      confirmed-by                               # the only form
 ```
 
 - **An operand** is a field name, a number, or another operation. `product`, `sum` and `max` take two or more.
@@ -353,6 +414,7 @@ thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, hi
 - **`date-offset`** starts `from` a declared date field, or `today`, or one of the envelope's dates, `created` or `updated`. On a create, both are today. Otherwise they're the values the artefact held before the write, so a migration's `set` reads the `updated` it started with. Its `interval` is an ISO 8601 interval of whole days, weeks, months or years, or an operation that gives one. If the operation gives no value, neither does the `date-offset`, so a default that uses it isn't applied. Months and years are added first, then weeks and days. When the month reached is too short for the day, the date is that month's last day: 31 January plus `P1M` is 28 February, or 29 in a leap year.
 - **`via`** follows a link field that holds a single reference.
 - **`thresholds`** gives each band its lower bound, in ascending order. A value takes the highest band whose bound it reaches. A value below every bound gets no band.
+- **`person`** gives the operation's `confirmed-by` ([writer-operations.md](writer-operations.md#the-contract-every-operation-shares)). An operation without one gives no value, so the default isn't applied. It's used only as a `default`, because only an operation has a person: `author: {default: {person: confirmed-by}}` makes the person who creates an artefact its author, unless the payload names someone else. A value taken from `confirmed-by` is confirmed by definition, so a `manual-review` field filled this way needs nobody to confirm it twice.
 
 - **An operation may take another derived value as input**, as long as nothing loops. A loop makes the definition invalid.
 - **Anything the catalogue can't express is `owner-only`.** Only the owning plugin computes it, and other writers leave the field alone. External engines, such as a Monte Carlo calculation, are owner-only.
@@ -367,6 +429,8 @@ thresholds:  {of: {product: [likelihood, impact]}, bands: {low: 1, medium: 5, hi
 A field's `default` is a constant, or an operation from the catalogue. **It's applied once, on create or copy,** when the payload doesn't give the field. After that, the field is ordinary data that a person may set, and changing the default's inputs doesn't change it.
 
 **A default is an operation** when it's a map with exactly one key, and that key is an operation's name. Any other value is a constant. A field has a `default` or is `derived`, never both.
+
+**Defaults are applied before `required` is checked,** so a field a default fills in counts as given. A default whose operation gives no value, such as `person` without a `confirmed-by`, leaves the field out, and a required field left out refuses the create (`missing-field`).
 
 ## Assessments
 
@@ -397,12 +461,12 @@ A definition may opt in with `change-log: true`. Then every artefact of the kind
 
 | Rule | Issue |
 | -- | -- |
-| Every field a key names is declared, or added by one of the kind's assessments: the title field (`title` by default), the type field, `required`, `summary-fields`, the lifecycle field, each link field, a transition's `requires`, the fields an operation reads, and the fields a migration renames to, maps, sets or lists for review | `undeclared-field-reference` |
+| Every field a key names is declared, or added by one of the kind's assessments: the title field (`title` by default), the type field, `required`, `expected`, `gates`, `summary-fields`, the lifecycle field, each link field, a transition's `requires`, the fields an operation reads, and the fields a migration renames to, maps, sets or lists for review | `undeclared-field-reference` |
 | Every label names one of its field's values. Every code in `folders` is in `types`. The type field's `enum` is the kind's codes, or its type names | `undeclared-value` |
-| The lifecycle field is a string with an `enum`. Every status the lifecycle names is in it. If there are `categories`, every status has one | `invalid-lifecycle` |
+| The lifecycle field is a string with an `enum`. Every status the lifecycle names is in it, and so is every status `gates` names. If there are `categories`, every status has one. A kind with `gates` has a lifecycle, and a kind with `expected` has `categories` | `invalid-lifecycle` |
 | A link field is declared as a string or a list of strings | `invalid-link-field` |
 | A link field's relationship, and a `count`'s, is in `relationships.yml` | `unknown-relationship` |
-| An operation's arguments fit it, as in [derived values](#derived-values). A value from `count` or `via` isn't `stored` | `invalid-operation` |
+| An operation's arguments fit it, as in [derived values](#derived-values). A value from `count` or `via` isn't `stored`. `person` is used only as a field's `default`, not nested in another operation | `invalid-operation` |
 | Derived values don't read each other in a loop | `derived-loop` |
 | A `lookup` table covers every combination of its keys' values | `incomplete-table` |
 | The fields an assessment adds don't clash with the kind's own fields or with the envelope | `key-clash` |
@@ -416,6 +480,7 @@ Checking an artefact against its definition (the `check` operation) reports:
 - the envelope: `kind`, `uid` and the identity fields present and well formed ([identity.md](identity.md));
 - each field against its schema (`invalid-field`), and each required field present, with a section for each required body field (`missing-field`);
 - the lifecycle field holding a declared status (`undeclared-status`);
+- each expected field [present](#what-present-means), at the current category (`expected-field`) and at earlier ones (`overdue-field`);
 - each link field holding qualified references to allowed kinds, and placeholders only where allowed ([identity.md](identity.md#references), `placeholder-not-allowed`);
 - each stored derived value matching what the definition computes (`stored-value-mismatch`);
 - keys the definition doesn't declare, as warnings (`undeclared-field`).
@@ -429,6 +494,7 @@ An artefact is checked against the definition version it records, never a newer 
 **Every change to a released definition makes a new version.** That includes adding an enum value, which an older writer would otherwise report as an error, and it includes labels, descriptions, `summary-fields` and field titles.
 
 - **A version that changes only labels, descriptions, `summary-fields` or field titles needs no migration steps.** It changes no artefact's validity, so migrating to it only records the new version.
+- **A version that only loosens** leaves every valid artefact valid, and needs no `migrate`: the next write reaches it ([versions.md](versions.md#a-version-that-only-loosens)).
 - **Any other change** may need migration steps, declared in the new version's `migration`.
 
 How an artefact moves from one version to the next is on [versions.md](versions.md).

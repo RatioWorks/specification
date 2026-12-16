@@ -1,0 +1,20 @@
+operation: check
+description: 'FR-0003, at requirement@2, was created approved, so it''s in the active category. Its owner is expected now, and missing: expected-field. Its statement and source were expected while it was proposed, and are missing: overdue-field for each. A Statement section holding only _None._ isn''t present. Neither refuses anything.'
+definitions:
+- requirement@2
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+input:
+  file: requirements/functional/FR-0003-report-the-closes-progress-by-entity.md
+expect:
+  result: ok
+  issues:
+  - code: expected-field
+    level: info
+  - code: overdue-field
+    level: warning
+  - code: overdue-field
+    level: warning

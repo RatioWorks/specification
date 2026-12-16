@@ -33,9 +33,31 @@ An artefact's version is `updated-by.definition` if that's present, and otherwis
 ### Older: valid under its own version
 
 - **Every released version of every definition is kept.** A reader checks an older artefact against its own version, and reports `older-definition` (info).
-- **Updating it requires migrating it first, explicitly.** A migration changes fields nobody asked to change, so doing it quietly during an unrelated update would break the rule that an update changes only what's changing ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). Every operation but `migrate` and `check` refuses an older artefact (`requires-migration`).
+- **Updating it requires migrating it first, explicitly,** unless every newer version only loosens (below). A migration changes fields nobody asked to change, so doing it quietly during an unrelated update would break the rule that an update changes only what's changing ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). Every operation but `migrate` and `check` refuses an older artefact (`requires-migration`).
 - **The Workbench may offer "migrate, then edit"** as one step that the person confirms, showing the diff.
 - **The owner's check script reports older artefacts,** and migrates them with `--fix` where the migration is declared.
+
+### A version that only loosens
+
+A version **only loosens** when every artefact valid under the version before it is still valid under it. It's reached by the next write, with no `migrate`.
+
+A version only loosens when, compared with the version before it:
+
+- it has no `migration`;
+- it declares every field the version before declares, each with the same `type` and the same validation keywords (`enum`, `format`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `items`, `minItems`, `maxItems`, `uniqueItems`, `properties`, `required` and `additionalProperties`), except that an `enum` may gain values;
+- each field stays in the front matter or in the body, as it was, under the same heading;
+- its `required` adds no field;
+- its derived values are the same, and it adds no stored derived value;
+- its title field, type field, lifecycle field, `types`, `codes`, `folders` and `assessments` are the same;
+- each link field keeps its relationship, and its `targets` keep every kind they had (or become `any`), and placeholders it allowed are still allowed.
+
+Anything else may change: labels, descriptions, titles, `summary-fields`, defaults, new fields that aren't stored derived values, `expected`, `gates`, `transitions` and `create-statuses`. None of them makes a stored artefact invalid. Gates and transitions bind writers on a move, not what's on disk.
+
+- **The next operation that writes the artefact reaches it,** when every version between the artefact's and the newest the writer knows only loosens. The operation records the new version in `updated-by.definition`, and checks its result against it. It adds no change-log row of its own.
+- **Until then, readers still report the artefact as `older-definition`** (info), and check it against its own version.
+- **`migrate` still works,** and only records the new version, as for any version with no steps.
+- **If any version in between doesn't only loosen,** the artefact needs `migrate`, as above.
+- **CI in this repository checks** that each definition in `kinds/` with no `migration` only loosens.
 
 ### Written before 2.0: version 1, in an older form
 
@@ -71,7 +93,7 @@ migration:                     # from version 2
 
 - **The steps apply in that order:** `rename`, `remove`, `map`, then `set`. The result lists the `manual-review` fields to confirm.
 - **A migration runs one version at a time.** Going from 1 to 3 applies 1→2, then 2→3.
-- **A version with no `migration`** has no steps: migrating to it only records the new version. That's always so for a version that changes only labels, descriptions, `summary-fields` or field titles.
+- **A version with no `migration`** has no steps: migrating to it only records the new version. That's always so for a version that changes only labels, descriptions, `summary-fields` or field titles. A version with no `migration` must [only loosen](#a-version-that-only-loosens): one that tightens anything declares a `migration`, so its artefacts take an explicit `migrate`.
 - **Any conformant writer may apply a declared migration.** A change that can't be declared is marked `owner-only: true` in `migration`, and only the owning plugin migrates across it.
 - **Migrations have their own fixtures,** in `migrate/`: an older file, the issues reported, and the bytes after the migration.
 

@@ -1,7 +1,7 @@
 kind: adr
 version: 2
 owner: chesterton
-label: Architecture decision
+label: Architecture decision (a fixture's own)
 label-plural: Architecture decisions
 description: >-
   An ADR records one architecture decision: the problem, the options
