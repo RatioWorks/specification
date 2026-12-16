@@ -12,9 +12,10 @@ A writer that isn't the kind's owner, such as the Workbench, counts as the owner
 4. **Every operation has a dry run.** It returns the bytes it would write, its side effects and any issues, and changes nothing.
 5. **Inputs that would otherwise vary are passed in:** the clock (`today`), the source of new `uid`s, and the provenance values, including the writer's name and version. A writer must accept them, or no file it writes could be compared with a fixture.
 6. **Issues come back as codes** from `issues.yml`, each with its level. Each implementation words its messages its own way.
-7. **`manual-review` fields need a confirmation.** An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it (`unconfirmed-field`). In the Workbench, the person editing is the confirmer, and a model's proposal is confirmed when someone accepts it. A plugin asks the architect.
+7. **`manual-review` fields need a confirmation.** An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it (`unconfirmed-field`). In the Workbench, the person editing is the confirmer, and a model's proposal is confirmed when someone accepts it. A plugin asks the architect. A value a default takes from `confirmed-by` (the `person` operation) is confirmed by definition.
+8. **Expected fields are reported, never refused.** An operation that writes returns `expected-field` and `overdue-field` for the artefact as it would be written, dry run or not ([definitions.md](definitions.md#expected-fields)). A refused operation returns only its other issues. An agent leaves out what it doesn't know, rather than writing a guess for someone to confirm.
 
-**An artefact at an older definition version** is refused by every operation but `migrate` and `check` (`requires-migration`), and one written before 2.0, with no recorded version, by every operation but `check`, and one at a newer version, or of a kind the writer has no definition for, by every operation but `check` (`unsupported-definition`) ([versions.md](versions.md)).
+**An artefact at an older definition version** is refused by every operation but `migrate` and `check` (`requires-migration`), unless every newer version the writer knows only loosens: then any operation that writes it reaches the newest one ([versions.md](versions.md#a-version-that-only-loosens)). One written before 2.0, with no recorded version, is refused by every operation but `check` (`requires-migration`). One at a newer version, or of a kind the writer has no definition for, is refused by every operation but `check` (`unsupported-definition`) ([versions.md](versions.md)).
 
 ## The operations
 
@@ -22,15 +23,15 @@ A writer that isn't the kind's owner, such as the Workbench, counts as the owner
 
 Writes a new artefact of a kind.
 
-- **Checks:** the payload against the definition. The starting status, or one in `create-statuses`: any other is refused as a move from nothing (`disallowed-transition`). Qualified references, and the kinds each link field allows. Confirmations for `manual-review` fields.
-- **Writes:** the envelope, with `writer` in the provenance when the writer isn't the owner ([provenance.md](provenance.md)). Defaults, and stored derived values. Body fields under their headings, and the top heading. The canonical form ([serialisation.md](serialisation.md#level-3-on-create-the-canonical-form)), created exclusively. The first change-log row, if the kind keeps one.
+- **Checks:** the payload against the definition. The required fields, after defaults are applied (`missing-field`). The starting status, or one in `create-statuses`: any other is refused as a move from nothing (`disallowed-transition`). The gate of the status it's created at (`unmet-gate`). Qualified references, and the kinds each link field allows. Confirmations for `manual-review` fields.
+- **Writes:** the envelope, with `writer` in the provenance when the writer isn't the owner ([provenance.md](provenance.md)). Defaults, `author` from `confirmed-by` among them where the definition says so, and stored derived values. Body fields under their headings, and the top heading. The canonical form ([serialisation.md](serialisation.md#level-3-on-create-the-canonical-form)), created exclusively. The first change-log row, if the kind keeps one.
 - **Side effects:** the ID counter ([identity.md](identity.md#allocating-an-id)). `_format.md` refreshed ([formats.md](formats.md)). The `plugins` entry in the project file, for the owner only.
 
 ### `update`
 
 Changes fields of an existing artefact. Body fields are fields, so `update` covers them too.
 
-- **Checks:** the artefact is at the current definition version. No change to identity, `kind`, derived values or the lifecycle field (`immutable-field`). The result is valid.
+- **Checks:** the artefact is at the current definition version, or reaches it by only loosening. No change to identity, `kind`, derived values or the lifecycle field (`immutable-field`). **Only what it changes:** each field it sets is valid (`invalid-field`), and it removes no required field (`missing-field`). It doesn't check the fields it leaves alone, so an incomplete artefact can be repaired one field at a time.
 - **Writes:** targeted edits only ([serialisation.md](serialisation.md#level-2-on-update-change-only-whats-changing)). A field set to `null` is removed. Stored derived values are recomputed when their inputs change. The top heading is rewritten when the title changes, if it still matches the form it was generated in. `updated` and `updated-by`. A change-log row.
 - A kind with no declared body fields has one implicit body field, holding the whole body except the top heading and the change log. Free text between declared sections isn't editable by any operation.
 
@@ -38,8 +39,8 @@ Changes fields of an existing artefact. Body fields are fields, so `update` cove
 
 Moves an artefact's lifecycle field to another status. It's the only operation that changes the lifecycle field ([definitions.md](definitions.md#the-lifecycle)).
 
-- **Checks:** the target status is declared (`undeclared-status`), and the move is allowed from the current one (`disallowed-transition`). The fields the transition requires are present (`missing-transition-field`). The move isn't owner-only, unless the writer is the owner (`owner-only`).
-- **Writes:** the lifecycle field, the required fields, `updated` and `updated-by`, and a change-log row.
+- **Checks:** the target status is declared (`undeclared-status`), and the move is allowed from the current one (`disallowed-transition`). The fields the transition requires are [present](definitions.md#what-present-means) (`missing-transition-field`). The fields the target status's gate names are present (`unmet-gate`). The move isn't owner-only, unless the writer is the owner (`owner-only`).
+- **Writes:** the lifecycle field, the fields the move needs if it carries them, `updated` and `updated-by`, and a change-log row.
 
 ### `link` and `unlink`
 

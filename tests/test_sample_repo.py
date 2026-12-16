@@ -43,11 +43,19 @@ def sections(body):
 
 
 def definitions():
+    """Each kind's newest definition."""
     found = {}
     for kind in sorted(os.listdir(KINDS)):
-        versions = sorted(os.listdir(os.path.join(KINDS, kind)))
+        versions = sorted(os.listdir(os.path.join(KINDS, kind)), key=lambda name: int(name.removesuffix(".yml")))
         found[kind] = load_yaml(os.path.join(KINDS, kind, versions[-1]))
     return found
+
+
+def definition_of(fm):
+    """The definition an artefact is checked against: the version it records (versions.md)."""
+    recorded = (fm.get("updated-by") or {}).get("definition") or fm["provenance"]["definition"]
+    kind, version = recorded.split("@")
+    return load_yaml(os.path.join(KINDS, kind, f"{version}.yml"))
 
 
 class Sample:
@@ -137,7 +145,7 @@ class ArtefactTest(unittest.TestCase):
     def each(self):
         for rel, fm in sorted(SAMPLE.artefacts.items()):
             with self.subTest(rel):
-                yield rel, fm, SAMPLE.definitions[fm["kind"]]
+                yield rel, fm, definition_of(fm)
 
     def test_identity(self):
         uids, ids = set(), set()
@@ -167,7 +175,7 @@ class ArtefactTest(unittest.TestCase):
             keys = [k for k in fm if k in ENVELOPE]
             self.assertEqual(keys, [k for k in ENVELOPE if k in fm])
             self.assertEqual(list(fm)[:len(keys)], keys)
-            self.assertEqual(fm["provenance"]["definition"], f"{fm['kind']}@{d['version']}")
+            self.assertRegex(fm["provenance"]["definition"], rf"^{re.escape(fm['kind'])}@[1-9][0-9]*$")
             self.assertRegex(fm["provenance"]["plugin"], rf"^{re.escape(d['owner'])} v[0-9]")
             for key in ("created", "updated"):
                 if key in fm:
@@ -336,7 +344,7 @@ class CoverageTest(unittest.TestCase):
     def links_used(self):
         used = set()
         for fm in SAMPLE.artefacts.values():
-            d = SAMPLE.definitions[fm["kind"]]
+            d = definition_of(fm)
             for field, link in d.get("links", {}).items():
                 if fm.get(field):
                     used.add(link.get("relationship", field))
@@ -353,7 +361,7 @@ class CoverageTest(unittest.TestCase):
     def test_every_lifecycle_category(self):
         seen = set()
         for fm in SAMPLE.artefacts.values():
-            d = SAMPLE.definitions[fm["kind"]]
+            d = definition_of(fm)
             seen.add(d["lifecycle"]["categories"].get(fm.get("status")))
         self.assertLessEqual({"proposed", "active", "done", "retired"}, seen)
 

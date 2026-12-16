@@ -121,6 +121,7 @@ Stages are ordered. Each one names the factors assessed in it.
 - **The first stage has no prefix.** Each later stage prefixes its keys with its name: `residual-likelihood`, `residual-rating`.
 - **Values carry over.** When a stage's method uses a factor the stage didn't assess, it reads the previous stage's value. Nothing is stored twice.
 - **An `optional` stage** with no values gives no output and no error.
+- **The first stage, with no values, gives no output and no error too.** An unrated artefact is valid: a risk can be written before it's assessed. A stage with only some of its factors rated gives no output either, as an operation with a missing input does. Whether the factors are expected is up to the kind's definition ([definitions.md](definitions.md#expected-fields)).
 
 ## The output
 

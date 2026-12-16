@@ -1,0 +1,7 @@
+operation: check-definition
+description: person gives the operation's confirmed-by, so it's used only as a default, never derived.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: invalid-operation, level: error}

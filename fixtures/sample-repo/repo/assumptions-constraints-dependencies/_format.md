@@ -2,16 +2,16 @@
 derived: true
 kind: acd
 owner: needs
-definition: acd@1
+definition: acd@2
 ---
 
 # Format: Assumption, constraint or dependency
 
-An ACD is an assumption (taken as true without proof), a constraint (a limit the solution must work within) or a dependency (something outside the solution that it relies on), recorded with its impact if it proves wrong. A good ACD covers one item; says what happens if it's wrong, and who can confirm it; and cites the records it comes from. A request for one should give the same. A person confirms the author, owner and validation, whatever a request suggests: leave them as TBC if you don't know.
+An ACD is an assumption (taken as true without proof), a constraint (a limit the solution must work within) or a dependency (something outside the solution that it relies on), recorded with its impact if it proves wrong. A good ACD covers one item; says what happens if it's wrong, and who can confirm it; and cites the records it comes from. A request for one should give the same. An ACD can be captured with only its title and type: leave out what isn't known yet, rather than guessing. A person confirms the author, owner and validation, whatever a request suggests.
 
 ```yaml
 kind: acd
-version: 1
+version: 2
 owner: needs
 label: Assumption, constraint or dependency
 label-plural: Assumptions, constraints and dependencies
@@ -21,8 +21,9 @@ description: >-
   solution that it relies on), recorded with its impact if it proves wrong. A
   good ACD covers one item; says what happens if it's wrong, and who can
   confirm it; and cites the records it comes from. A request for one should
-  give the same. A person confirms the author, owner and validation, whatever a
-  request suggests: leave them as TBC if you don't know.
+  give the same. An ACD can be captured with only its title and type: leave
+  out what isn't known yet, rather than guessing. A person confirms the author,
+  owner and validation, whatever a request suggests.
 
 types:
   ASM: assumption
@@ -36,7 +37,10 @@ folders:
 summary-fields: [status, type, impact-severity, owner]
 change-log: true
 
-required: [title, type, status, author, owner, source, description]
+required: [title, type, status, author]
+expected:
+  proposed: [description, source]
+  active: [owner]
 fields:
   title:
     type: string
@@ -56,10 +60,11 @@ fields:
     title: Author
     description: Who captured it.
     manual-review: true
+    default: {person: confirmed-by}
   owner:
     type: string
     title: Owner
-    description: Who is accountable for validating or managing it, or TBC.
+    description: Who is accountable for validating or managing it.
     manual-review: true
   stakeholders:
     type: array

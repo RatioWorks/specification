@@ -1,0 +1,7 @@
+operation: check-definition
+description: Every field expected names is declared, or added by an assessment.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: undeclared-field-reference, level: error}

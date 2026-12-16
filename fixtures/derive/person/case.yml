@@ -1,0 +1,11 @@
+operation: derive
+description: person gives the operation's confirmed-by, so the person who creates an artefact can be its author.
+fixed:
+  confirmed-by: Jane Citizen
+input:
+  method:
+    person: confirmed-by
+  values: {}
+expect:
+  value: Jane Citizen
+  issues: []

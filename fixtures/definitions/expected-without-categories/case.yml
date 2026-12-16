@@ -1,0 +1,7 @@
+operation: check-definition
+description: expected is keyed by lifecycle category, so a kind with expected gives categories.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: invalid-lifecycle, level: error}

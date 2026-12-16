@@ -1,0 +1,7 @@
+operation: check-definition
+description: Every status gates names is one the lifecycle field declares.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: invalid-lifecycle, level: error}

@@ -100,6 +100,14 @@ issues:
     level: error
     page: definitions.md
     summary: A required field is missing, or a required body field has no section.
+  expected-field:
+    level: info
+    page: definitions.md
+    summary: A field expected at the artefact's current lifecycle category isn't present yet.
+  overdue-field:
+    level: warning
+    page: definitions.md
+    summary: A field expected at an earlier lifecycle category than the artefact's current one isn't present.
   undeclared-field:
     level: warning
     page: definitions.md
@@ -138,7 +146,7 @@ issues:
   invalid-lifecycle:
     level: error
     page: definitions.md
-    summary: The lifecycle names a status the field doesn't declare, its field isn't a single enum, or its categories miss a status.
+    summary: The lifecycle or the gates name a status the field doesn't declare, its field isn't a single enum, its categories miss a status, gates have no lifecycle, or expected has no categories.
   invalid-link-field:
     level: error
     page: definitions.md
@@ -150,7 +158,7 @@ issues:
   invalid-operation:
     level: error
     page: definitions.md
-    summary: An operation's arguments don't fit it, a value derived from other artefacts is stored, or a scheme uses an operation schemes can't.
+    summary: An operation's arguments don't fit it, a value derived from other artefacts is stored, person is used other than as a field's default, or a scheme uses an operation schemes can't.
   derived-loop:
     level: error
     page: definitions.md
@@ -200,7 +208,11 @@ issues:
   missing-transition-field:
     level: error
     page: writer-operations.md
-    summary: A field the transition requires is missing.
+    summary: A field the transition requires isn't present.
+  unmet-gate:
+    level: error
+    page: writer-operations.md
+    summary: A move to, or a create at, a gated status is refused because a field its gate names isn't present.
   owner-only:
     level: error
     page: writer-operations.md

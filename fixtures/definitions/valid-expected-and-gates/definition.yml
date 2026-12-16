@@ -1,0 +1,35 @@
+kind: note
+version: 1
+owner: sullivan
+label: Note
+label-plural: Notes
+description: A short note, with a status.
+codes: [NOTE]
+required: [title, status, author]
+expected:
+  proposed: [summary]
+  active: [owner]
+gates:
+  agreed: [summary, owner]
+fields:
+  title:
+    type: string
+  author:
+    type: string
+    default: {person: confirmed-by}
+  owner:
+    type: string
+  status:
+    type: string
+    enum: [draft, agreed, dropped]
+  summary:
+    type: string
+    body: Summary
+    empty-text: _None._
+lifecycle:
+  starting-status: draft
+  create-statuses: [agreed]
+  categories:
+    draft: proposed
+    agreed: active
+    dropped: retired

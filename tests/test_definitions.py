@@ -6,7 +6,7 @@ import unittest
 
 import jsonschema
 
-from definition_rules import check
+from definition_rules import check, tightenings
 from helpers import REPO_ROOT, load_register, load_schema, load_yaml
 
 FIXTURES = os.path.join(REPO_ROOT, "fixtures", "definitions")
@@ -131,6 +131,18 @@ class KindsTest(unittest.TestCase):
                 self.assertEqual(codes, set(entry.get("types", {})))
                 self.assertEqual(d.get("type-field"), entry.get("type-field"))
                 self.assertEqual(d.get("folders"), entry.get("folders"))
+
+    def test_a_version_with_no_migration_only_loosens(self):
+        """versions.md: a version with no migration leaves every valid artefact valid, so the next write reaches it."""
+        by_kind = {}
+        for path in definition_files():
+            d = load_yaml(path)
+            by_kind.setdefault(d["kind"], {})[d["version"]] = d
+        for kind, versions in by_kind.items():
+            for n, d in sorted(versions.items()):
+                if n > 1 and "migration" not in d:
+                    with self.subTest(f"{kind}@{n}"):
+                        self.assertIsNone(tightenings(versions[n - 1], d))
 
     def test_every_agreed_kind_with_codes_has_a_definition(self):
         defined = {os.path.basename(os.path.dirname(path)) for path in definition_files()}

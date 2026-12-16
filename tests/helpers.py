@@ -89,12 +89,14 @@ def add_interval(date, interval):
     return date + datetime.timedelta(weeks=weeks, days=days)
 
 
-def evaluate(method, values, today=None):
+def evaluate(method, values, today=None, confirmed_by=None):
     """The value an operation gives, as definitions.md defines the catalogue: a check on the fixtures' answers.
     None when an input is missing."""
     if not isinstance(method, dict):
         return values.get(method) if isinstance(method, str) else method
     (name, arg), = method.items()
+    if name == "person":
+        return confirmed_by
     if name in ("product", "sum", "max"):
         operands = [evaluate(operand, values, today) for operand in arg]
         if None in operands:

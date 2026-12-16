@@ -1,7 +1,7 @@
 kind: requirement
 version: 2
 owner: needs
-label: Requirement (v2, a fixture's own)
+label: Requirement (a fixture's own)
 label-plural: Requirements
 description: >-
   A requirement says what the solution must do, or how well, as one testable
@@ -39,6 +39,14 @@ folders:
 summary-fields: [status, priority, type, owner]
 change-log: true
 
+migration:
+  rename: {component: system}
+  remove: [subtype]
+  map: {priority: {wont: could}}
+  set:
+    review-by: {date-offset: {from: created, interval: P6M}}
+  manual-review: [priority]
+
 required: [title, type, status, author, owner, priority, source, verification-method, statement]
 fields:
   title:
@@ -61,10 +69,6 @@ fields:
       interface: Interface
       constraint: Constraint
       business-rule: Business rule
-  subtype:
-    type: string
-    title: Subtype
-    description: A finer category within the type, such as workflow or audit.
   status:
     type: string
     title: Status
@@ -146,10 +150,14 @@ fields:
     type: string
     title: Release
     description: The release or iteration it's planned for.
-  component:
+  system:
     type: string
-    title: Component
+    title: System
     description: The component that implements it, if known.
+  review-by:
+    type: string
+    title: Review by
+    format: date
   tags:
     type: array
     title: Tags

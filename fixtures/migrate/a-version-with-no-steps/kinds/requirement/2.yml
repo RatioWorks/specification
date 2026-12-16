@@ -1,7 +1,7 @@
 kind: requirement
 version: 2
 owner: needs
-label: Requirement (v2, labels only)
+label: Requirement, relabelled (a fixture's own)
 label-plural: Requirements
 description: >-
   A requirement says what the solution must do, or how well, as one testable

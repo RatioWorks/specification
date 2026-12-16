@@ -1,5 +1,5 @@
 operation: update
-description: The writer knows requirement@2, a fixture's own, and the artefact records @1. It must be migrated first.
+description: The writer knows requirement@2, a fixture's own, whose migration renames and removes fields, and the artefact records @1. It must be migrated first.
 definitions:
 - requirement@1
 - requirement@2

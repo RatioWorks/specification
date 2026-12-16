@@ -11,7 +11,7 @@ ENVELOPE = {
 }
 # What a date-offset may start from besides a declared date field: the clock, and the envelope's dates.
 DATE_STARTS = {"today", "created", "updated"}
-OPERATIONS = {"lookup", "count", "date-offset", "via", "product", "sum", "weighted", "max", "thresholds"}
+OPERATIONS = {"lookup", "count", "date-offset", "via", "product", "sum", "weighted", "max", "thresholds", "person"}
 
 
 def enum_of(field):
@@ -112,6 +112,9 @@ def check(defn, relationships):
         need(defn["type-field"], fields)
     for name in defn.get("required", []) + defn.get("summary-fields", []):
         need(name)
+    for names in list(defn.get("expected", {}).values()) + list(defn.get("gates", {}).values()):
+        for name in names:
+            need(name)
     for name in links:
         need(name, fields)
     lifecycle = defn.get("lifecycle")
@@ -154,6 +157,10 @@ def check(defn, relationships):
             issues.add("undeclared-value")
 
     # The lifecycle
+    if "gates" in defn and not lifecycle:
+        issues.add("invalid-lifecycle")
+    if "expected" in defn and not (lifecycle and "categories" in lifecycle):
+        issues.add("invalid-lifecycle")
     if lifecycle and status_field in fields:
         field = fields[status_field]
         statuses = field.get("enum")
@@ -162,6 +169,7 @@ def check(defn, relationships):
         else:
             named = [lifecycle["starting-status"]] + lifecycle.get("create-statuses", [])
             named += list(lifecycle.get("categories", {}))
+            named += list(defn.get("gates", {}))
             for frm, moves in lifecycle.get("transitions", {}).items():
                 named.append(frm)
                 named.extend(m["to"] for m in moves)
@@ -188,6 +196,9 @@ def check(defn, relationships):
     # Operations
     graph = {}
     for fname, key, field, op in operations:
+        nested = [name for name, _args in walk(op)][1:]
+        if "person" in nested or (key != "default" and "person" in op):
+            issues.add("invalid-operation")
         if key == "derived":
             graph[fname] = {n for n in field_names_in(op) if n in fields}
         for name, args in walk(op):
@@ -242,3 +253,51 @@ def check(defn, relationships):
             seen.add(k)
 
     return sorted(issues)
+
+
+# A version that only loosens (spec/versions.md): what must stay as it was, so every valid artefact stays valid.
+VALIDATION_KEYWORDS = ("type", "format", "pattern", "minLength", "maxLength", "minimum", "maximum", "items",
+                       "minItems", "maxItems", "uniqueItems", "properties", "required", "additionalProperties",
+                       "body")
+UNCHANGED_KEYS = ("title-field", "type-field", "types", "codes", "folders", "assessments")
+
+
+def tightenings(old, new):
+    """How a definition version tightens the one before it, as sorted reasons. None means it only loosens."""
+    reasons = set()
+    for key in UNCHANGED_KEYS:
+        if old.get(key) != new.get(key):
+            reasons.add(f"{key} changed")
+    if (old.get("lifecycle") or {}).get("field", "status") != (new.get("lifecycle") or {}).get("field", "status") \
+            or bool(old.get("lifecycle")) != bool(new.get("lifecycle")):
+        reasons.add("the lifecycle field changed")
+    for name in set(new.get("required", [])) - set(old.get("required", [])):
+        reasons.add(f"required adds {name}")
+    for name, field in old["fields"].items():
+        if name not in new["fields"]:
+            reasons.add(f"{name} removed")
+            continue
+        now = new["fields"][name]
+        for keyword in VALIDATION_KEYWORDS:
+            if field.get(keyword) != now.get(keyword):
+                reasons.add(f"{name}: {keyword} changed")
+        if "enum" in field or "enum" in now:
+            if "enum" not in field or "enum" not in now or not set(field["enum"]) <= set(now["enum"]):
+                reasons.add(f"{name}: enum narrowed")
+        if field.get("derived") != now.get("derived") or field.get("stored") != now.get("stored"):
+            reasons.add(f"{name}: derived value changed")
+    for name, field in new["fields"].items():
+        if name not in old["fields"] and field.get("stored"):
+            reasons.add(f"{name}: a new stored derived value")
+    for name, link in old.get("links", {}).items():
+        now = new.get("links", {}).get(name)
+        if now is None:
+            reasons.add(f"{name}: no longer a link field")
+            continue
+        if link.get("relationship", name) != now.get("relationship", name):
+            reasons.add(f"{name}: relationship changed")
+        if now["targets"] != "any" and (link["targets"] == "any" or not set(link["targets"]) <= set(now["targets"])):
+            reasons.add(f"{name}: targets narrowed")
+        if link.get("placeholders") and not now.get("placeholders"):
+            reasons.add(f"{name}: placeholders withdrawn")
+    return sorted(reasons) or None
