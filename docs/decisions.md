@@ -1344,6 +1344,125 @@ To make this work, **each case names the kinds it's about**, in a `kinds` key in
 - **Sullivan:** its writers check the older configs before creating a project file (RAT-286). The core library's `Plugin` takes the older configs to check, and only Sullivan passes them.
 - **Everyone else:** nothing.
 
+## 2026-12-17
+
+### D40. Required means structure, expected means complete, gates guard a status (RAT-432)
+
+**The problem.** Every kind requires its full content at creation, but no kind checks anything when an artefact is approved. The spec is strict at capture, when little is known, and loose at approval, when it matters. The findings are on RAT-432. In short:
+
+- **Capturing needs guesses.** A requirement can't be created without priority, owner and verification-method, or a risk without likelihood, impact and treatment.
+- **`TBC` only half works.** Writers put it in text fields, but enums such as priority or treatment can't hold it, and a check can't tell it from a real answer.
+- **A required `manual-review` field makes a person confirm a guess** at the moment nobody knows the answer.
+- **Nothing guards a status change.** `transitions[].requires` exists, but only ADR declares transitions, and it requires nothing. A requirement can reach `approved` with an empty statement, or be created there through `create-statuses`.
+
+**Three levels replace the single `required` list.**
+
+| Level | What it protects | Issue | When it refuses |
+| -- | -- | -- | -- |
+| **Required** | The repository, IDs, paths and the graph, and who wrote it | `missing-field`, error | Every write |
+| **Expected** | How complete an artefact is for its stage | `expected-field`, info, or `overdue-field`, warning | Never |
+| **Gates** | Statuses that other people or plugins rely on | `unmet-gate`, error | Only moving to, or creating at, the gated status |
+
+**Required shrinks to the structural floor:** the title field, the type field where the kind has one, the lifecycle field, and `author` where the kind has one. Everything else that's required today becomes expected. `invalid-field` still applies to any value that's present: a wrong value is worse than none, because it reads as an answer.
+
+**`expected` is a new definition key, keyed by lifecycle category:** `expected: {proposed: [statement, source], active: [owner, priority, verification-method]}`.
+
+- **The fields expected of an artefact** are those listed for its current category and every category before it, in the order `proposed`, `active`, `done`. A `retired` artefact expects nothing.
+- **A missing field expected at the current category is `expected-field` (info).** A missing field expected at an earlier category is `overdue-field` (warning): an approved requirement with no verification method, for example.
+- **Expected fields never refuse a write.** They are the to-do list for skills, and the measure of how complete an artefact is in views.
+- **Risk and stakeholder start in `active`,** so everything they expect applies from creation, at info. That's accepted: neither has a draft stage to grade.
+
+**`gates` is a new definition key, keyed by target status,** separate from `transitions`: `gates: {approved: [statement, priority, owner]}`.
+
+- **Checked by `transition` and by `create`.** A move to a gated status, or a create at one (through `create-statuses`), is refused while a gated field is absent (`unmet-gate`).
+- **Declaring a gate doesn't restrict moves.** `transitions` still decides which moves are allowed. A gate only adds a condition on arriving.
+- **No kind declares a gate in 2.1.** Gates are added from evidence, when real use shows that reaching a status without a field caused a problem.
+- **`transitions[].requires` stays,** for a condition that depends on where the move starts.
+
+**"Present" is defined once, for required fields, expected fields, gates and `requires`.** A front-matter field is present when it holds a value other than `null`. A body field is present when its section holds text other than the field's `empty-text`. An empty `## Outcome` or one holding `_None._` doesn't count. Required body fields keep their weaker rule: they only need their section.
+
+**`author` is required, and filled in for the person.** A new catalogue operation, `person`, gives the operation's `confirmed-by`. Requirement, ACD, ADR and risk declare `author` with `default: {person: confirmed-by}`. So the person who creates an artefact is its author unless the payload names someone else, and a value taken from `confirmed-by` is confirmed by definition: nobody is asked twice. Without `confirmed-by` and without an `author` in the payload, the operation gives no value, and the create is refused (`missing-field`). Goal, quality goal and stakeholder have no `author` field.
+
+**`required` is checked after defaults are applied.** A field a default fills in counts as given, as the lifecycle field's starting status already does.
+
+**`manual-review` is unchanged (writer rule 7).** An operation that sets one still needs `confirmed-by`. With these fields no longer required, an agent leaves out what it doesn't know rather than writing a guess for someone to confirm. "Humans decide" (principle 6) stays as it is.
+
+**`TBC` leaves artefacts.** An unknown field is left out: `null` already means absent, and a check can see an absent field. `TBC` stays in request drafts, where it marks the fields a person decides ([requests.md](../spec/requests.md)).
+
+**`update` checks only what it changes:** each field it sets is valid, and it doesn't remove a required field. That allows an incomplete artefact to be repaired one field at a time, and it's what ratio-core already does.
+
+**An unrated risk is valid.** An assessment's first stage with no values gives no output and no error, as an `optional` stage does already.
+
+**Each kind gets version 2 of its definition, except `control`.** Cerberus generates controls whole, so nothing in them is hard to capture.
+
+| Kind | Required | Expected at `proposed` | Expected at `active` |
+| -- | -- | -- | -- |
+| requirement | title, type, status, author | statement, source | owner, priority, verification-method |
+| acd | title, type, status, author | description, source | owner |
+| adr | title, status, author | context, options, source | outcome, owner, decision-makers |
+| goal | title, status | purpose, source | advantage, metric |
+| quality-goal | title, status | quality, scenario, source | priority |
+| risk | title, category, status, author | none | source, owner, likelihood, impact, treatment |
+| stakeholder | role, status | none | topic, influence, source, expectations |
+
+`decision-makers` is new to the ADR's list. An accepted ADR with no decision-makers is incomplete, and nothing said so before.
+
+**A version that only loosens is reached by the next write, with no `migrate`.** A definition version with no `migration` steps, whose `required` adds nothing to the previous version's, and which removes no declared field, is reached implicitly. The next operation that writes the artefact records the new version in `updated-by.definition` and checks the artefact against it. It adds no change-log row of its own. Readers still report an unwritten artefact as `older-definition` (info). Any other new version still needs `migrate`, as D19 says. If the C4 solution model's changes give a kind's version 2 migration steps, that kind's artefacts take the explicit `migrate`.
+
+**One release with the C4 solution model.** Both change the linking kinds. Each kind gets one version 2 holding both changes, so each plugin and the Workbench update their vendored copy once, and no artefact migrates twice.
+
+**Alternatives considered:**
+
+- **Make `missing-field`'s level depend on the stage.** `issues.yml` gives each code one level, and one code with two levels would make a finding's level depend on context that fixtures don't show.
+- **Gates as `transitions[].requires`.** Declaring `transitions` makes it the complete list of moves, so one gate would mean listing every move of the kind. A create at a gated status would skip it.
+- **Expected by status, not category.** Every kind already maps its statuses to the four categories, so one rule covers them all. A kind can get status-level expectations later if it needs them.
+- **Leave `author` expected, and let each user interface pre-fill it.** Simpler for the spec, but every plugin and agent would fill it its own way, and an agent's capture would have no author.
+- **Let an agent write an unconfirmed `manual-review` value at capture.** It would change principle 6 and writer rule 7, and loosening `required` removes the pressure that caused it.
+- **Keep `TBC` as a recognised "unknown".** Only worth it if "asked, and nobody knows" must be told apart from "not asked". Nothing needs that yet.
+- **Migrate every artefact to version 2 explicitly.** Every artefact in every project would need a `migrate` and a change-log row for a change that alters nothing in it.
+- **Gate overrides with a recorded reason.** Not needed while no kind declares a gate.
+
+**What changes here** (the implementation, which follows this decision):
+
+- [definitions.md](../spec/definitions.md): the `expected` and `gates` keys, the `person` operation, `required` checked after defaults, what "present" means, the checking list, `TBC` out of the common-fields table, and `undeclared-field-reference` covering both keys.
+- [writer-operations.md](../spec/writer-operations.md): `create` and `transition` check gates, and `update` checks only what it changes.
+- [versions.md](../spec/versions.md): versions that only loosen are reached implicitly.
+- [assessment-schemes.md](../spec/assessment-schemes.md): a first stage with no values gives no output and no error.
+- The definition meta-schema, and `expected-field`, `overdue-field` and `unmet-gate` in `issues.yml`.
+- `kinds/<kind>/2.yml` for the seven kinds, without `TBC` in their descriptions, and `_format.md` regenerated in the fixtures and the sample repo.
+- New fixtures:
+  - create with only the required fields, `author` filled from `confirmed-by`;
+  - create refused with neither `author` nor `confirmed-by`;
+  - the `person` operation, in `derive/`;
+  - `expected-field` and `overdue-field` reported;
+  - an empty body section failing a gate;
+  - a create at a gated status refused;
+  - a version that only loosens, reached by an update.
+- A check in `tests/` that a version with no migration steps only loosens.
+- The change log's 2.1 row.
+
+**What the peers must change:**
+
+- **Every writer:**
+  - `create` refuses only on the new `required` list;
+  - check gates on `transition` and `create`;
+  - report `expected-field` and `overdue-field`;
+  - record the new version on write when it only loosens;
+  - stop writing `TBC` into artefacts.
+- **Needs Must:** its eliciters ask for owner, priority and verification-method when they're known, and leave them out when they aren't. The ACD writer stops writing `TBC`.
+- **Chesterton:** its eliciter and writer stop writing `TBC` for the owner.
+- **Whiskey Tango:**
+  - a risk can be written before it's assessed;
+  - the review skill's ownerless-risk check reads `expected-field` and `overdue-field` instead of looking for `TBC`.
+- **Cerberus:** request drafts mark the required and expected fields `TBC`, not only the required ones.
+- **Sullivan:** the core library implements `expected`, `gates`, the `person` operation, implicit loosening versions and the new issue codes.
+- **The Workbench:**
+  - ratio-core implements the same;
+  - Archway shows `author` pre-filled with the signed-in person, and status with the starting status;
+  - the MCP tools return expected-field findings;
+  - Archway labels only required fields "(required)", and shows how complete each artefact is;
+  - **separately from this decision,** Archway's create form gives editors to fields an assessment scheme adds, without which a risk can't be created at all.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
