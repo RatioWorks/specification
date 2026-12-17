@@ -1,0 +1,26 @@
+operation: link
+description: 'related allows any kind, but not the model: a model reference there is refused, and nothing is written.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+fixed:
+  today: '2026-12-17'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-17-1000
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  field: related
+  reference: element/close
+  model: model.json
+expect:
+  result: refused
+  issues:
+  - code: disallowed-target
+    level: error

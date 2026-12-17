@@ -1,7 +1,8 @@
 operation: graph
-description: The sample project's graph. It has no issues, because the sample has no errors.
+description: The sample project's graph. It has no issues, because the sample has no errors. Its solution model's nodes are in model.json.
 input:
   repo: repo
+  model: model.json
 expect:
   graph: expected.json
   issues: []

@@ -1,0 +1,6 @@
+operation: check-definition
+description: A link field whose targets are only the model's, element and deployment, may allow placeholders, though it names two.
+input:
+  definition: definition.yml
+expect:
+  issues: []

@@ -151,6 +151,26 @@
       "issues": []
     },
     {
+      "key": "1e7c9ca4-ed7b-4a34-9012-bfbe36a6c835",
+      "uid": "1e7c9ca4-ed7b-4a34-9012-bfbe36a6c835",
+      "fqn": "treasury",
+      "node": "element",
+      "c4-kind": "external",
+      "title": "Treasury bank feed service",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "key": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "uid": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "fqn": "controller",
+      "node": "element",
+      "c4-kind": "actor",
+      "title": "Financial controller",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
       "key": "25836886-519c-4350-a8fe-3ff800ffe4ea",
       "node": "artefact",
       "uid": "25836886-519c-4350-a8fe-3ff800ffe4ea",
@@ -301,6 +321,17 @@
       "issues": []
     },
     {
+      "key": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "uid": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "fqn": "close.reconciler",
+      "node": "element",
+      "parent": "close",
+      "c4-kind": "container",
+      "title": "Reconciliation engine",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
       "key": "55523091-ac6b-43a9-b330-e35d081d5a2f",
       "node": "artefact",
       "uid": "55523091-ac6b-43a9-b330-e35d081d5a2f",
@@ -357,6 +388,13 @@
         "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
         "kind": "requirement",
         "created": "2026-12-02",
+        "updated": "2026-12-17",
+        "updated-by": {
+          "plugin": "needs",
+          "definition": "requirement@2",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000"
+        },
         "title": "Rerun a failed reconciliation alone",
         "type": "functional",
         "status": "draft",
@@ -369,6 +407,9 @@
         ],
         "related": [
           "quality-goal/QG-0002"
+        ],
+        "elements-pending": [
+          "Rerun scheduler"
         ],
         "verification-method": "demonstration"
       },
@@ -428,6 +469,28 @@
       "derived": {},
       "category": "active",
       "issues": []
+    },
+    {
+      "key": "7f38ddba-9dc5-4e28-a652-18327a4095af",
+      "uid": "7f38ddba-9dc5-4e28-a652-18327a4095af",
+      "fqn": "close.evidence",
+      "node": "element",
+      "parent": "close",
+      "c4-kind": "container",
+      "title": "Evidence store",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "key": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "uid": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "fqn": "prod.evidence",
+      "node": "deployment",
+      "parent": "prod",
+      "c4-kind": "storage",
+      "title": "Evidence storage",
+      "lifecycle": "proposed",
+      "option": false
     },
     {
       "key": "7fbd4904-09f4-43d5-97bb-105e40312502",
@@ -549,6 +612,16 @@
       "issues": []
     },
     {
+      "key": "9c92e162-cc96-4c10-b878-dfee3a5d5370",
+      "uid": "9c92e162-cc96-4c10-b878-dfee3a5d5370",
+      "fqn": "prod",
+      "node": "deployment",
+      "c4-kind": "environment",
+      "title": "Production",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
       "key": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
       "node": "artefact",
       "uid": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
@@ -569,12 +642,22 @@
         "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
         "kind": "stakeholder",
         "created": "2026-12-01",
+        "updated": "2026-12-17",
+        "updated-by": {
+          "plugin": "sullivan",
+          "definition": "stakeholder@2",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000"
+        },
         "role": "Financial controller",
         "person": "Priya Shah",
         "topic": "Runs the monthly close, and is its main user",
         "influence": "medium",
         "interest": "high",
         "source": "kick-off workshop, 1 Dec 2026",
+        "elements": [
+          "element/controller"
+        ],
         "status": "active"
       },
       "body": {
@@ -739,6 +822,13 @@
         "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
         "kind": "adr",
         "created": "2026-12-04",
+        "updated": "2026-12-17",
+        "updated-by": {
+          "plugin": "chesterton",
+          "definition": "adr@2",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000"
+        },
         "title": "Keep close evidence for seven years",
         "status": "proposed",
         "author": "Jane Citizen",
@@ -747,6 +837,9 @@
         "related": [
           "requirement/SEC-0001",
           "goal/GOAL-0003"
+        ],
+        "elements": [
+          "deployment/prod.evidence"
         ]
       },
       "body": {
@@ -759,6 +852,50 @@
       },
       "derived": {},
       "category": "proposed",
+      "issues": []
+    },
+    {
+      "key": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "node": "artefact",
+      "uid": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "kind": "architecture-view",
+      "id": "CTX-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "solution-model/architecture-views/CTX-0001-finance-close-in-context.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "eero v0.1.0",
+          "definition": "architecture-view@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000",
+          "source": "architecture review, 17 Dec 2026"
+        },
+        "id": "CTX-0001",
+        "uid": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "architecture-view",
+        "created": "2026-12-17",
+        "title": "Finance close in context",
+        "type": "context",
+        "status": "accepted",
+        "author": "Jane Citizen",
+        "diagrams": [
+          {
+            "view": "context"
+          }
+        ],
+        "scope": "element/close",
+        "level": 1,
+        "related": [
+          "adr/ADR-0002"
+        ]
+      },
+      "body": {
+        "overview": "The close platform and the people and systems around it. The financial controller runs the close in the platform, the treasury's bank feed service sends a feed of each account every day, and the general ledger holds the balances each account is reconciled against.\n\nThe diagram leaves out the auditors, who receive evidence by export, not through the platform.",
+        "motivation": "The platform is a managed service (adr/ADR-0002), so the diagram shows it as one system, with no infrastructure of the finance team's own. Bank feeds are the close's only external input (acd/ASM-0001)."
+      },
+      "derived": {},
+      "category": "active",
       "issues": []
     },
     {
@@ -811,6 +948,15 @@
       "issues": []
     },
     {
+      "key": "element:ledger",
+      "fqn": "ledger",
+      "node": "element",
+      "c4-kind": "external",
+      "title": "General ledger",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
       "key": "external:4d2f6b1e-8a3c-4f5e-9b7d-1c0e2a3f4b5d/requirement/SEC-0004",
       "node": "external",
       "project-id": "4d2f6b1e-8a3c-4f5e-9b7d-1c0e2a3f4b5d",
@@ -838,12 +984,12 @@
         "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
         "kind": "requirement",
         "created": "2026-12-02",
-        "updated": "2026-12-03",
+        "updated": "2026-12-17",
         "updated-by": {
           "plugin": "needs",
-          "definition": "requirement@1",
+          "definition": "requirement@2",
           "architect": "Jane Citizen",
-          "session": "2026-12-03-1000"
+          "session": "2026-12-17-1000"
         },
         "title": "Reconcile bank accounts automatically",
         "type": "functional",
@@ -860,6 +1006,9 @@
         ],
         "related": [
           "acd/ASM-0001"
+        ],
+        "elements": [
+          "element/close.reconciler"
         ],
         "verification-method": "test"
       },
@@ -916,6 +1065,16 @@
       "derived": {},
       "category": "proposed",
       "issues": []
+    },
+    {
+      "key": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "uid": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "fqn": "close",
+      "node": "element",
+      "c4-kind": "system",
+      "title": "Close platform",
+      "lifecycle": "current",
+      "option": false
     },
     {
       "key": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
@@ -982,6 +1141,12 @@
       },
       "category": "active",
       "issues": []
+    },
+    {
+      "key": "pending:5bf430c5-a2e8-4452-b63e-9352f3bc9267/elements/Rerun scheduler",
+      "node": "placeholder",
+      "model": true,
+      "label": "Rerun scheduler"
     },
     {
       "key": "pending:8eb61581-be3c-46f3-8360-c2a1697914c6/stakeholders/Internal audit manager",
@@ -1079,6 +1244,13 @@
       "layer": "artefact"
     },
     {
+      "from": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "to": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "relationship": "represents",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
       "from": "25836886-519c-4350-a8fe-3ff800ffe4ea",
       "to": "8eb61581-be3c-46f3-8360-c2a1697914c6",
       "relationship": "related",
@@ -1111,6 +1283,13 @@
       "to": "768aa75f-492f-43b6-9179-7b68627e64e1",
       "relationship": "related",
       "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "3e2d34fb-c802-49c9-9213-58294f7b8e5b",
+      "to": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "relationship": "related",
+      "origin": "derived",
       "layer": "artefact"
     },
     {
@@ -1149,6 +1328,13 @@
       "layer": "artefact"
     },
     {
+      "from": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "allocated",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
       "from": "55523091-ac6b-43a9-b330-e35d081d5a2f",
       "to": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
       "relationship": "stakeholder-of",
@@ -1160,6 +1346,13 @@
       "to": "bdedad90-5ecc-4001-8cad-1376cf3a7228",
       "relationship": "stakeholder-of",
       "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "to": "pending:5bf430c5-a2e8-4452-b63e-9352f3bc9267/elements/Rerun scheduler",
+      "relationship": "allocated-to",
+      "origin": "declared",
       "layer": "artefact"
     },
     {
@@ -1195,6 +1388,13 @@
       "to": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
       "relationship": "stakeholders",
       "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "to": "c525651f-20f3-465b-bc2c-2fcd9c91a018",
+      "relationship": "affected-by",
+      "origin": "derived",
       "layer": "artefact"
     },
     {
@@ -1265,6 +1465,13 @@
       "to": "1716206e-f20b-43fd-be11-52079bcd63e5",
       "relationship": "threatened-by",
       "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "to": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "relationship": "represented-by",
+      "origin": "declared",
       "layer": "artefact"
     },
     {
@@ -1367,6 +1574,13 @@
     },
     {
       "from": "c525651f-20f3-465b-bc2c-2fcd9c91a018",
+      "to": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "relationship": "affects",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "c525651f-20f3-465b-bc2c-2fcd9c91a018",
       "to": "8eb61581-be3c-46f3-8360-c2a1697914c6",
       "relationship": "related",
       "origin": "declared",
@@ -1376,6 +1590,20 @@
       "from": "c525651f-20f3-465b-bc2c-2fcd9c91a018",
       "to": "bdedad90-5ecc-4001-8cad-1376cf3a7228",
       "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "to": "3e2d34fb-c802-49c9-9213-58294f7b8e5b",
+      "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "to": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "relationship": "scoped-to",
       "origin": "declared",
       "layer": "artefact"
     },
@@ -1391,6 +1619,13 @@
       "to": "8eb61581-be3c-46f3-8360-c2a1697914c6",
       "relationship": "related",
       "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "relationship": "allocated-to",
+      "origin": "declared",
       "layer": "artefact"
     },
     {
@@ -1457,6 +1692,13 @@
       "layer": "artefact"
     },
     {
+      "from": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "to": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "relationship": "scope-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
       "from": "fcf2aa99-bdd5-4aba-b9a3-39b0608dd058",
       "to": "4690149c-1f36-4a9a-875b-2754faa19fa8",
       "relationship": "related",
@@ -1475,6 +1717,13 @@
       "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
       "relationship": "threatens",
       "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "pending:5bf430c5-a2e8-4452-b63e-9352f3bc9267/elements/Rerun scheduler",
+      "to": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "relationship": "allocated",
+      "origin": "derived",
       "layer": "artefact"
     },
     {

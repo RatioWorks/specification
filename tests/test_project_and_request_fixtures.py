@@ -86,6 +86,8 @@ class ProjectFileFixturesTest(unittest.TestCase):
                 self.assertEqual(entry["owner"], default["owner"])
                 self.assertEqual(entry["kinds"],
                                  {k: v["subdirectory"] for k, v in default["kinds"].items()})
+                self.assertEqual(entry.get("model"), default.get("model"))
+                self.assertEqual(entry.get("data-files"), default.get("data-files"))
                 self.assertNotIn("materialisations", entry, "deprecated (D42): sullivan init doesn't write it")
 
     def test_plugin_entries_agree_with_directories(self):

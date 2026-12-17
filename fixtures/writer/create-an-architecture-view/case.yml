@@ -1,0 +1,34 @@
+operation: create
+description: Eero creates a building-block view of the close platform, presenting a view in the model and scoped to the platform, at level 1. It's BBV-0001, in architecture-views/ with no type folder; author is filled in from confirmed-by, and the kind's format is published beside it.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+fixed:
+  today: '2026-12-17'
+  uids:
+  - 8e1f3a5c-7b9d-4e2f-a4c6-8e0a2c4e6f81
+  provenance:
+    plugin: eero v0.1.0
+    architect: Jane Citizen
+    session: 2026-12-17-1000
+  confirmed-by: Jane Citizen
+input:
+  kind: architecture-view
+  payload:
+    title: Close platform
+    type: building-block
+    diagrams:
+    - view: close-platform
+    scope: element/close
+    level: '1'
+    overview: 'The close platform''s two containers: the reconciliation engine, and the evidence store it files evidence in.'
+  model: model.json
+expect:
+  result: ok
+  files: expected
+  issues: []

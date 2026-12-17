@@ -10,6 +10,12 @@ uid: 5bf430c5-a2e8-4452-b63e-9352f3bc9267
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: requirement
 created: '2026-12-02'
+updated: '2026-12-17'
+updated-by:
+  plugin: needs
+  definition: requirement@2
+  architect: Jane Citizen
+  session: 2026-12-17-1000
 title: Rerun a failed reconciliation alone
 type: functional
 status: draft
@@ -21,6 +27,8 @@ parents:
 - requirement/FR-0001
 related:
 - quality-goal/QG-0002
+elements-pending:
+- Rerun scheduler
 verification-method: demonstration
 ---
 
@@ -51,3 +59,4 @@ _None._
 | Date | Change | By |
 | -- | -- | -- |
 | 2026-12-02 | Created | Jane Citizen |
+| 2026-12-17 | Updated: elements-pending | Jane Citizen |

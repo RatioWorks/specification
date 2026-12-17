@@ -100,7 +100,30 @@ issues:
   disallowed-target:
     level: error
     page: identity.md
-    summary: A reference points at a kind its link field doesn't allow.
+    summary: A reference points at a kind its link field doesn't allow, or at the model when the field allows only kinds.
+
+  # The solution model (solution-model.md)
+
+  link-to-retired-element:
+    level: warning
+    page: solution-model.md
+    summary: A link field points at an element or deployment node whose lifecycle is retired.
+  view-not-in-model:
+    level: warning
+    page: solution-model.md
+    summary: An architecture view's diagram names a view the model doesn't have.
+  view-kind-mismatch:
+    level: info
+    page: solution-model.md
+    summary: A runtime view presents a view that isn't dynamic, or a deployment view one that isn't a deployment view. It's a convention, not a rule.
+  view-presented-twice:
+    level: warning
+    page: solution-model.md
+    summary: Two architecture views present the same model view, so their explanations of one picture may contradict each other.
+  view-without-artefact:
+    level: info
+    page: solution-model.md
+    summary: A model view that no architecture view presents. A working view is allowed.
 
   # An artefact against its definition (definitions.md)
 

@@ -24,7 +24,7 @@ A repository's artefacts and their links form a graph. This page defines the gra
 | `project-id` | The project the repository belongs to |
 | `nodes` | Every node, sorted by `key` |
 | `edges` | Every edge, sorted by `from`, then `relationship`, then `to` |
-| `issues` | Issues that belong to the repository as a whole, not to one node, such as a duplicate `uid`. Each is `{code, level, paths}`, where `paths` lists the files it concerns, sorted |
+| `issues` | Issues that belong to the repository as a whole, not to one node, such as a duplicate `uid`. Each is `{code, level, paths, view}`, where `paths` lists the files it concerns, sorted, and `view`, for a check on the solution model, names the model view it concerns ([solution-model.md](solution-model.md#checks)). Each has whichever of `paths` and `view` applies |
 
 **The graph leaves out** the definitions, which consumers read from the specification package or their vendored copy, and any timestamp, so the same repository always gives the same graph.
 
@@ -80,13 +80,41 @@ An artefact is keyed `path:<path>`, by its path relative to the root, when its `
 
 The node still has every other key, and its issues say why. A missing or malformed `uid` is an issue on the node. A shared one is an issue of the repository's, whose `paths` lists the files that share it. Everything that points at the artefact, an edge from a reference included, uses its path key.
 
+### Model nodes
+
+One node for each element and deployment node of the project's solution model ([solution-model.md](solution-model.md)), as the binding gives them, whether or not anything links to it. A project with no model has none.
+
+```json
+{
+  "key": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d",
+  "node": "element",
+  "uid": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d",
+  "fqn": "close.reconciler",
+  "parent": "close",
+  "c4-kind": "container",
+  "title": "Reconciliation engine",
+  "lifecycle": "proposed",
+  "option": false
+}
+```
+
+| Key | Meaning |
+| -- | -- |
+| `key` | The node's `uid`, or `element:<fqn>` or `deployment:<fqn>` when it has none, as an artefact without a uid is keyed by its path |
+| `node` | `element` or `deployment` |
+| `uid`, `fqn`, `parent`, `c4-kind`, `title`, `tags`, `lifecycle`, `option` | As in the model-node format ([solution-model.md](solution-model.md#the-model-node-format)), each where it's present |
+
+- **A reference to a model node** is an edge to its key, with the link field's relationship, and its inverse is derived, as for an artefact.
+- **`parent` is a property, not an edge.** Rolling links up to parent elements is for views, not the graph.
+- **Views aren't nodes.** Their checks are issues of the repository's, or of the artefact that presents them.
+
 ### Other nodes
 
 | `node` | `key` | What it is |
 | -- | -- | -- |
-| `placeholder` | `pending:<holder key>/<field>/<text>` | An artefact that should exist but doesn't yet ([definitions.md](definitions.md#placeholders)). It has `kind` (the link field's target kind) and `label` (its text) |
+| `placeholder` | `pending:<holder key>/<field>/<text>` | An artefact that should exist but doesn't yet ([definitions.md](definitions.md#placeholders)). It has `kind` (the link field's target kind) and `label` (its text). A placeholder for a part of the solution model has `model: true` in place of `kind` |
 | `external` | `external:<project-id>/<kind>/<id>`, or `external:<uid>` | An artefact outside the graph: one named by a reference across projects, with `project-id`, `kind` and `id`; or the source of a copy that isn't in this repository, with `uid` only |
-| `missing` | `missing:<kind>/<id>` | The target of a reference that resolves to nothing in this project. It has `kind` and `id` |
+| `missing` | `missing:<kind>/<id>` | The target of a reference that resolves to nothing in this project. It has `kind` and `id`. For a broken model reference, `kind` is `element` or `deployment` and `id` the FQN (`missing:element/close.archive`) |
 | `request` | `request:<path>` | A request in `working/`, keyed by its path ([requests.md](requests.md#requests-in-a-graph)). It has `path` and `status` |
 
 ## Edges
@@ -103,7 +131,7 @@ The node still has every other key, and its issues say why. A missing or malform
 | `layer` | `artefact`, `lineage` (`derived-from`) or `request` (transient) |
 
 - **Every declared edge has its inverse** as a derived edge, from the target back to the source, named by the vocabulary's `inverse`. A symmetric relationship's inverse has the same name.
-- **A reference to a placeholder, an external artefact or a missing target** is an edge to that node.
+- **A reference to a placeholder, an external artefact, a model node or a missing target** is an edge to that node, in the `artefact` layer.
 - **An ambiguous reference**, to an ID that two artefacts share, has no edge: the graph doesn't guess which one is meant. The artefact that holds it has the issue (`ambiguous-reference`).
 - **`derived-from`** is an edge in the `lineage` layer, to the node whose key is the source's `uid` if there is one, and otherwise to the `external` node `external:<uid>`.
 

@@ -1,0 +1,16 @@
+operation: check
+description: 'An accepted context view that presents a view in the model, scoped to an element: no issues.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  file: solution-model/architecture-views/CTX-0001-finance-close-in-context.md
+  model: model.json
+expect:
+  result: ok
+  issues: []

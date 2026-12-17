@@ -1,0 +1,8 @@
+operation: resolve
+description: 'deployment/<fqn> names a deployment node. An element and a deployment node may share an FQN: the reference''s first part tells them apart.'
+input:
+  reference: deployment/prod.evidence
+  model: model.json
+expect:
+  value: 7f68d2f2-7c86-4be3-a3ed-009ce18a0371
+  issues: []

@@ -1,0 +1,18 @@
+operation: check
+description: The manual spreadsheet the close used to run in is retired in the model. A link to it is still read, with a warning.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  model: model.json
+expect:
+  result: ok
+  issues:
+  - code: link-to-retired-element
+    level: warning

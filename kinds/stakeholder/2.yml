@@ -61,6 +61,12 @@ fields:
     description: Related artefacts of any kind.
     items: {type: string}
     uniqueItems: true
+  elements:
+    type: array
+    title: Elements
+    description: The actors in the solution model that stand for the stakeholder, as element/<fqn>. An actor the model doesn't have yet goes in elements-pending.
+    items: {type: string}
+    uniqueItems: true
   tags:
     type: array
     title: Tags
@@ -89,6 +95,10 @@ fields:
 links:
   related:
     targets: any
+  elements:
+    relationship: represented-by
+    targets: [element]
+    placeholders: true
 
 lifecycle:
   starting-status: active

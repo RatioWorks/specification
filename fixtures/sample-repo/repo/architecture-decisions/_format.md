@@ -87,6 +87,12 @@ fields:
     description: Related artefacts of any kind.
     items: {type: string}
     uniqueItems: true
+  elements:
+    type: array
+    title: Elements
+    description: The parts of the solution model the decision affects, an option's elements included, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    items: {type: string}
+    uniqueItems: true
   tags:
     type: array
     title: Tags
@@ -133,6 +139,10 @@ links:
     targets: [adr]
   related:
     targets: any
+  elements:
+    relationship: affects
+    targets: [element, deployment]
+    placeholders: true
 
 lifecycle:
   starting-status: proposed

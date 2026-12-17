@@ -1,0 +1,19 @@
+operation: graph
+description: Every model node is a node, linked or not, keyed by its uid or, for the general ledger, element:ledger. FR-0002's elements become allocated-to edges, with allocated derived; its placeholder is a node with no kind; a broken reference is a missing node, missing:element/close.archive. The architecture view is scoped-to the close platform.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+- requirement@2
+input:
+  model: model.json
+expect:
+  pending: true
+  issues:
+  - code: broken-reference
+    level: warning
+    path: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md

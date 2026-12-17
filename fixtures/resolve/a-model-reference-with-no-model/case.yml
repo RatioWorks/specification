@@ -1,0 +1,9 @@
+operation: resolve
+description: A project with no model has no model nodes, so every model reference in it is broken.
+input:
+  reference: element/close
+expect:
+  value: null
+  issues:
+  - code: broken-reference
+    level: warning

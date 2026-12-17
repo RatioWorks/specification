@@ -9,9 +9,11 @@ import os
 import re
 import unittest
 
-from helpers import PROJECT_FILE, REPO_ROOT, evaluate, front_matter, load_yaml, schema_validator
+from helpers import PROJECT_FILE, REPO_ROOT, evaluate, front_matter, load_json, load_yaml, schema_validator
 
 REPO = os.path.join(REPO_ROOT, "fixtures", "sample-repo", "repo")
+MODEL = os.path.join(REPO_ROOT, "fixtures", "sample-repo", "model.json")
+MODEL_NODES = {"element", "deployment"}
 KINDS = os.path.join(REPO_ROOT, "kinds")
 ENVELOPE = ["provenance", "id", "uid", "project-id", "derived-from", "kind", "created", "updated", "updated-by",
             "schemes"]
@@ -67,6 +69,8 @@ class Sample:
 
     def __init__(self):
         self.project = load_yaml(os.path.join(REPO, PROJECT_FILE))
+        self.model = load_json(MODEL)
+        self.model_nodes = {(n["node"], n["fqn"]): n for n in self.model["nodes"]}
         self.definitions = definitions()
         self.schemes = {f"{s['scheme']}@{s['version']}": s for s in load_yaml(os.path.join(REPO, ".schemes.yml"))["schemes"]}
         base = self.project.get("base", ".")
@@ -134,6 +138,9 @@ class Sample:
         match = REFERENCE.match(reference)
         if not match:
             return None
+        if match["kind"] in MODEL_NODES:  # identity.md, model references: never qualified
+            node = self.model_nodes.get((match["kind"], match["id"]))
+            return None if match["project"] or node is None else node
         if match["project"] and match["project"] != self.project["project-id"]:
             return "other"
         found = [rel for rel, fm in self.artefacts.items() if fm["kind"] == match["kind"] and fm["id"] == match["id"]]
@@ -274,12 +281,16 @@ class ArtefactTest(unittest.TestCase):
     def test_each_reference_resolves_to_a_kind_its_field_allows(self):
         for rel, fm, d in self.each():
             for field, link in d.get("links", {}).items():
-                for reference in fm.get(field, []):
+                value = fm.get(field, [])
+                for reference in [value] if isinstance(value, str) else value:
                     target = SAMPLE.resolve(reference)
                     self.assertIsNotNone(target, reference)
                     if target == "other":
                         continue
-                    if link["targets"] != "any":
+                    if isinstance(target, dict):  # a model node: only a field that names its node allows it
+                        self.assertIn(target["node"], link["targets"], reference)
+                        self.assertNotEqual(target.get("lifecycle"), "retired", reference)
+                    elif link["targets"] != "any":
                         self.assertIn(SAMPLE.artefacts[target]["kind"], link["targets"], reference)
 
     def test_stored_outputs_are_what_the_recorded_scheme_computes(self):
@@ -326,7 +337,7 @@ class ProjectTest(unittest.TestCase):
 
     def test_no_counter_is_behind_the_files(self):
         configs = {"needs": ".needs.yml", "chesterton": ".chesterton.yml", "whiskey-tango": ".risks.yml",
-                   "cerberus": ".cerberus.yml", "sullivan": ".sullivan.yml"}
+                   "cerberus": ".cerberus.yml", "sullivan": ".sullivan.yml", "eero": ".eero.yml"}
         highest = {}
         for fm in SAMPLE.artefacts.values():
             owner = SAMPLE.definitions[fm["kind"]]["owner"]
@@ -406,6 +417,19 @@ class CoverageTest(unittest.TestCase):
 
     def test_every_agreed_kind_with_a_definition(self):
         self.assertEqual({fm["kind"] for fm in SAMPLE.artefacts.values()}, set(SAMPLE.definitions))
+
+    def test_the_model(self):
+        """solution-model.md: the sample's model nodes are valid, linked to, and each view presented once."""
+        self.assertEqual(list(schema_validator("model.schema.json").iter_errors(SAMPLE.model)), [])
+        linked = {SAMPLE.resolve(r)["fqn"] for fm in SAMPLE.artefacts.values() for v in fm.values()
+                  for r in ([v] if isinstance(v, str) else v if isinstance(v, list) else [])
+                  if isinstance(r, str) and r.split("/")[0] in MODEL_NODES}
+        self.assertTrue(linked)
+        self.assertTrue(any(r.startswith("deployment/") for fm in SAMPLE.artefacts.values()
+                            for r in fm.get("elements", [])), "a link to a deployment node")
+        presented = [entry["view"] for fm in SAMPLE.artefacts.values() if fm["kind"] == "architecture-view"
+                     for entry in fm.get("diagrams", []) if "view" in entry]
+        self.assertEqual(sorted(presented), sorted(v["id"] for v in SAMPLE.model["views"]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+kind: widget
+version: 1
+owner: eero
+label: Widget
+label-plural: Widgets
+description: A thing placed in the solution.
+codes: [WDG]
+fields:
+  title:
+    type: string
+  elements:
+    type: array
+    items: {type: string}
+links:
+  elements:
+    relationship: allocated-to
+    targets: [element, deployment]
+    placeholders: true

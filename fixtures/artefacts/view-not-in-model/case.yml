@@ -1,0 +1,18 @@
+operation: check
+description: The diagram names a view the model doesn't have, perhaps renamed in the model. A warning.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  file: solution-model/architecture-views/CTX-0001-finance-close-in-context.md
+  model: model.json
+expect:
+  result: ok
+  issues:
+  - code: view-not-in-model
+    level: warning

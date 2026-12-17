@@ -12,13 +12,16 @@ NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*\Z")
 CODE_RE = re.compile(r"^[A-Z]+\Z")
 STATUSES = {"agreed", "proposed", "undecided"}
 
-# The 14 directory names fixed on RAT-188 (comment of 29 Nov 2026).
+# The 14 directory names fixed on RAT-188 (comment of 29 Nov 2026), with solution-model in place of
+# context-scope, building-block-view, runtime-view and deployment-view (D45).
 AGREED_NAMES = {
-    "architecture-decisions", "assumptions-constraints-dependencies", "building-block-view",
-    "context-scope", "deployment-view", "glossary", "introduction-goals", "principles-concepts",
-    "quality-requirements", "requirements", "risks", "runtime-view", "solution-strategy",
-    "technical-debt",
+    "architecture-decisions", "assumptions-constraints-dependencies", "glossary", "introduction-goals",
+    "principles-concepts", "quality-requirements", "requirements", "risks", "solution-model",
+    "solution-strategy", "technical-debt",
 }
+RETIRED_NAMES = {"context-scope", "building-block-view", "runtime-view", "deployment-view"}
+# Names that model references use in place of a kind (identity.md, "Model references").
+RESERVED_KINDS = {"element", "deployment"}
 
 
 def all_kinds(register):
@@ -56,6 +59,20 @@ class RegisterTest(unittest.TestCase):
 
     def test_agreed_names_are_all_present(self):
         self.assertLessEqual(AGREED_NAMES, set(self.register["directories"]))
+        self.assertFalse(RETIRED_NAMES & set(self.register["directories"]))
+
+    def test_no_kind_takes_a_reserved_name(self):
+        for _, _, kname, _ in all_kinds(self.register):
+            self.assertNotIn(kname, RESERVED_KINDS)
+
+    def test_one_directory_holds_the_model(self):
+        """solution-model.md: a project has one model, in the directory whose entry has `model`."""
+        holding = {n: d for n, d in self.register["directories"].items() if "model" in d}
+        self.assertEqual(list(holding), ["solution-model"])
+        directory = holding["solution-model"]
+        self.assertEqual(directory["owner"], "eero")
+        self.assertEqual(set(directory["model"]), {"root", "binding"})
+        self.assertRegex(directory["model"]["binding"], NAME_RE)
 
     def test_keys_are_kebab_case(self):
         """D11, D24: every key the spec defines is kebab-case. ID codes are values used as keys."""
@@ -148,7 +165,9 @@ class RegisterTest(unittest.TestCase):
         """What init would write from the register passes the project-file schema."""
         doc = {"version": self.register["version"], "project-id": "7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13",
                "directories": {n: {"path": n, "owner": d["owner"],
-                                   "kinds": {k: v["subdirectory"] for k, v in d["kinds"].items()}}
+                                   "kinds": {k: v["subdirectory"] for k, v in d["kinds"].items()},
+                                   **({"model": d["model"]} if "model" in d else {}),
+                                   **({"data-files": d["data-files"]} if "data-files" in d else {})}
                                for n, d in self.register["directories"].items()}}
         jsonschema.validate(doc, load_schema("project-file.schema.json"),
                             cls=jsonschema.Draft202012Validator)

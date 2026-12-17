@@ -1,0 +1,16 @@
+operation: check
+description: 'A deployment view presenting a deployment view of the model, scoped to a deployment node: no issues. A context view may present any kind of view.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  file: solution-model/architecture-views/DPV-0001-production.md
+  model: model.json
+expect:
+  result: ok
+  issues: []

@@ -104,6 +104,12 @@ fields:
     description: Related artefacts of any kind, such as another risk, an ACD, a control or an ADR.
     items: {type: string}
     uniqueItems: true
+  elements:
+    type: array
+    title: Elements
+    description: The parts of the solution model it would materialise in, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    items: {type: string}
+    uniqueItems: true
   component:
     type: string
     title: Component
@@ -171,6 +177,10 @@ links:
     targets: [requirement]
   related:
     targets: any
+  elements:
+    relationship: materialises-in
+    targets: [element, deployment]
+    placeholders: true
 
 lifecycle:
   starting-status: open

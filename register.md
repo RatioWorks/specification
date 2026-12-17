@@ -18,17 +18,16 @@ The data is in [register.yml](register.yml). Where this page and the data differ
 | `assessments/` | `business-impact-assessment` (`business-impact/`) | Per kind, undecided | Directory agreed |
 | `costs/` | none yet | Undecided | Undecided |
 | `introduction-goals/` | `goal` (`goals/`), `quality-goal` (`quality-goals/`), `stakeholder` (`stakeholders/`). Data file: `overview.md` | Sullivan (RAT-222) | Agreed |
-| `context-scope/` | defined in RAT-190 | Sullivan | Agreed |
 | `solution-strategy/` | defined in RAT-190 | Sullivan | Agreed |
-| `building-block-view/` | defined in RAT-190 | Sullivan | Agreed |
-| `runtime-view/` | defined in RAT-190 | Sullivan | Agreed |
-| `deployment-view/` | defined in RAT-190 | Sullivan | Agreed |
+| `solution-model/` | `architecture-view` (`architecture-views/`). The model's sources, read by the LikeC4 binding from the directory's root. Data files: `**/*.c4`, `likec4.config.json` | Eero (D45) | Agreed |
 | `principles-concepts/` | principles and concepts, one subdirectory each (RAT-190) | Sullivan | Agreed |
 | `glossary/` | defined in RAT-190 | Sullivan | Agreed |
 
 **Not committed:** `continuity-recovery/` (expected to belong to Armageddon), `operations/` and `retirement/`. Soap Dispenser owns no directory: its output is transient, in `working/soap/`. A project may register any of these itself.
 
-A directory may also register **data files**: files its owner writes at the top of the directory that aren't artefacts ([repository.md](spec/repository.md#data-files)). Two directories have them today: `security/` (Cerberus's facts and profile for the solution) and `introduction-goals/` (`overview.md`, the narrative of the project's purpose and context).
+A directory may also register **data files**: files its owner writes in the directory that aren't artefacts ([repository.md](spec/repository.md#data-files)). Three directories have them today: `security/` (Cerberus's facts and profile for the solution), `introduction-goals/` (`overview.md`, the narrative of the project's purpose and context) and `solution-model/` (the model's sources).
+
+**The solution model.** `solution-model/` holds the project's solution design as a model, and replaces `context-scope/`, `building-block-view/`, `runtime-view/` and `deployment-view/`, none of which registered a kind (D45). Its entry says where the model's root is (`model.root`, relative to the directory) and which binding reads it (`model.binding`). A project's existing directories of the four old names stay allowed ([repository.md](spec/repository.md#directories-not-in-the-register)). Sullivan's arc42 view maps §3, §5, §6 and §7 to the types of `architecture-view` ([solution-model.md](spec/solution-model.md)).
 
 Where a directory or kind hasn't been decided, the register says so rather than guessing. RAT-190 (Sullivan), RAT-191 (§10), RAT-192 (Ludgate) and RAT-207 (Cerberus) settle the gaps.
 
@@ -46,6 +45,7 @@ Where a directory or kind hasn't been decided, the register says so rather than 
 | `goal` | Sullivan | `GOAL` | None | none |
 | `quality-goal` | Sullivan | `QG` | None | none |
 | `stakeholder` | Sullivan | `STK` | None | none |
+| `architecture-view` | Eero | `CTX` context, `BBV` building-block, `RTV` runtime, `DPV` deployment | None (a shared directory) | `type` |
 
 **Codes.**
 
@@ -53,9 +53,11 @@ Where a directory or kind hasn't been decided, the register says so rather than 
 - Across plugins, one code is shared today: `SEC` is both a requirement and a risk. That's safe because a reference across kinds is always qualified (`requirement/SEC-0001`, `risk/SEC-0001`; see [identity.md](spec/identity.md#references)).
 - A new code should avoid every code in this table. `REQ` is reserved and unused, because it reads as "requirement".
 
+**Reserved kind names.** `element` and `deployment` name the solution model's nodes in references (`element/<fqn>`), so no kind may take either name ([identity.md](spec/identity.md#model-references)).
+
 ## Plugin names
 
-`needs`, `chesterton`, `whiskey-tango`, `cerberus`, `ludgate`, `armageddon`, `soap-dispenser` and `sullivan`. A plugin's name is its `working/<plugin>/` directory and its key in the project file. It must never be the same as a kind name, singular or plural.
+`needs`, `chesterton`, `whiskey-tango`, `cerberus`, `ludgate`, `armageddon`, `soap-dispenser`, `sullivan` and `eero`. A plugin's name is its `working/<plugin>/` directory and its key in the project file. It must never be the same as a kind name, singular or plural.
 
 ## Changing the register
 

@@ -1,0 +1,8 @@
+operation: check-definition
+description: element names the solution model's elements in references, so no kind may take it.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - code: definition-schema
+    level: error

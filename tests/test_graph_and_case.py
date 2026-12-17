@@ -13,6 +13,7 @@ UID_A = "3f0e9a54-6c1d-4b7e-8a25-91d4c7e0b362"
 UID_B = "9d2e4c61-0b7a-4f3e-a1c5-7e8f9a0b1c2d"
 UID_GONE = "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e"
 PATH_C = "requirements/functional/FR-0007-export-the-ledger.md"
+UID_E = "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"
 
 
 def artefact(key, path, **extra):
@@ -42,6 +43,13 @@ def sample_graph():
              "kind": "stakeholder", "label": "Head of Procurement"},
             {"key": "request:working/risks/cerberus-CTL-0031-data-held-in-sweden.md", "node": "request",
              "path": "working/risks/cerberus-CTL-0031-data-held-in-sweden.md", "status": "open"},
+            {"key": UID_E, "node": "element", "uid": UID_E, "fqn": "close.reconciler", "parent": "close",
+             "c4-kind": "container", "title": "Reconciliation engine", "lifecycle": "current", "option": False},
+            {"key": "deployment:prod.vm", "node": "deployment", "fqn": "prod.vm", "parent": "prod",
+             "c4-kind": "vm", "title": "Managed VM", "option": False},
+            {"key": "pending:" + UID_A + "/elements/Evidence archive", "node": "placeholder", "model": True,
+             "label": "Evidence archive"},
+            {"key": "missing:element/close.archive", "node": "missing", "kind": "element", "id": "close.archive"},
         ],
         "edges": [
             {"from": UID_A, "to": UID_B, "relationship": "parents", "origin": "declared", "layer": "artefact"},
@@ -50,9 +58,15 @@ def sample_graph():
              "origin": "declared", "layer": "lineage"},
             {"from": "request:working/risks/cerberus-CTL-0031-data-held-in-sweden.md", "to": UID_A,
              "relationship": "raised-for", "origin": "declared", "layer": "request"},
+            {"from": UID_A, "to": UID_E, "relationship": "allocated-to", "origin": "declared", "layer": "artefact"},
+            {"from": UID_E, "to": UID_A, "relationship": "allocated", "origin": "derived", "layer": "artefact"},
         ],
         "issues": [{"code": "duplicate-id", "level": "error",
-                    "paths": ["requirements/functional/FR-0042-a.md", "requirements/functional/FR-0042-b.md"]}],
+                    "paths": ["requirements/functional/FR-0042-a.md", "requirements/functional/FR-0042-b.md"]},
+                   {"code": "view-presented-twice", "level": "warning", "view": "close-platform",
+                    "paths": ["solution-model/architecture-views/BBV-0001-a.md",
+                              "solution-model/architecture-views/BBV-0002-b.md"]},
+                   {"code": "view-without-artefact", "level": "info", "view": "context"}],
         "x-workbench": {"generated": "2026-12-04T10:00:00Z"},
     }
 
@@ -86,6 +100,17 @@ class GraphSchemaTest(unittest.TestCase):
         self.bad(self.changed(lambda d: d["nodes"][7].pop("status")))                # request
         self.bad(self.changed(lambda d: d["nodes"][0].update(colour="blue")))        # artefact
         self.bad(self.changed(lambda d: d["nodes"][0].update(node="stub")))
+
+    def test_model_nodes(self):
+        self.bad(self.changed(lambda d: d["nodes"][8].pop("fqn")))
+        self.bad(self.changed(lambda d: d["nodes"][8].update(kind="requirement")))      # not an artefact
+        self.bad(self.changed(lambda d: d["nodes"][8].update(lifecycle="deprecated")))
+        self.bad(self.changed(lambda d: d["nodes"][9].update(key="prod.vm")))           # keyed by uid or <node>:<fqn>
+        self.bad(self.changed(lambda d: d["nodes"][9].update(key="path:prod.vm")))
+        self.bad(self.changed(lambda d: d["nodes"][9].pop("option")))
+        self.bad(self.changed(lambda d: d["nodes"][10].update(kind="element")))        # a model placeholder has no kind
+        self.bad(self.changed(lambda d: d["nodes"][10].pop("model")))
+        self.bad(self.changed(lambda d: d["issues"][2].update(view="")))
 
     def test_edges_name_their_layer_and_origin(self):
         self.bad(self.changed(lambda d: d["edges"][0].pop("origin")))

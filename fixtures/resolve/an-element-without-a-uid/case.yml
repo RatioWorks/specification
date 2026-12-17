@@ -1,0 +1,8 @@
+operation: resolve
+description: 'The general ledger has no uid in the model, so it''s keyed by its FQN, element:ledger. It''s no issue: a uid is the binding''s business.'
+input:
+  reference: element/ledger
+  model: model.json
+expect:
+  value: element:ledger
+  issues: []

@@ -87,6 +87,12 @@ fields:
     description: Related artefacts of any kind, such as another ACD, a requirement or a risk.
     items: {type: string}
     uniqueItems: true
+  elements:
+    type: array
+    title: Elements
+    description: The parts of the solution model it concerns, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    items: {type: string}
+    uniqueItems: true
   tags:
     type: array
     title: Tags
@@ -141,6 +147,10 @@ links:
     placeholders: true
   related:
     targets: any
+  elements:
+    relationship: concerns
+    targets: [element, deployment]
+    placeholders: true
 
 lifecycle:
   starting-status: draft

@@ -1,0 +1,18 @@
+operation: check
+description: A runtime view expects a dynamic view, and this one presents a static element view. A convention, so only info.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  file: solution-model/architecture-views/RTV-0001-a-daily-reconciliation.md
+  model: model.json
+expect:
+  result: ok
+  issues:
+  - code: view-kind-mismatch
+    level: info

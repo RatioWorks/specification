@@ -10,12 +10,12 @@ uid: f0607721-bdfe-4798-8018-8ec8f97d7c4f
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: requirement
 created: '2026-12-02'
-updated: '2026-12-03'
+updated: '2026-12-17'
 updated-by:
   plugin: needs
-  definition: requirement@1
+  definition: requirement@2
   architect: Jane Citizen
-  session: 2026-12-03-1000
+  session: 2026-12-17-1000
 title: Reconcile bank accounts automatically
 type: functional
 status: approved
@@ -29,6 +29,8 @@ parents:
 - goal/GOAL-0001
 related:
 - acd/ASM-0001
+elements:
+- element/close.reconciler
 verification-method: test
 ---
 
@@ -61,3 +63,4 @@ _None._
 | -- | -- | -- |
 | 2026-12-02 | Created | Jane Citizen |
 | 2026-12-03 | Status: draft → approved | Sam Lee |
+| 2026-12-17 | Updated: elements | Jane Citizen |

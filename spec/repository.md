@@ -135,7 +135,7 @@ References never point at a generated file. One file is generated to a form the 
 
 ## Data files
 
-A **data file** is a file the owner of a directory writes that holds data rather than an artefact: an input to the owner's work, or a description of the solution it works from, that belongs to the project and outlives a session. Cerberus's facts file for a solution (`security/<solution>.facts.json`) is one. It isn't a kind: there's no collection of them to grow, and nothing cites them as knowledge about the project.
+A **data file** is a file the owner of a directory writes that holds data rather than an artefact: an input to the owner's work, or a description of the solution it works from, that belongs to the project and outlives a session. Cerberus's facts file for a solution (`security/<solution>.facts.json`) is one, and the solution model's sources, in `solution-model/`, are others ([solution-model.md](solution-model.md#where-the-model-is)). It isn't a kind: there's no collection of them to grow, and nothing cites them as knowledge about the project.
 
 - **Where:** in a directory whose kinds the owner owns, beside the kind subdirectories or in folders of their own. Rule 4 allows them there. Never inside a kind's subdirectory.
 - **Registering one states what it means, not permission to have it.** Any file may sit in a directory ([which files are artefacts](#which-files-are-artefacts)). The owner registers a pattern for each of its data files, so other plugins know what they are and that no tool deletes them: in the default register (`data-files` on the directory), and a project may add more in the project file (`directories.<name>.data-files`).
@@ -175,5 +175,7 @@ So a plugin name must never be the same as a kind name. Whether `working/` is co
 ## Directories not in the register
 
 A project may hold directories that the register doesn't list. They're allowed, but the family can't see their context until they're registered in the project file. Sullivan's coverage report lists them.
+
+That includes directories the register once listed. `context-scope/`, `building-block-view/`, `runtime-view/` and `deployment-view/` left it in 2.1, replaced by `solution-model/` ([solution-model.md](solution-model.md)), and a project that has them keeps them.
 
 The register ([register.md](../register.md)) doesn't yet commit `continuity-recovery/`, `operations/` and `retirement/`, or any directory owned by Soap Dispenser.

@@ -48,7 +48,7 @@ Moves an artefact's lifecycle field to another status. It's the only operation t
 
 Add a reference to a link field, or take one away. A placeholder is added to, or taken from, the field's `-pending` list.
 
-- **Checks:** it's a link field, the reference is qualified, and the target's kind is allowed. A missing target is a warning (`broken-reference`), not a refusal. A loop in an `acyclic` relationship is refused (`cycle`). A placeholder is accepted only where the field allows them.
+- **Checks:** it's a link field, the reference is qualified, and the target's kind is allowed: for a model reference, that the field names its node, `element` or `deployment` ([solution-model.md](solution-model.md#links-to-the-model)). A missing target is a warning (`broken-reference`), not a refusal. A writer that can't read the project's model, because it doesn't implement its binding, links a model reference without looking it up, and says so. A loop in an `acyclic` relationship is refused (`cycle`). A placeholder is accepted only where the field allows them.
 - **Writes:** the reference, or the `-pending` entry. `link` may resolve a placeholder: given a reference and the placeholder's text, it takes the text out of `-pending` and adds the reference. An emptied list's key is removed. `updated` and `updated-by`, and a change-log row. **The target's file is never touched.**
 
 ### `migrate`
@@ -63,7 +63,7 @@ Moves an artefact to a newer definition version, or to a new assessment scheme v
 Makes a new artefact from an existing one, in this project or another ([the copy rule](identity.md#the-copy-rule)).
 
 - **Checks:** the source has a valid `uid`.
-- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped, each reported (`link-dropped`). Fields holding a file entry left out, each reported (`attachment-dropped`): the copy has a new ID, so the source's attachments aren't its own ([definitions.md](definitions.md#attachment-fields)). A fresh change log, starting with the copy's row.
+- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped, each reported (`link-dropped`), links to the solution model included: another project's model isn't this one's. Fields holding a file entry left out, each reported (`attachment-dropped`): the copy has a new ID, so the source's attachments aren't its own ([definitions.md](definitions.md#attachment-fields)). A fresh change log, starting with the copy's row.
 - **The source's attachments aren't copied,** and links to them in the body are kept as they are.
 - **Side effects:** the ID counter, and `_format.md`.
 

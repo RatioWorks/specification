@@ -1,0 +1,25 @@
+operation: link
+description: Allocates FR-0002 to the reconciliation engine. FR-0002 is at requirement@1, which has no elements field; requirement@2 only loosens, so the link reaches it and records @2.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+fixed:
+  today: '2026-12-17'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-17-1000
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  field: elements
+  reference: element/close.reconciler
+  model: model.json
+expect:
+  result: ok
+  files: expected
+  issues: []

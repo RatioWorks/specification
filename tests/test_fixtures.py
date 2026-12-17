@@ -18,7 +18,7 @@ ISSUES = load_yaml(os.path.join(REPO_ROOT, "issues.yml"))["issues"]
 REPO_OPERATIONS = {"create", "update", "transition", "link", "unlink", "migrate", "copy", "attach", "detach",
                    "check", "allocate-id", "resolve", "graph"}
 # Input keys that name a file, relative to the case's directory.
-FILE_INPUTS = ("definition", "scheme", "project-file", "request", "source")
+FILE_INPUTS = ("definition", "scheme", "project-file", "request", "source", "model")
 
 
 def all_cases():
@@ -126,6 +126,33 @@ class EveryCaseTest(unittest.TestCase):
                 if "destination" in given:
                     self.assertTrue(os.path.isdir(os.path.join(folder, given["destination"])), "destination")
 
+    def test_each_model_matches_its_schema(self):
+        """conformance.md: a case's model nodes are in the model-node format, each fqn and uid given once."""
+        model_schema = schema_validator("model.schema.json")
+        found = 0
+        for name, folder, case in all_cases():
+            if "model" not in case.get("input", {}):
+                continue
+            found += 1
+            with self.subTest(name):
+                with open(os.path.join(folder, case["input"]["model"]), encoding="utf-8") as f:
+                    model = json.load(f)
+                self.assertEqual([e.message for e in model_schema.iter_errors(model)], [])
+                nodes = model["nodes"]
+                self.assertEqual(nodes, sorted(nodes, key=lambda n: (n["node"], n["fqn"])), "sorted by node, then fqn")
+                self.assertEqual(len({(n["node"], n["fqn"]) for n in nodes}), len(nodes), "an fqn twice")
+                uids = [n["uid"] for n in nodes if "uid" in n]
+                self.assertEqual(len(set(uids)), len(uids), "a uid twice")
+                for n in nodes:
+                    if "parent" in n:
+                        self.assertIn((n["node"], n["parent"]), {(m["node"], m["fqn"]) for m in nodes}, n["fqn"])
+                        self.assertTrue(n["fqn"].startswith(n["parent"] + "."), n["fqn"])
+                    if "tags" in n:
+                        self.assertEqual(n["tags"], sorted(n["tags"]))
+                ids = [v["id"] for v in model["views"]]
+                self.assertEqual(ids, sorted(set(ids)), "views sorted by id, each once")
+        self.assertGreater(found, 0, "no case gives a model")
+
     def test_each_expected_output_parses(self):
         graph_schema = schema_validator("graph.schema.json")
         for name, folder, case in all_cases():
@@ -174,7 +201,7 @@ class AnswersTest(unittest.TestCase):
         """identity.md's algorithm: max(counter, highest matching filename in the code's folder) + 1."""
         register = load_register()
         configs = {"needs": ".needs.yml", "chesterton": ".chesterton.yml", "whiskey-tango": ".risks.yml",
-                   "cerberus": ".cerberus.yml", "sullivan": ".sullivan.yml"}
+                   "cerberus": ".cerberus.yml", "sullivan": ".sullivan.yml", "eero": ".eero.yml"}
         for name, folder, case in all_cases():
             if case["operation"] != "allocate-id":
                 continue

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ratioworks.systems/schemas/specification/model-2.1.schema.json",
+  "title": "A solution model's nodes, version 2.1",
+  "description": "The model-node format: what a binding gives a reader from a project's solution model, its elements, deployment nodes and views. See spec/solution-model.md. The order of nodes and views, and that each fqn and uid is unique, are rules a schema can't check.",
+  "type": "object",
+  "required": ["spec-version", "binding", "nodes", "views"],
+  "additionalProperties": false,
+  "properties": {
+    "spec-version": {
+      "type": "string",
+      "pattern": "^2\\.[0-9]+$"
+    },
+    "binding": {
+      "description": "The binding that produced the document, such as likec4.",
+      "$ref": "#/$defs/name"
+    },
+    "nodes": {
+      "description": "Every element and deployment node, sorted by node, then fqn.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/node"}
+    },
+    "views": {
+      "description": "Every view, sorted by id.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/view"}
+    }
+  },
+  "patternProperties": {
+    "^x-[a-z][a-z0-9-]*$": true
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "fqn": {
+      "description": "A fully qualified name: names joined by dots, each starting with a letter or digit.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9][A-Za-z0-9_-]*)*$"
+    },
+    "node": {
+      "type": "object",
+      "required": ["fqn", "node", "c4-kind", "title", "option"],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {"$ref": "#/$defs/uuid"},
+        "fqn": {"$ref": "#/$defs/fqn"},
+        "node": {"enum": ["element", "deployment"]},
+        "parent": {
+          "description": "The fqn of the node it sits in, of the same node. Absent at the top level.",
+          "$ref": "#/$defs/fqn"
+        },
+        "c4-kind": {
+          "description": "The model's own kind for the node, such as actor, system, container or environment.",
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {"type": "string", "minLength": 1},
+        "tags": {
+          "description": "The model's other tags on the node, sorted. Absent when it has none.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "lifecycle": {"enum": ["proposed", "current", "retiring", "retired"]},
+        "option": {"type": "boolean"}
+      },
+      "patternProperties": {
+        "^x-[a-z][a-z0-9-]*$": true
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "title", "view-kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "view-kind": {"enum": ["element", "dynamic", "deployment"]}
+      },
+      "patternProperties": {
+        "^x-[a-z][a-z0-9-]*$": true
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+operation: resolve
+description: close.evidence is an element, and prod.evidence a deployment node. deployment/close.evidence names neither.
+input:
+  reference: deployment/close.evidence
+  model: model.json
+expect:
+  value: null
+  issues:
+  - code: broken-reference
+    level: warning

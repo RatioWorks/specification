@@ -1,0 +1,10 @@
+operation: resolve
+description: A model reference stays within its project, so one qualified with a project ID is malformed, even this project's own.
+input:
+  reference: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68/element/close
+  model: model.json
+expect:
+  value: null
+  issues:
+  - code: malformed-reference
+    level: error

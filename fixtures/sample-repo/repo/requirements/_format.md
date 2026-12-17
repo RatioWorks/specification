@@ -136,6 +136,12 @@ fields:
     description: Related artefacts of any kind, such as an ACD, a control, or the quality goal a quality requirement refines.
     items: {type: string}
     uniqueItems: true
+  elements:
+    type: array
+    title: Elements
+    description: The parts of the solution model it's allocated to, the elements or deployment nodes that are to meet it, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    items: {type: string}
+    uniqueItems: true
   satisfies:
     type: array
     title: Satisfies
@@ -223,6 +229,10 @@ links:
     targets: [requirement, goal]
   related:
     targets: any
+  elements:
+    relationship: allocated-to
+    targets: [element, deployment]
+    placeholders: true
 
 lifecycle:
   starting-status: draft

@@ -1,0 +1,18 @@
+operation: check
+description: A diagrams entry holds exactly one of view and file. This one has both, so it's invalid, though the view and the file both exist.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  file: solution-model/architecture-views/CTX-0001-finance-close-in-context.md
+  model: model.json
+expect:
+  result: ok
+  issues:
+  - code: invalid-field
+    level: error

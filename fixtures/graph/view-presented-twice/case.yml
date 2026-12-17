@@ -1,0 +1,18 @@
+operation: graph
+description: 'Two building-block views present the same model view: an issue of the repository''s, naming both files and the view. Each artefact on its own is valid.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  model: model.json
+expect:
+  pending: true
+  issues:
+  - code: view-presented-twice
+    level: warning
+    view: close-platform
