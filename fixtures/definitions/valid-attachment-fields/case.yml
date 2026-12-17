@@ -1,0 +1,6 @@
+operation: check-definition
+description: 'A file entry may be a string field, a list''s string items, or a string property of a map, the field''s own or its items''.'
+input:
+  definition: definition.yml
+expect:
+  issues: []

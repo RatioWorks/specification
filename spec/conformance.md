@@ -23,7 +23,7 @@ fixtures/
   requests/         request files, valid and invalid
   drift/            the case of two project IDs and no project file
   migrate/          older file → issues, the fields to confirm, and the bytes after
-  writer/           the writer operations
+  writer/           the writer operations, attach and detach included
   sample-repo/      the sample project (below)
 ```
 
@@ -49,21 +49,21 @@ expect:
 
 | Key | What it holds |
 | -- | -- |
-| `operation` | The writer operation, or `allocate-id`, `resolve`, `derive`, `graph`, `check-definition`, `check-scheme`, `check-project-file` or `check-request` |
+| `operation` | The writer operation (`attach` and `detach` included), or `allocate-id`, `resolve`, `derive`, `graph`, `check-definition`, `check-scheme`, `check-project-file` or `check-request` |
 | `description` | What the case shows, in a sentence |
 | `definitions`, `schemes` | The definitions and schemes it uses, as `<name>@<n>` |
 | `fixed` | `today`, the `uids` to take in order, the `provenance` values, and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin |
-| `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run |
-| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, the ID; for `resolve`, the path of the file found, relative to the repository's root; for `derive`, the value, compared as a number where it's one; `null` for none; for `migrate`, the fields the result lists for a person to confirm, in any order), `graph` (a JSON file), `pending` (below), and `issues`, always |
+| `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run. For `attach`, `source` is the file to attach, relative to the case's directory, `name` the name to give it, and `replace` allows an overwrite. For `detach`, `attachment` is the file name |
+| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, the ID; for `resolve`, the path of the file found, relative to the repository's root; for `derive`, the value, compared as a number where it's one; `null` for none; for `migrate`, the fields the result lists for a person to confirm, in any order), `graph` (a JSON file), `removed` (the paths in the repository of the files an operation deletes), `pending` (below), and `issues`, always |
 
 - **Paths are relative to the case's directory.** `file` is relative to the repository.
 - **`pending: true`** marks a case whose expected output, `files` or `graph`, isn't written yet: it waits on the core library's runner ([below](#where-expected-outputs-come-from)). A pending case gives neither, but still gives `result` and `issues`, which the specification already fixes. A runner reports it as pending, never as a pass.
-- **Only the files under `files` may change.** Any other change to the repository fails the case.
+- **Only the files under `files` may change,** and only those in `removed` may be deleted. Any other change to the repository fails the case.
 - **Issues are compared in any order,** by code, level and, where the case gives one, `path`.
 
 - **Issues are compared by code and level, never by message.** The codes are in `issues.yml`, and each implementation words its messages its own way. A graph's issues use the same codes.
 - **A case fixes everything that would otherwise vary between runs:** the clock (`today`), the source of new `uid`s, and the provenance values (the plugin and its version, the writer, `architect`, `session`). A runner passes them to the writer, so every writer must accept them ([writer-operations.md](writer-operations.md#the-contract-every-operation-shares)).
-- **Expected files are compared byte for byte**, except graphs, which are compared as parsed JSON in their defined order ([graph.md](graph.md#comparing-graphs)).
+- **Expected files are compared byte for byte**, an image as much as a Markdown file, except graphs, which are compared as parsed JSON in their defined order ([graph.md](graph.md#comparing-graphs)).
 - **A case may name definitions,** by kind and version, from `kinds/`. A case that needs a definition the spec doesn't have, such as a newer version to migrate to, or a kind with a gate, keeps it in its own `kinds/<kind>/<n>.yml`, as it keeps a scheme of its own in `schemes/<scheme>/<n>.yml`. A case's own definitions and schemes are for that case only, and **replace the spec's at the same version, for that case**: a case's own `requirement@2` is the one it uses, even where `kinds/requirement/2.yml` exists. Each one's `label` ends `(a fixture's own)`, so it can't be mistaken for the spec's.
 
 ### Runners
@@ -134,7 +134,7 @@ CI in this repository checks only that the specification agrees with itself:
 - every definition passes the definition meta-schema, and every scheme the scheme meta-schema;
 - `issues.yml` and `relationships.yml` match their schemas, every issue code is named on its page, and wherever a page gives a code's level, it's the level in `issues.yml`;
 - every `case.yml` matches its schema, every expected file parses, every issue code is in `issues.yml` at its level, every definition and scheme a case names exists, and every input a case names exists. Pending cases are reported;
-- every issue code in `issues.yml` is expected by at least one fixture, except `file-exists`, a guard only a race reaches ([identity.md](identity.md#checking-before-using-anything-up)), and `path-in-plugin-tree`, deferred until a page says what a plugin's own tree is;
+- every issue code in `issues.yml` is expected by at least one fixture, except `path-in-plugin-tree`, deferred until a page says what a plugin's own tree is. `file-exists` is a guard only a race reaches in `create` ([identity.md](identity.md#checking-before-using-anything-up)), and has a fixture through `attach`;
 - every relative link in the pages resolves.
 
 It doesn't run any implementation.

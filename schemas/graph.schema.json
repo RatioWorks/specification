@@ -177,6 +177,15 @@
                   "retired"
                 ]
               },
+              "attachments": {
+                "description": "The paths of the artefact's attachments, sorted. Left out when it has none.",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/path"
+                }
+              },
               "issues": {
                 "type": "array",
                 "items": {

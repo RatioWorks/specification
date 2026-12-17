@@ -1,19 +1,21 @@
 # Writer operations
 
-Every writer, Python or TypeScript, owner or not, changes artefacts through the same seven operations, with the same results: `create`, `update`, `transition`, `link` and `unlink`, `migrate`, `copy`, and `check`, which writes nothing. The `writer/` fixtures pin them down ([conformance.md](conformance.md)).
+Every writer, Python or TypeScript, owner or not, changes artefacts through the same operations, with the same results: `create`, `update`, `transition`, `link` and `unlink`, `migrate`, `copy`, `attach` and `detach`, and `check`, which writes nothing. The `writer/` fixtures pin them down ([conformance.md](conformance.md)).
 
 A writer that isn't the kind's owner, such as the Workbench, counts as the owner's writer when it conforms to the kind's definition and passes these fixtures.
 
 ## The contract every operation shares
 
 1. **Check everything before touching anything.** An operation that fails uses no ID, saves no counter, creates no project file and writes nothing ([identity.md](identity.md#checking-before-using-anything-up)).
-2. **One operation changes one artefact file,** with an atomic save, and creates a new file exclusively. An action that touches two files is a sequence of operations, and isn't atomic across them. Chesterton's supersede, for example, is a `link` on the new ADR, then a `transition` on the old one.
+2. **One operation changes one artefact file,** with an atomic save, and creates a new file exclusively. An action that touches two artefacts is a sequence of operations, and isn't atomic across them. Chesterton's supersede, for example, is a `link` on the new ADR, then a `transition` on the old one. `attach` and `detach` also change one of the artefact's attachments ([below](#attach)).
 3. **A guard against changes made in between.** Every operation on an existing file takes the SHA-256 hash of the bytes it's based on, in lower-case hex, and refuses with `conflict` if the file has changed since.
 4. **Every operation has a dry run.** It returns the bytes it would write, its side effects and any issues, and changes nothing.
 5. **Inputs that would otherwise vary are passed in:** the clock (`today`), the source of new `uid`s, and the provenance values, including the writer's name and version. A writer must accept them, or no file it writes could be compared with a fixture.
 6. **Issues come back as codes** from `issues.yml`, each with its level. Each implementation words its messages its own way.
 7. **`manual-review` fields need a confirmation.** An operation that sets one must carry `confirmed-by`, naming the person, and is refused without it (`unconfirmed-field`). In the Workbench, the person editing is the confirmer, and a model's proposal is confirmed when someone accepts it. A plugin asks the architect. A value a default takes from `confirmed-by` (the `person` operation) is confirmed by definition.
 8. **Expected fields are reported, never refused.** An operation that writes returns `expected-field` and `overdue-field` for the artefact as it would be written, dry run or not ([definitions.md](definitions.md#expected-fields)). A refused operation returns only its other issues. An agent leaves out what it doesn't know, rather than writing a guess for someone to confirm.
+
+**An operation on an existing artefact** refuses a file that doesn't exist, or that readers don't recognise as an artefact ([repository.md](repository.md#which-files-are-artefacts)) (`missing-artefact`).
 
 **An artefact at an older definition version** is refused by every operation but `migrate` and `check` (`requires-migration`), unless every newer version the writer knows only loosens: then any operation that writes it reaches the newest one ([versions.md](versions.md#a-version-that-only-loosens)). One written before 2.0, with no recorded version, is refused by every operation but `check` (`requires-migration`). One at a newer version, or of a kind the writer has no definition for, is refused by every operation but `check` (`unsupported-definition`) ([versions.md](versions.md)).
 
@@ -61,8 +63,30 @@ Moves an artefact to a newer definition version, or to a new assessment scheme v
 Makes a new artefact from an existing one, in this project or another ([the copy rule](identity.md#the-copy-rule)).
 
 - **Checks:** the source has a valid `uid`.
-- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped, each reported (`link-dropped`). A fresh change log, starting with the copy's row.
+- **Writes:** a new `id` and `uid`, the destination's `project-id`, `derived-from`, and fresh provenance. The starting status. Fields marked `reset-on-copy` left out, and link fields dropped, each reported (`link-dropped`). Fields holding a file entry left out, each reported (`attachment-dropped`): the copy has a new ID, so the source's attachments aren't its own ([definitions.md](definitions.md#attachment-fields)). A fresh change log, starting with the copy's row.
+- **The source's attachments aren't copied,** and links to them in the body are kept as they are.
 - **Side effects:** the ID counter, and `_format.md`.
+
+### `attach`
+
+Writes a file beside an artefact, as one of its attachments ([repository.md](repository.md#attachments)).
+
+- **Takes:** the artefact, its guard, the file's bytes, the `name` to give it, and `replace`, which is `false` unless given.
+- **Names the file** `<ID>-<slug>.<ext>`. The name is split at its last `.`: `<ext>` is what follows, lower-cased, and the slug is made from what comes before ([identity.md](identity.md#slugs)). A slug that already starts with the artefact's ID and `-`, lower-cased, has it taken off, so the ID isn't written twice: `Error screen mockup.PNG` and `FR-0002-error-screen-mockup.png` both give `FR-0002-error-screen-mockup.png`.
+- **Checks:** the artefact exists (`missing-artefact`). The name has an extension, of letters and digits only, that isn't `md`, and its slug isn't empty (`invalid-attachment-name`). The file doesn't exist, unless `replace` is `true` (`file-exists`). It doesn't check the file's type or content: any file may be an attachment.
+- **Writes:** the attachment, created exclusively, or saved atomically over the old one with `replace`: that's how a diagram gets a new version. Then the artefact: `updated` and `updated-by`, and a change-log row. Nothing else in the artefact changes. Naming the file in a field is a separate `update`, so uploading a diagram is `attach`, then `update`.
+
+### `detach`
+
+Deletes one of an artefact's attachments.
+
+- **Takes:** the artefact, its guard, and the attachment's file name.
+- **Checks:** the artefact exists (`missing-artefact`). The file is one of its own attachments: it exists, in the artefact's folder, named with its ID (`not-an-attachment`). No field of the artefact names it (`attachment-in-use`): an `update` takes it out first. Links to it in the body aren't checked, and are left as they are.
+- **Writes:** deletes the attachment. Then the artefact: `updated` and `updated-by`, and a change-log row.
+
+**Two files, in order.** `attach` and `detach` each change an attachment as well as the artefact. Each checks everything first, the artefact's guard included. Then it writes or deletes the attachment, then it updates the artefact. If the second step fails, the attachment still names its owner, so nothing is lost: only the change-log row is missing. A dry run returns the artefact's bytes, and the attachment's path as a side effect.
+
+**A tool never overwrites or deletes a file it didn't write** ([repository.md](repository.md#files-that-tools-generate)). `replace` and `detach` are explicit requests, from a person or a skill that asks one.
 
 ### `check`
 
@@ -73,7 +97,7 @@ Read-only: checks one file against its definition ([definitions.md](definitions.
 
 ## What isn't an operation
 
-- **Deleting.** Retiring an artefact is a transition. Deleting a file is a person's act, in git.
+- **Deleting an artefact.** Retiring an artefact is a transition. Deleting an artefact's file is a person's act, in git. `detach` deletes only an attachment.
 - **Completing a request.** That stays as [requests.md](requests.md) defines it.
 - **Validating a payload on its own.** Every operation's dry run, and `check`, cover it.
 
@@ -116,5 +140,7 @@ A kind whose definition sets `change-log: true` keeps a change log in each artef
 | `link`, resolving a placeholder | `Resolved: <field> <text> → <reference>` |
 | `unlink` | `Unlinked: <field> <reference>`, or `Unlinked: <field> pending <text>` |
 | `migrate` | `Migrated: <kind>@<n> → <kind>@<m>`, or `Migrated: <scheme>@<n> → <scheme>@<m>` |
+| `attach` | `Attached: <file>`, or `Replaced: <file>` when it overwrote one. `<file>` is the attachment's file name |
+| `detach` | `Detached: <file>` |
 
 Stored derived values that an operation recomputes aren't listed: they follow from the fields that changed.

@@ -1,0 +1,27 @@
+operation: attach
+description: There's no artefact to attach the file to. Nothing is written.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-17'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-17-0900
+input:
+  file: requirements/functional/FR-0009-not-yet-written.md
+  source: error-screen.png
+  name: Error screen mockup.png
+expect:
+  result: refused
+  issues:
+  - code: missing-artefact
+    level: error

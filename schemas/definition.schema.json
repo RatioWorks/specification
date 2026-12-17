@@ -120,7 +120,7 @@
     },
 
     "keywords": {
-      "description": "The JSON Schema subset a field may use, apart from type and nesting.",
+      "description": "The JSON Schema subset a field may use, apart from type and nesting, and attachment, the one key the specification adds at every level.",
       "properties": {
         "title": {"$ref": "#/$defs/text"},
         "description": {"$ref": "#/$defs/text"},
@@ -139,10 +139,20 @@
         "minItems": {"type": "integer", "minimum": 0},
         "maxItems": {"type": "integer", "minimum": 0},
         "uniqueItems": {"type": "boolean"},
-        "required": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+        "required": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "attachment": {
+          "description": "The string is a file entry, naming one of the artefact's own attachments. image is the only value (spec/definitions.md).",
+          "const": "image"
+        }
       },
-      "if": {"required": ["format"]},
-      "then": {"properties": {"type": {"const": "string"}}}
+      "allOf": [
+        {"if": {"required": ["format"]}, "then": {"properties": {"type": {"const": "string"}}}},
+        {
+          "description": "A file entry is a string.",
+          "if": {"required": ["attachment"]},
+          "then": {"properties": {"type": {"const": "string"}}}
+        }
+      ]
     },
     "leaf": {
       "description": "A value inside a nested map or list: a scalar only.",
@@ -198,16 +208,20 @@
       },
       "allOf": [
         {
-          "description": "A body field holds Markdown text: a string, never an enum.",
+          "description": "A body field holds Markdown text: a string, never an enum or a file entry.",
           "if": {"required": ["body"]},
           "then": {
             "properties": {"type": {"const": "string"}},
-            "not": {"anyOf": [{"required": ["enum"]}, {"required": ["derived"]}]}
+            "not": {"anyOf": [{"required": ["enum"]}, {"required": ["derived"]}, {"required": ["attachment"]}]}
           }
         },
         {
           "description": "A value is either derived or defaulted, never both.",
           "not": {"required": ["derived", "default"]}
+        },
+        {
+          "description": "A derived value is never a file entry.",
+          "not": {"required": ["derived", "attachment"]}
         }
       ]
     },

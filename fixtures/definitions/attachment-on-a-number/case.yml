@@ -1,0 +1,7 @@
+operation: check-definition
+description: A file entry is a string, so attachment can't go on a number, or on a list itself rather than its items.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

@@ -65,6 +65,7 @@ A field's validation keywords may change only so that they accept at least what 
 | A map's `properties` | Each keeps its keywords, by the same rules. New properties may be added only where the version before has `additionalProperties: false` |
 | A map's `additionalProperties` | `false` to `true`, or removed |
 | `items` | The same rules, applied to the items, or removed |
+| `attachment` | Removed ([attachment fields](definitions.md#attachment-fields)) |
 
 - **A keyword the version before doesn't have can't be added,** and a keyword it has can't gain anything, apart from `enum` values and new properties, as the table says.
 - **A `pattern` never changes,** because there's no reliable way to tell whether one regular expression accepts everything another does.
