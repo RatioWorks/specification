@@ -1,0 +1,37 @@
+kind: architecture-view
+version: 1
+owner: eero
+label: Architecture view
+label-plural: Architecture views
+description: A view of the solution's architecture, shown as one or more diagrams.
+codes: [BBV]
+fields:
+  title:
+    type: string
+  cover:
+    type: string
+    attachment: image
+  mockups:
+    type: array
+    items:
+      type: string
+      attachment: image
+  diagrams:
+    type: array
+    maxItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      properties:
+        view:
+          type: string
+        image:
+          type: string
+          attachment: image
+  legend:
+    type: object
+    additionalProperties: false
+    properties:
+      key:
+        type: string
+        attachment: image

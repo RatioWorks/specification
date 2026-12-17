@@ -1,0 +1,7 @@
+operation: check-definition
+description: A body field holds Markdown, never a file entry. An image in the body is a link in its text.
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - {code: definition-schema, level: error}

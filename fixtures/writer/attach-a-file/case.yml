@@ -1,0 +1,26 @@
+operation: attach
+description: The file is named <ID>-<slug>.<ext> beside its artefact, with the extension lower-cased, and the artefact gets updated, updated-by and a change-log row. Nothing else in it changes.
+definitions:
+- requirement@1
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-17'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-17-0900
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  source: error-screen.png
+  name: Error screen mockup.PNG
+expect:
+  result: ok
+  files: expected
+  issues: []

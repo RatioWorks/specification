@@ -1639,6 +1639,144 @@ The C4 solution model needs this. `architecture-view` declares `diagrams` as a l
 
 - **The core library and ratio-core:** apply the same comparison when deciding whether to reach a version on the next write.
 
+### D44. Attachments: files that sit beside their artefact (RAT-444)
+
+**The problem.** People want to show images in artefacts: a diagram in an architecture view, a mockup in a requirement, a screenshot in a risk. repository.md lets files that aren't artefacts sit beside artefacts, and D42 makes sure readers ignore them. But nothing says where an image goes, how an artefact refers to it, or how Archway and the plugins add one. The C4 solution model needs this too: an `architecture-view`'s `diagrams` may name an image instead of a LikeC4 view.
+
+Two facts make it simple:
+- **Artefacts never move.** No writer operation renames or moves a file, and a change of title rewrites only the top heading. A link from an artefact to a file beside it stays valid.
+- **The body is kept as written.** An update replaces one section and leaves every other byte alone, so an image link in the body already survives updates.
+
+**An attachment sits beside its artefact, named `<ID>-<name>.<ext>`.** For example, `BBV-0001-legacy-estate.png` beside `BBV-0001-breeze-reporting-platform.md`.
+
+- **The ID prefix says which artefact owns it,** whoever else links to it. An artefact's attachments are found with one directory listing.
+- **Its path can be worked out from the artefact's,** as repository rule 1 asks of artefacts.
+- **It's never a `.md` file,** so it's never a candidate artefact (D42). ID allocation counts its name as the ID it repeats, which is already taken, so that's harmless.
+- **It works unchanged in GitHub, Obsidian and VS Code,** because a link to a file in the same folder resolves everywhere.
+
+This refines D42: an attachment in a kind's location is no longer simply ignored. Readers know it by its name, and the graph lists it. **An attachment is a file in a kind's location, not under a dot-directory, not ending in `.md`, named `<ID>-<name>.<ext>`** for a code that belongs to that location. Its owner is the artefact with that ID in the same folder.
+
+**In the body, an image is standard Markdown with a relative path:** `![Legacy estate](BBV-0001-legacy-estate.png)`. Writers never write Obsidian's `![[…]]` form, which GitHub and Archway don't read. A person using Obsidian turns wikilinks off, and has new links written as a path relative to the file. **The spec doesn't check links in the body, for now.**
+
+**In a field, a file entry names one of the artefact's own attachments,** as a bare file name: in the same folder, and starting with the artefact's own ID. Anything else is `invalid-field`. A bare name can't break when a project relocates a directory, because the file moves with its folder. `architecture-view`'s `diagrams` is the first such field.
+
+- **A definition marks a file entry with `attachment: image`.** It goes on a string field, on a list's items when they're strings, or on a string property of a map, the field's own or its items'. The last lets a list of maps hold an image in one property and something else, such as a LikeC4 view, in another. It never goes on a body field or a derived value.
+- **`image` is the only value for now.** A value, rather than `true`, leaves room for another later without changing what `image` means.
+- **Adding `attachment` to a field, or changing it, doesn't only loosen** (D41, D43): a value valid before may not be a file entry. Removing it does.
+- **`copy` leaves out a field that holds a file entry,** and reports it (`attachment-dropped`, info), as it does a link field. The copy has a new ID, so the source's attachments aren't its own, and an operation changes one artefact, so it can't copy them too.
+
+**Existing kinds get no attachment fields here.** Every artefact can already own attachments, link them from its body and have them listed in the graph, with no change to its definition. A field is needed only when a tool must find an image by what it means, as Archway and Eero must find a view's diagram, and no existing kind has that need yet. When one does, its owner adds the field in a new version: a new field only loosens (D41), so it's reached on the next write. An opt-in key on a definition (`attachments: true`) would withhold from other kinds something that costs nothing.
+
+**An image that several artefacts use should be an artefact itself.** A diagram that a building-block view shows, an ADR cites and a risk refers to is knowledge, with a status, a change log and an explanation. The others refer to that artefact, not to the image. This is the recommended pattern.
+
+- **Linking to another artefact's attachment from the body is allowed,** as a plain relative path (`../../requirements/functional/FR-0002-error-screen-mockup.webp`). It isn't checked, and it breaks if a project relocates a directory.
+- **A folder of shared assets with no owner,** such as `assets/` for logos, is allowed by D42 and outside the spec's model.
+- **Copying a file to each artefact** works, but the copies drift. Nothing stops it, and nothing recommends it.
+
+**New codes.** Two for readers:
+
+| Code | Level | When |
+| -- | -- | -- |
+| `broken-attachment` | warning | A file entry in a field names a file that doesn't exist. A warning, like `broken-reference`, because the file may still be on its way |
+| `orphaned-attachment` | info | An attachment whose ID matches no artefact, such as one left behind after a deletion |
+
+And five for writers, settled while implementing (RAT-444):
+
+| Code | Level | When |
+| -- | -- | -- |
+| `invalid-attachment-name` | error | `attach` is given a name ending in `.md`, with no extension, or whose slug is empty |
+| `not-an-attachment` | error | `detach` names a file that isn't one of the artefact's own attachments |
+| `attachment-in-use` | error | `detach` names a file a field of the artefact still names |
+| `missing-artefact` | error | An operation on an existing artefact is given a file that doesn't exist, or isn't an artefact. No code covered this before, for any operation |
+| `attachment-dropped` | info | `copy` left out a field holding a file entry |
+
+**Formats.** Any file may be an attachment. A field that shows an image accepts PNG, JPEG, SVG, WebP and PDF, judged by the file's extension. Another type in such a field is `invalid-field`. The list is in the spec, not a `pattern` in the definition, so adding a format later changes no definition and migrates nothing (D43).
+
+**What a reader that displays an artefact must do with them:**
+
+- **PNG, JPEG, SVG and WebP:** show the image. **An SVG is shown only as an image** (an `<img>` element), never inline in the page, so any script in it can't run.
+- **PDF:** show it, or offer it to open or download. A link is enough. When it's shown, it's in the browser's own sandboxed viewer.
+
+This minimum lets Archway conform from its first release with a link for PDFs, and display them whenever it's worth building.
+
+**The graph gives each artefact node `attachments`:** the paths of the files it owns, sorted, worked out from their names. Attachments aren't nodes, because nothing links to an attachment except its owner. **The key is left out when there are none,** as `category` is, so no graph already reviewed changes. An orphaned attachment is an issue of the repository's, with its path.
+
+**Two writer operations:**
+
+| Operation | Does | Refuses |
+| -- | -- | -- |
+| `attach` | Writes `<ID>-<name>.<ext>` beside the artefact. `<name>` is made a slug, and the extension is lower case. Adds a change-log row to the artefact, and sets `updated` and `updated-by`. With `replace: true`, overwrites one of the artefact's existing attachments: that's how a diagram gets a new version | A file that exists, without `replace` (`file-exists`). A name that would end in `.md` (`invalid-attachment-name`). An artefact that doesn't exist (`missing-artefact`) |
+| `detach` | Deletes one of the artefact's attachments. Adds a change-log row, and sets `updated` and `updated-by` | A file that isn't the artefact's own attachment (`not-an-attachment`). One that a field still names (`attachment-in-use`) |
+
+Settled while implementing (RAT-444):
+
+- **The name `attach` is given** is split at its last `.`. The extension is lower-cased, and must be letters and digits. The rest is made a slug. A name that already starts with the artefact's ID doesn't get it twice, so `attach` with `replace` can be given the existing file's name.
+- **Two files, in order.** The contract says one operation changes one artefact file. `attach` and `detach` also change one of its attachments. Each checks everything first, the artefact's guard included, then writes or deletes the attachment, then updates the artefact. If the second step fails, the attachment still names its owner, so nothing is lost: only the change-log row is missing.
+- **`detach` is the only operation that deletes a file.** Deleting an artefact stays a person's act, in git.
+- **The change log** says `Attached: <file>`, `Replaced: <file>` or `Detached: <file>`.
+- **The fixtures' format** gains the operations `attach` and `detach`, their inputs (`source`, the file to attach, relative to the case; `name`; `replace`; `attachment`), and `expect.removed`, the files an operation deletes.
+
+**How a slug is made,** for artefacts and attachments alike, settled while implementing (RAT-444). identity.md gave only the form `<ID>-<slug>.md`, and Sullivan and ratio-core already disagreed: Sullivan kept non-ASCII letters and deleted punctuation (`a/b` → `ab`), and ratio-core folded accents and turned punctuation into hyphens (`a/b` → `a-b`). The rule: decompose (NFKD) and drop combining marks; lower-case; delete apostrophes (`'` and `’`); replace each run of anything but `a–z` and `0–9` with one `-`; trim `-` from both ends; cut to 128 characters, and trim any `-` left at the end. An artefact whose slug is empty is named `<ID>.md`, which resolving already accepts. An attachment's is refused.
+
+- **ASCII only,** so a name is the same on every file system and in every URL.
+- **128 characters, not Sullivan's 60.** Titles are often longer, and 128 still leaves a deep path well inside Windows' 260-character limit.
+- **A slug is made once,** when the file is written. A change of title doesn't rename the file.
+
+Setting a field such as `diagrams` stays an ordinary `update`, so uploading a diagram in Archway is `attach`, then `update`. D42's rule that a tool never overwrites or deletes a file it didn't write still holds: `replace` and `detach` are explicit requests from a person or a skill.
+
+**Alternatives considered:**
+
+- **A folder per artefact** (`BBV-0001/`). It doubles the folders, and GitHub and Obsidian show one beside every artefact.
+- **A shared attachments folder,** per directory or for the whole repository. Links need `../`, ownership is lost, and deleting an artefact leaves its files behind.
+- **An `attachments` list in the front matter.** The name already says which artefact owns a file, so a list only repeats it, and it could drift.
+- **A qualified form for file entries in fields** (`requirement/FR-0002/error-screen-mockup.webp`), which would survive a directory being relocated. Neither Obsidian nor any other plain viewer can follow it. And once a field may name only the artefact's own attachments, a bare name never breaks.
+- **Checking image links in the body, and an `embeds` list in the graph.** That's the main way images are used, but it adds Markdown parsing to every reader. It can be added later, from evidence.
+- **The formats as a `pattern` on `file`.** Under D43 a changed `pattern` doesn't only loosen, so adding PDF or GIF later would migrate every artefact.
+- **Leaving PDF out until an implementation displays it.** The "show or link" minimum costs nothing to implement, and adding PDF later would mean another spec change.
+- **No writer operations, with attachments as plain files each tool writes its own way.** Each writer would work out the folder, the name and the record differently. D3 has parallel writers agree through operations the spec defines and fixtures test.
+
+**What changes here** (the implementation, which follows this decision):
+
+- [repository.md](../spec/repository.md): a section on attachments, and `<ID>.md` as an artefact's name when its slug is empty.
+- [identity.md](../spec/identity.md): how a slug is made.
+- [definitions.md](../spec/definitions.md) and the definition meta-schema: `attachment: image`, and the formats it accepts.
+- [versions.md](../spec/versions.md) and the check that compares versions: adding or changing `attachment` doesn't only loosen.
+- [writer-operations.md](../spec/writer-operations.md): `attach` and `detach`, `missing-artefact`, and `copy` leaving out file entries.
+- [graph.md](../spec/graph.md) and the graph schema: `attachments` on artefact nodes.
+- [conformance.md](../spec/conformance.md) and the case schema: the new operations, inputs and `expect.removed`.
+- `issues.yml`: the seven new codes.
+- New fixtures:
+  - attaching, and attaching with `replace`;
+  - a refused overwrite, so `file-exists` now has a fixture;
+  - a refused `.md` name;
+  - attaching to an artefact that doesn't exist;
+  - detaching, a refused detach of a file a field still names, and of another artefact's file;
+  - a valid file entry, a broken one, one in a format a field doesn't show, and one naming another artefact's file;
+  - a copy that leaves out a file entry;
+  - a slug made from a title with accents, punctuation and an apostrophe;
+  - the graph's `attachments`, and an orphaned attachment;
+  - a valid definition with file entries, and one with `attachment` on a number.
+- The link check skips inline code, so a page can show a Markdown link as an example.
+- `.gitattributes` marks the fixtures' images as binary.
+- The change log's row.
+
+**What the peers must change:**
+
+- **The core library (RAT-448) and ratio-core (RAT-449):**
+  - recognise attachments by name;
+  - check file entries in fields;
+  - report the new codes;
+  - list `attachments` in the graph;
+  - implement `attach` and `detach`, and leave file entries out of a copy;
+  - make slugs by the rule above. Both differ from it today: Sullivan in its non-ASCII letters, punctuation and length, ratio-core in its length;
+  - name an artefact `<ID>.md` when its slug is empty.
+- **Sullivan:** its coverage report lists orphaned attachments (RAT-448).
+- **The Workbench (RAT-449):**
+  - Archway uploads through `attach`, and shows attachments by the minimum above;
+  - the MCP tools offer `attach` and `detach`;
+  - **separately from this decision,** a project that keeps images in Git LFS needs Archway to fetch them, because GitHub's tarball snapshots hold only LFS pointer files.
+- **Plugins that write images** (Eero, when it exports a diagram): write them through `attach` (RAT-450).
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

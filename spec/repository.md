@@ -38,7 +38,7 @@ An artefact's path is:
 
 ## Which files are artefacts
 
-**The repository is open to anything a person or another tool puts in it:** notes, images, Obsidian bases and canvases, a tool's config or state files. None of them needs permission, and none of them breaks a check. Readers find artefacts by the rule below, and ignore everything else.
+**The repository is open to anything a person or another tool puts in it:** notes, images, Obsidian bases and canvases, a tool's config or state files. None of them needs permission, and none of them breaks a check. Readers find artefacts by the rule below, know an artefact's [attachments](#attachments) by their names, and ignore everything else.
 
 ### Candidates
 
@@ -52,7 +52,7 @@ A **candidate** is a file that:
 
 A candidate is classified by two signals:
 
-- **The name:** does it match `<ID>-<slug>.md`, with the ID in its full form, `<CODE>-<NNNN>` ([identity.md](identity.md#human-ids)), for a code that belongs to that location? A code belongs to a location when the kind whose location it is has that code, and, in a type folder, when the code's type has that folder.
+- **The name:** does it match `<ID>-<slug>.md`, or `<ID>.md` for a title with an empty slug ([identity.md](identity.md#slugs)), with the ID in its full form, `<CODE>-<NNNN>` ([identity.md](identity.md#human-ids)), for a code that belongs to that location? A code belongs to a location when the kind whose location it is has that code, and, in a type folder, when the code's type has that folder.
 - **The identity:** does its front matter have `id` or `uid`?
 
 | Name matches | Front matter has `id` or `uid` | Result |
@@ -70,13 +70,59 @@ A candidate is classified by two signals:
 
 Readers ignore, and never report:
 
-- files that aren't candidates: other file types, and `.md` files outside the kind locations;
+- files that aren't candidates: other file types, apart from [attachments](#attachments), and `.md` files outside the kind locations;
 - candidates that are neither named as an artefact nor carry an identity, such as a person's notes or their own `index.md`;
 - subfolders the spec doesn't know, beneath a kind's location or anywhere else, and everything in them.
 
 **An artefact moved out of its kind's location is ignored.** Readers don't search the rest of the repository for files with an identity. A moved artefact shows up anyway: references to it become `broken-reference`.
 
 Sullivan's coverage report counts the ignored files, but doesn't list them unless asked.
+
+## Attachments
+
+An **attachment** is a file that belongs to one artefact, such as a diagram, a mockup, a screenshot or a PDF. It sits beside its artefact, in the same folder, and its name starts with the artefact's ID:
+
+```
+requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+requirements/functional/FR-0002-error-screen-mockup.png
+```
+
+A file is an attachment when it:
+
+1. **is in a kind's location,** as a [candidate](#candidates) is, and not under a dot-directory;
+2. **doesn't end in `.md`,** so it's never a candidate;
+3. **is named `<ID>-<name>.<ext>`,** with the ID in its full form, for a code that belongs to that location.
+
+- **Its owner is the artefact with that ID in the same folder,** whoever else links to it. An artefact's attachments are found with one directory listing, and their paths can be worked out from the artefact's, as [rule 1](#the-rules) asks.
+- **An attachment whose ID matches no artefact in its folder** is reported (`orphaned-attachment`, info): one left behind after its artefact was deleted, say. Sullivan's coverage report lists them.
+- **Any file may be an attachment.** Readers don't look inside one, and don't check its type, except where a field names it ([definitions.md](definitions.md#attachment-fields)).
+- **ID allocation counts its name** as the ID it repeats, which is already taken, so it never changes the next ID ([identity.md](identity.md#allocating-an-id)).
+- **Artefacts never move,** so a link from an artefact to a file beside it stays valid. No writer operation moves or renames a file, and a change of title rewrites only the top heading.
+
+Writers add and remove attachments with `attach` and `detach` ([writer-operations.md](writer-operations.md#attach)). A person may add one by hand, under the same name.
+
+### Referring to an attachment
+
+- **In the body, an image is standard Markdown with a path relative to the artefact:** `![Error screen](FR-0002-error-screen-mockup.png)`. A link to a file in the same folder works unchanged in GitHub, Obsidian, VS Code and the Workbench. Writers never write Obsidian's `![[…]]` form, which GitHub and the Workbench don't read. A person using Obsidian turns wikilinks off, and has new links written as a path relative to the file.
+- **The spec doesn't check links in the body,** for now. A link to a missing file isn't reported.
+- **In a field, a file entry names one of the artefact's own attachments,** as a bare file name ([definitions.md](definitions.md#attachment-fields)). A bare name can't break when a project relocates a directory, because the file moves with its folder.
+
+### An image that several artefacts use
+
+**It should be an artefact itself.** A diagram that a view shows, an ADR cites and a risk refers to is knowledge, with a status, a change log and an explanation. It's attached to that artefact, and the others refer to the artefact, not to the image.
+
+- **Linking to another artefact's attachment from the body is allowed,** as a plain relative path (`../../requirements/functional/FR-0002-error-screen-mockup.png`). It isn't checked, and it breaks if a project relocates a directory. A field can't name one: a file entry names only the artefact's own.
+- **A folder of shared files with no owner,** such as `assets/` for logos, is allowed, like any other folder the spec doesn't know ([everything else is ignored](#everything-else-is-ignored)). It's outside the spec's model.
+- **A copy of the file beside each artefact** works, but the copies drift. Nothing stops it, and nothing recommends it.
+
+### Showing an attachment
+
+A reader that displays an artefact, such as the Workbench, must at least:
+
+- **PNG, JPEG, SVG and WebP:** show the image. **An SVG is shown only as an image,** in an `<img>` element, never inline in the page, so any script in it can't run.
+- **PDF:** show it, or offer it to open or download. A link is enough. When it's shown, it's in the browser's own sandboxed viewer.
+
+Other files may be offered as a link, or not shown at all.
 
 ## Files that tools generate
 

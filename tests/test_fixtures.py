@@ -15,10 +15,10 @@ FIXTURES = os.path.join(REPO_ROOT, "fixtures")
 ISSUES = load_yaml(os.path.join(REPO_ROOT, "issues.yml"))["issues"]
 
 # Operations that work on a repository, so their input names one, repo/ by default.
-REPO_OPERATIONS = {"create", "update", "transition", "link", "unlink", "migrate", "copy", "check",
-                   "allocate-id", "resolve", "graph"}
+REPO_OPERATIONS = {"create", "update", "transition", "link", "unlink", "migrate", "copy", "attach", "detach",
+                   "check", "allocate-id", "resolve", "graph"}
 # Input keys that name a file, relative to the case's directory.
-FILE_INPUTS = ("definition", "scheme", "project-file", "request")
+FILE_INPUTS = ("definition", "scheme", "project-file", "request", "source")
 
 
 def all_cases():
@@ -115,7 +115,14 @@ class EveryCaseTest(unittest.TestCase):
                     repo = os.path.join(folder, given.get("repo", "repo"))
                     self.assertTrue(os.path.isdir(repo), "the repository")
                     if "file" in given:
-                        self.assertTrue(os.path.isfile(os.path.join(repo, given["file"])), "file")
+                        # A case about a missing artefact gives a file that mustn't exist.
+                        missing = any(i["code"] == "missing-artefact" for i in case["expect"]["issues"])
+                        self.assertEqual(os.path.isfile(os.path.join(repo, given["file"])), not missing, "file")
+                    for path in case["expect"].get("removed", []):
+                        self.assertTrue(os.path.isfile(os.path.join(repo, path)), f"removed: {path}")
+                        if "files" in case["expect"]:
+                            expected = os.path.join(folder, case["expect"]["files"], path)
+                            self.assertFalse(os.path.exists(expected), f"both written and removed: {path}")
                 if "destination" in given:
                     self.assertTrue(os.path.isdir(os.path.join(folder, given["destination"])), "destination")
 
@@ -215,7 +222,6 @@ class AnswersTest(unittest.TestCase):
 
 # Codes no fixture expects, and why. A guard has no fixture by design; a deferred code waits on a rule.
 AWAITING_A_RULE = {
-    "file-exists": "a guard: allocation counts every filename with the ID's prefix, so only a race reaches it",
     "path-in-plugin-tree": "deferred to RAT-282: no page says what a plugin's own tree is",
 }
 

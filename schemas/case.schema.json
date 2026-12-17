@@ -9,7 +9,7 @@
   "properties": {
     "operation": {
       "enum": [
-        "create", "update", "transition", "link", "unlink", "migrate", "copy", "check",
+        "create", "update", "transition", "link", "unlink", "migrate", "copy", "attach", "detach", "check",
         "allocate-id", "resolve", "derive", "graph",
         "check-definition", "check-scheme", "check-project-file", "check-request"
       ]
@@ -74,6 +74,10 @@
         "pending": {"description": "link and unlink: a placeholder's text. link given a reference too: the placeholder the reference resolves.", "type": "string", "minLength": 1},
         "to": {"description": "migrate: the version to reach, <kind>@<n> or <scheme>@<n>.", "$ref": "#/$defs/versioned"},
         "destination": {"description": "copy: the destination repository, a directory.", "$ref": "#/$defs/path"},
+        "source": {"description": "attach: the file to attach, relative to the case's directory.", "$ref": "#/$defs/path"},
+        "name": {"description": "attach: the name to give it, before its slug is made.", "type": "string", "minLength": 1},
+        "replace": {"description": "attach: true allows overwriting one of the artefact's attachments.", "type": "boolean"},
+        "attachment": {"description": "detach: the attachment's file name.", "type": "string", "minLength": 1},
         "code": {"description": "allocate-id: the ID code.", "type": "string", "pattern": "^[A-Z]+$"},
         "method": {"description": "derive: the operation, in the catalogue's form."},
         "values": {"description": "derive: the fields' values.", "type": "object"},
@@ -94,6 +98,13 @@
         "files": {
           "description": "A directory holding every file the operation writes, by its path in the repository, compared byte for byte. No other file may change.",
           "$ref": "#/$defs/path"
+        },
+        "removed": {
+          "description": "The paths in the repository of the files the operation deletes. No other file may be deleted.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/path"}
         },
         "value": {"description": "allocate-id, resolve and derive: the value given. null for none. migrate: the fields the result lists for a person to confirm, in any order."},
         "graph": {"description": "graph: the expected graph, compared as parsed JSON.", "$ref": "#/$defs/path"},
@@ -142,6 +153,8 @@
     },
     {"if": {"properties": {"operation": {"const": "migrate"}}}, "then": {"properties": {"input": {"required": ["file", "to"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "copy"}}}, "then": {"properties": {"input": {"required": ["file", "destination"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "attach"}}}, "then": {"properties": {"input": {"required": ["file", "source", "name"]}}, "required": ["input"]}},
+    {"if": {"properties": {"operation": {"const": "detach"}}}, "then": {"properties": {"input": {"required": ["file", "attachment"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "check"}}}, "then": {"properties": {"input": {"required": ["file"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "allocate-id"}}}, "then": {"properties": {"input": {"required": ["code"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},
     {"if": {"properties": {"operation": {"const": "resolve"}}}, "then": {"properties": {"input": {"required": ["reference"]}, "expect": {"required": ["value"]}}, "required": ["input"]}},

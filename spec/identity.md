@@ -66,8 +66,29 @@ A list holding the `uid` of the immediate source. A copy of a copy points at its
 ## Human IDs
 
 - **Form:** `<CODE>-<NNNN>`, a code from the owner's kind and a zero-padded sequence number (`FR-0042`, `ADR-0007`, `CTL-0031`). The width grows past four digits when it needs to.
-- **Filename:** `<ID>-<slug>.md`, in the folder the path rule gives. The ID is in the filename, so an artefact can be found without opening any file. A file with an `id` or `uid` under another name is still read, with `misnamed-artefact` ([repository.md](repository.md#two-signals)).
+- **Filename:** `<ID>-<slug>.md`, in the folder the path rule gives, with the slug made from the title ([below](#slugs)). The ID is in the filename, so an artefact can be found without opening any file. A file with an `id` or `uid` under another name is still read, with `misnamed-artefact` ([repository.md](repository.md#two-signals)).
 - **Codes** come from the owner's kind ([register.md](../register.md#kinds-and-id-codes)). They're unique within a plugin. A new code should clash with no code in use anywhere in the family.
+
+### Slugs
+
+A **slug** is the readable part of a file name: made from the title, for an artefact, and from the name it's given, for an attachment ([repository.md](repository.md#attachments)). Every writer makes it the same way:
+
+1. Decompose the text (Unicode NFKD), and drop the combining marks, so `é` becomes `e`.
+2. Lower-case it.
+3. Delete apostrophes, `'` and `’`, so `don't` becomes `dont`.
+4. Replace each run of characters other than `a`–`z` and `0`–`9` with one `-`.
+5. Trim `-` from both ends.
+6. Cut it to 128 characters, and trim any `-` left at the end.
+
+| Text | Slug |
+| -- | -- |
+| `Approve purchase requisition` | `approve-purchase-requisition` |
+| `Café façade’s “stability”` | `cafe-facades-stability` |
+| `Rerun step 3/4 — fast!` | `rerun-step-3-4-fast` |
+
+- **A slug is ASCII,** so a file name is the same on every file system and in every URL. A character with no ASCII letter in its decomposition, such as `ß` or `中`, is treated as punctuation.
+- **An empty slug:** an artefact's file is named `<ID>.md`, which [resolving](#references) accepts. An attachment's name is refused (`invalid-attachment-name`).
+- **A slug is made once,** when the file is created. A later change of title doesn't rename the file: no writer operation moves or renames one ([writer-operations.md](writer-operations.md)).
 
 ### Allocating an ID
 
@@ -101,7 +122,7 @@ A write checks everything that can fail before it uses up any state, so a reject
 4. Ensure the project file exists ([project-file.md](project-file.md#creating-the-project-file)), and read `project-id`.
 5. Allocate the ID, under the lock.
 6. Build the front matter: `provenance`, `id`, a new `uid`, `project-id`, `kind`, then the rest.
-7. Create the file exclusively. Fail rather than overwrite (`file-exists`). The scan in step 5 counts every file whose name starts with the ID, so only a write made outside the lock reaches this: it's a guard, and has no fixture.
+7. Create the file exclusively. Fail rather than overwrite (`file-exists`). The scan in step 5 counts every file whose name starts with the ID, so only a write made outside the lock reaches this: it's a guard, and has no fixture here. `attach` reaches it too, and has one ([writer-operations.md](writer-operations.md#attach)).
 8. On the owner's first write, record it under `plugins` in the project file.
 
 This is the `create` operation. The contract every writer operation shares is in [writer-operations.md](writer-operations.md).

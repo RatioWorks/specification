@@ -72,7 +72,7 @@ issues:
   file-exists:
     level: error
     page: identity.md
-    summary: A file already exists where a new artefact would be created.
+    summary: A file already exists where a new artefact, or an attachment, would be created.
   bare-reference:
     level: warning
     page: identity.md
@@ -85,6 +85,14 @@ issues:
     level: warning
     page: identity.md
     summary: A reference resolves to nothing. The target may still be in flight.
+  broken-attachment:
+    level: warning
+    page: definitions.md
+    summary: A file entry in a field names a file that doesn't exist. It may still be on its way.
+  orphaned-attachment:
+    level: info
+    page: repository.md
+    summary: An attachment's ID matches no artefact in its folder, as when one is left behind after a deletion.
   ambiguous-reference:
     level: error
     page: identity.md
@@ -233,6 +241,26 @@ issues:
     level: info
     page: writer-operations.md
     summary: A copy left out a link field, which named the source project's artefacts.
+  attachment-dropped:
+    level: info
+    page: writer-operations.md
+    summary: A copy left out a field holding a file entry, which named the source's own attachments.
+  missing-artefact:
+    level: error
+    page: writer-operations.md
+    summary: An operation on an existing artefact was given a file that doesn't exist, or isn't an artefact.
+  invalid-attachment-name:
+    level: error
+    page: writer-operations.md
+    summary: attach was given a name ending in .md, with no extension, or whose slug is empty.
+  not-an-attachment:
+    level: error
+    page: writer-operations.md
+    summary: detach named a file that isn't one of the artefact's own attachments.
+  attachment-in-use:
+    level: error
+    page: writer-operations.md
+    summary: detach named a file that a field of the artefact still names.
   no-project-file:
     level: error
     page: writer-operations.md

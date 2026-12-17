@@ -194,6 +194,8 @@ class TestOnlyLoosens(unittest.TestCase):
             ({"type": "array", "items": {**self.MAP}}, {"type": "array", "items": {**self.MAP, "required": []}}),
             ({"type": "array", "items": {"type": "string", "maxLength": 5}}, {"type": "array"}),
             ({"type": "string", "title": "Old"}, {"type": "string", "title": "New", "description": "Any"}),
+            ({"type": "string", "attachment": "image"}, {"type": "string"}),
+            ({"type": "array", "items": {"type": "string", "attachment": "image"}}, self.LIST),
         ]
         for old, new in loosening:
             with self.subTest(old=old, new=new):
@@ -225,6 +227,9 @@ class TestOnlyLoosens(unittest.TestCase):
             ({"type": "array", "items": {"type": "string", "maxLength": 10}},
              {"type": "array", "items": {"type": "string", "maxLength": 5}}),
             ({"type": "string", "body": "Statement"}, {"type": "string", "body": "Summary"}),
+            ({"type": "string"}, {"type": "string", "attachment": "image"}),
+            (self.LIST, {"type": "array", "items": {"type": "string", "attachment": "image"}}),
+            (self.MAP, {**self.MAP, "properties": {"a": {"type": "string", "attachment": "image"}}}),
         ]
         for old, new in tightening:
             with self.subTest(old=old, new=new):

@@ -9,6 +9,7 @@ from helpers import REPO_ROOT, files_under
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 HEADING_RE = re.compile(r"^#{1,6} (.+?)\s*$", re.M)
 FENCE_RE = re.compile(r"^```.*?^```", re.M | re.S)
+CODE_SPAN_RE = re.compile(r"`[^`\n]*`")
 
 
 def anchor(heading):
@@ -30,7 +31,7 @@ class LinksTest(unittest.TestCase):
     def test_relative_links_resolve(self):
         for path in markdown_files():
             with open(path, encoding="utf-8") as f:
-                text = FENCE_RE.sub("", f.read())
+                text = CODE_SPAN_RE.sub("", FENCE_RE.sub("", f.read()))
             for link in LINK_RE.findall(text):
                 if re.match(r"[a-z]+:", link):
                     continue

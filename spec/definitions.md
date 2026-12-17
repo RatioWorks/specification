@@ -168,6 +168,7 @@ Beside its schema, a field may carry these keys, which the specification defines
 | `stored` | For a derived value: `true` if it's written to the artefact |
 | `owner-only` | `true` if only the owning plugin computes or sets the value |
 | `reset-on-copy` | `true` if a copy leaves the field out ([the copy rule](identity.md#the-copy-rule)) |
+| `attachment` | `image` if the string names one of the artefact's attachments ([attachment fields](#attachment-fields)). Unlike the other keys, it may also go on a list's items or a map's property |
 
 ### Body fields
 
@@ -176,6 +177,28 @@ A field with `body` is held in the body, not the front matter. Its value is alwa
 - **The headings are the owner's choice.** A required body field must have its section, which may be empty. An expected or gated body field counts only when its section holds more than its `empty-text` ([what "present" means](#what-present-means)).
 - **A kind that declares no body fields** has one free-text body.
 - **The change log isn't a body field** (below).
+
+### Attachment fields
+
+A string marked `attachment: image` is a **file entry**: it names one of the artefact's own attachments ([repository.md](repository.md#attachments)). `architecture-view`'s `diagrams` is the first field to hold them.
+
+```yaml
+mockups:
+  type: array
+  items:
+    type: string
+    attachment: image
+```
+
+- **Where it goes:** on a string field, on a list's items when they're strings, or on a string property of a map, the field's own or its items'. A list of maps can then hold an image in one property and something else in another. It never goes on a body field or a derived value.
+- **A file entry is a bare file name:** `<ID>-<name>.<ext>`, with the artefact's own ID, in the artefact's own folder, so it has no `/`. Anything else is `invalid-field`, another artefact's attachment included.
+- **`image` accepts PNG, JPEG, SVG, WebP and PDF,** judged by the extension, in any case: `.png`, `.jpg`, `.jpeg`, `.svg`, `.webp` and `.pdf`. Any other is `invalid-field`. The list is here, not in a `pattern` in the definition, so adding a format changes no definition and migrates nothing ([versions.md](versions.md#a-version-that-only-loosens)). How a reader shows each format is on [repository.md](repository.md#showing-an-attachment).
+- **A file entry that names no file** is a warning (`broken-attachment`), as a reference to nothing is. The file may still be on its way, so a write isn't refused for it.
+- **`image` is the only value for now.** A value, rather than `true`, leaves room for another without changing what `image` means.
+- **Setting a file entry is an `update`.** The file is written first, by `attach` ([writer-operations.md](writer-operations.md#attach)).
+- **A copy leaves out a field that holds a file entry** (`attachment-dropped`), because the copy has a new ID and the attachments aren't its own ([writer-operations.md](writer-operations.md#copy)).
+
+**A kind needs no attachment field to have attachments.** Any artefact can own them, and link them from its body. A field is for when a tool must find an image by what it means, as the Workbench and Eero find a view's diagram.
 
 ### The title and type fields
 

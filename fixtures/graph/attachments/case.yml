@@ -1,0 +1,10 @@
+operation: graph
+description: 'FR-0002 has two attachments, listed in its node''s attachments, sorted; FR-0001 has none, so its node has no attachments key. FR-0007-old-mockup.png names an ID no artefact has: it''s an orphan, an issue of the repository''s, with its path. A file in the folder with no ID in its name is ignored.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues:
+  - code: orphaned-attachment
+    level: info
+    path: requirements/functional/FR-0007-old-mockup.png

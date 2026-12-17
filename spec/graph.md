@@ -38,6 +38,8 @@ Every node has a `key`, unique in the graph, and a `node` saying what it is.
 
 One node for each file readers recognise as an artefact ([repository.md](repository.md#which-files-are-artefacts)). Files they ignore aren't in the graph.
 
+**Attachments aren't nodes,** because nothing links to an attachment except its owner. Each is listed in its owner's `attachments`, worked out from its name. One whose ID matches no artefact is an issue of the repository's (`orphaned-attachment`), with its path.
+
 ```json
 {
   "key": "3f0e9a54-6c1d-4b7e-8a25-91d4c7e0b362",
@@ -51,6 +53,7 @@ One node for each file readers recognise as an artefact ([repository.md](reposit
   "body": { "description": "A buyer submits a purchase requisition…" },
   "derived": { "child-count": 2 },
   "category": "active",
+  "attachments": ["requirements/functional/FR-0042-approval-screen.png"],
   "issues": [ ]
 }
 ```
@@ -64,6 +67,7 @@ One node for each file readers recognise as an artefact ([repository.md](reposit
 | `body` | Its body fields, by field name |
 | `derived` | Every derived value, the ones never stored included, by field name |
 | `category` | Its lifecycle category, if its kind declares categories |
+| `attachments` | The paths of its attachments, relative to the root, sorted, if it has any ([repository.md](repository.md#attachments)) |
 | `issues` | Issues found when checking it, each `{code, level}` |
 
 ### An artefact without a usable `uid`

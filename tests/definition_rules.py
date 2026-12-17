@@ -267,6 +267,8 @@ def schema_tightenings(old, new, where):
     for keyword in ("type", "pattern", "body"):
         if old.get(keyword) != new.get(keyword):
             reasons.add(f"{where}: {keyword} changed")
+    if "attachment" in new and new["attachment"] != old.get("attachment"):
+        reasons.add(f"{where}: attachment added or changed")
     if "enum" in new and ("enum" not in old or not set(old["enum"]) <= set(new["enum"])):
         reasons.add(f"{where}: enum narrowed")
     for keyword in UPPER_BOUNDS:
