@@ -44,12 +44,32 @@ A version **only loosens** when every artefact valid under the version before it
 A version only loosens when, compared with the version before it:
 
 - it has no `migration`;
-- it declares every field the version before declares, each with the same `type` and the same validation keywords (`enum`, `format`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `items`, `minItems`, `maxItems`, `uniqueItems`, `properties`, `required` and `additionalProperties`), except that an `enum` may gain values;
+- it declares every field the version before declares, and each field's validation keywords change only as the table below allows;
 - each field stays in the front matter or in the body, as it was, under the same heading;
 - its `required` adds no field;
 - its derived values are the same, and it adds no stored derived value;
 - its title field, type field, lifecycle field, `types`, `codes`, `folders` and `assessments` are the same;
 - each link field keeps its relationship, and its `targets` keep every kind they had (or become `any`), and placeholders it allowed are still allowed.
+
+A field's validation keywords may change only so that they accept at least what they accepted before:
+
+| Keyword | Allowed change |
+| -- | -- |
+| `type`, `pattern` | None |
+| `enum` | Values added |
+| `maxItems`, `maxLength`, `maximum` | Raised, or removed |
+| `minItems`, `minLength`, `minimum` | Lowered, or removed |
+| `uniqueItems` | `true` to `false`, or removed |
+| `format` | Removed |
+| A map's `required` | Entries removed |
+| A map's `properties` | Each keeps its keywords, by the same rules. New properties may be added only where the version before has `additionalProperties: false` |
+| A map's `additionalProperties` | `false` to `true`, or removed |
+| `items` | The same rules, applied to the items, or removed |
+
+- **A keyword the version before doesn't have can't be added,** and a keyword it has can't gain anything, apart from `enum` values and new properties, as the table says.
+- **A `pattern` never changes,** because there's no reliable way to tell whether one regular expression accepts everything another does.
+- **A new property needs `additionalProperties: false` before it.** Without it, a stored map may already hold that key, with a value the new property's schema rejects.
+- **Comparing `items` and `properties` goes one level deep,** as deep as [the schema subset](definitions.md#the-schema-subset) allows.
 
 Anything else may change: labels, descriptions, titles, `summary-fields`, defaults, new fields that aren't stored derived values, `expected`, `gates`, `transitions` and `create-statuses`. None of them makes a stored artefact invalid. Gates and transitions bind writers on a move, not what's on disk.
 

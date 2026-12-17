@@ -1499,6 +1499,50 @@ Labels, descriptions, defaults, new fields, `expected`, `gates`, `transitions` a
 - **Every writer:** return `expected-field` and `overdue-field` from every operation that writes; treat a body section holding only its `empty-text` as absent for expected fields, gates and a transition's `requires`.
 - **The core library and ratio-core:** reach a version that only loosens, by this rule, on the next write, and refuse the others with `requires-migration`.
 
+### D43. A version that widens a field's limits still only loosens (RAT-443)
+
+**The problem.** D41 lets a new version be reached on the next write, with no `migrate`, only if it only loosens. Its test is strict: every field keeps its validation keywords exactly, except that an `enum` may gain values. So raising a list's `maxItems` from 1 to 3 needs a `migrate` of every artefact, and a change-log row in each, although no stored value can become invalid.
+
+The C4 solution model needs this. `architecture-view` declares `diagrams` as a list limited to one entry (`maxItems: 1`), because Eero and Archway support one diagram for now. The shape is a list from the start, so that allowing more later doesn't change the field's type. The limit is in the definition, so an implementation that reads one diagram is complete, not partial. A later version raises the limit.
+
+**A version still only loosens when a field's keywords change like this.** D41's other conditions are unchanged.
+
+| Keyword | Allowed change |
+| -- | -- |
+| `maxItems`, `maxLength`, `maximum` | raised, or removed |
+| `minItems`, `minLength`, `minimum` | lowered, or removed |
+| `uniqueItems` | `true` to `false`, or removed |
+| `format` | removed |
+| a map's `required` | entries removed |
+| a map's `properties` | new properties added, only where the version before has `additionalProperties: false` |
+| a map's `additionalProperties` | `false` to `true`, or removed |
+| `items` | the same rules, applied to the items |
+| `enum` | gains values, as D41 says |
+| `type`, `pattern` | unchanged |
+
+`items` and `properties` are compared one level deep, as deep as the schema subset allows.
+
+**A new property needs `additionalProperties: false` before it.** Without it, a stored map may already hold that key with any value, and the new property's schema could make it invalid. Every map in the definitions sets it to `false` today. This was narrowed while implementing (RAT-443).
+
+**Alternatives considered:**
+
+- **Allow a `pattern` to change.** There's no reliable way to tell whether one regular expression accepts everything another does. A changed `pattern` still needs a `migrate`.
+- **Make `diagrams` one map now, and a list later.** The change of type would migrate every view artefact.
+- **Leave `diagrams` unlimited, and let Eero and Archway read only the first entry.** An artefact with two would be valid, and they'd show half of it. They'd no longer conform.
+
+**What changes here** (the implementation, which follows this decision):
+
+- [versions.md](../spec/versions.md): the rule for a version that only loosens.
+- The check in `tests/` that compares each version in `kinds/`, and each case's own definitions, with the version before.
+- New fixtures:
+  - a version that raises a limit, reached on the next write;
+  - a version that tightens a limit, refused with `requires-migration`.
+- The change log's row.
+
+**What the peers must change:**
+
+- **The core library and ratio-core:** apply the same comparison when deciding whether to reach a version on the next write.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
