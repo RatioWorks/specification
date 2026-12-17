@@ -256,10 +256,48 @@ def check(defn, relationships):
 
 
 # A version that only loosens (spec/versions.md): what must stay as it was, so every valid artefact stays valid.
-VALIDATION_KEYWORDS = ("type", "format", "pattern", "minLength", "maxLength", "minimum", "maximum", "items",
-                       "minItems", "maxItems", "uniqueItems", "properties", "required", "additionalProperties",
-                       "body")
 UNCHANGED_KEYS = ("title-field", "type-field", "types", "codes", "folders", "assessments")
+UPPER_BOUNDS = ("maxItems", "maxLength", "maximum")
+LOWER_BOUNDS = ("minItems", "minLength", "minimum")
+
+
+def schema_tightenings(old, new, where):
+    """How a field's schema, or its items' or a property's, accepts less than before (versions.md's table)."""
+    reasons = set()
+    for keyword in ("type", "pattern", "body"):
+        if old.get(keyword) != new.get(keyword):
+            reasons.add(f"{where}: {keyword} changed")
+    if "enum" in new and ("enum" not in old or not set(old["enum"]) <= set(new["enum"])):
+        reasons.add(f"{where}: enum narrowed")
+    for keyword in UPPER_BOUNDS:
+        if keyword in new and (keyword not in old or new[keyword] < old[keyword]):
+            reasons.add(f"{where}: {keyword} lowered")
+    for keyword in LOWER_BOUNDS:
+        if keyword in new and (keyword not in old or new[keyword] > old[keyword]):
+            reasons.add(f"{where}: {keyword} raised")
+    if new.get("uniqueItems") and not old.get("uniqueItems"):
+        reasons.add(f"{where}: uniqueItems added")
+    if "format" in new and new["format"] != old.get("format"):
+        reasons.add(f"{where}: format changed")
+    if set(new.get("required", [])) - set(old.get("required", [])):
+        reasons.add(f"{where}: required adds entries")
+    if new.get("additionalProperties") is False and old.get("additionalProperties") is not False:
+        reasons.add(f"{where}: additionalProperties closed")
+    if isinstance(new.get("items"), dict):
+        if not isinstance(old.get("items"), dict):
+            reasons.add(f"{where}: items added")
+        else:
+            reasons |= schema_tightenings(old["items"], new["items"], f"{where}.items")
+    old_properties, new_properties = old.get("properties", {}), new.get("properties", {})
+    for name, prop in old_properties.items():
+        if name not in new_properties:
+            if new.get("additionalProperties") is False:
+                reasons.add(f"{where}.{name} removed")
+            continue
+        reasons |= schema_tightenings(prop, new_properties[name], f"{where}.{name}")
+    if set(new_properties) - set(old_properties) and old.get("additionalProperties") is not False:
+        reasons.add(f"{where}: a new property where other keys were allowed")
+    return reasons
 
 
 def tightenings(old, new):
@@ -278,12 +316,7 @@ def tightenings(old, new):
             reasons.add(f"{name} removed")
             continue
         now = new["fields"][name]
-        for keyword in VALIDATION_KEYWORDS:
-            if field.get(keyword) != now.get(keyword):
-                reasons.add(f"{name}: {keyword} changed")
-        if "enum" in field or "enum" in now:
-            if "enum" not in field or "enum" not in now or not set(field["enum"]) <= set(now["enum"]):
-                reasons.add(f"{name}: enum narrowed")
+        reasons |= schema_tightenings(field, now, name)
         if field.get("derived") != now.get("derived") or field.get("stored") != now.get("stored"):
             reasons.add(f"{name}: derived value changed")
     for name, field in new["fields"].items():

@@ -1,0 +1,29 @@
+operation: update
+description: requirement@1, a fixture's own, allows three tags (maxItems 3), and requirement@2 lowers the limit to one. Lowering a limit tightens, so @2 declares a migration, and the artefact, at @1, must be migrated first, though the tag it sets would be valid under @2.
+definitions:
+- requirement@1
+- requirement@2
+- adr@1
+- risk@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+schemes:
+- generic-5x5@1
+fixed:
+  today: '2026-12-10'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-10-0900
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  change:
+    tags:
+    - close
+expect:
+  result: refused
+  issues:
+  - code: requires-migration
+    level: error
