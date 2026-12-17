@@ -10,12 +10,12 @@ uid: c1ad9eb1-682a-40ee-8ff2-bb968887b5b2
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: quality-goal
 created: '2026-12-01'
-updated: '2026-12-03'
+updated: '2026-12-18'
 updated-by:
   plugin: sullivan
-  definition: quality-goal@1
+  definition: quality-goal@2
   architect: Jane Citizen
-  session: 2026-12-03-1400
+  session: 2026-12-18-1000
 title: A failed step can be rerun without starting over
 quality: reliability
 priority: 2

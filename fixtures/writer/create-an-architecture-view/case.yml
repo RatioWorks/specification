@@ -25,7 +25,7 @@ input:
     diagrams:
     - view: close-platform
     scope: element/close
-    level: '1'
+    level: 1
     overview: 'The close platform''s two containers: the reconciliation engine, and the evidence store it files evidence in.'
   model: model.json
 expect:
