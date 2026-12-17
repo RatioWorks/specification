@@ -3,7 +3,7 @@ description: 'FR-0002 has two attachments, listed in its node''s attachments, so
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: orphaned-attachment
     level: info
