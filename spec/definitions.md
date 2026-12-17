@@ -121,7 +121,7 @@ The **envelope** is the set of front-matter keys the specification defines for e
 | `created`, `updated` | should. Quoted ISO dates | the writer |
 | `updated-by` | after the first update | the writer ([provenance.md](provenance.md#updated-and-updated-by)) |
 | `schemes` | only on kinds with assessments | the writer ([assessment-schemes.md](assessment-schemes.md)) |
-| `derived` | only on a materialisation, which never has `id` or `uid` | the owner of the directory |
+| `derived` | only on a generated Markdown file, which is never an artefact and never has `id` or `uid` ([repository.md](repository.md#files-that-tools-generate)) | the tool that generates it |
 
 **Reserved names.** Besides the envelope keys, a field's name can't end in `-pending`: that suffix is for placeholders ([link fields](#link-fields)). `type` isn't reserved. It's a real field for requirements and ACDs, and a definition names its type field in `type-field`.
 

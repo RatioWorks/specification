@@ -5,7 +5,6 @@ project chose and the request header. They're checks that the spec agrees with i
 """
 
 import datetime
-import fnmatch
 import os
 import re
 import unittest
@@ -42,6 +41,11 @@ def sections(body):
     return found
 
 
+def any_front_matter(path):
+    """A markdown file's front matter, or {} for one without: a person's note may have none."""
+    return front_matter(path) if read(path).startswith("---\n") else {}
+
+
 def definitions():
     """Each kind's newest definition."""
     found = {}
@@ -66,29 +70,49 @@ class Sample:
         self.definitions = definitions()
         self.schemes = {f"{s['scheme']}@{s['version']}": s for s in load_yaml(os.path.join(REPO, ".schemes.yml"))["schemes"]}
         base = self.project.get("base", ".")
-        self.folders, self.data_files = {}, []
+        self.folders = {}
         for entry in self.project["directories"].values():
             for kind, sub in entry["kinds"].items():
                 self.folders[kind] = os.path.normpath(os.path.join(base, entry["path"], sub))
-            self.data_files += [os.path.normpath(os.path.join(base, entry["path"], p)) for p in entry.get("data-files", [])]
-        self.artefacts, self.formats, self.others = {}, [], []
+        self.locations = self.kind_locations()
+        self.artefacts, self.formats, self.identified = {}, [], []
         for dirpath, dirnames, filenames in os.walk(REPO):
-            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
-            rel_dir = os.path.relpath(dirpath, REPO)
+            dirnames[:] = [d for d in dirnames if not d.startswith(".")]  # repository.md: at every level
+            rel_dir = os.path.normpath(os.path.relpath(dirpath, REPO))
             if rel_dir.split(os.sep)[0] == "working":
                 continue
             for filename in filenames:
-                rel = os.path.normpath(os.path.join(rel_dir, filename))
-                if filename.startswith(".") or not filename.endswith(".md"):
+                if not filename.endswith(".md"):
                     continue
+                rel = os.path.normpath(os.path.join(rel_dir, filename))
+                fm = any_front_matter(os.path.join(REPO, rel))
                 if filename == "_format.md":
                     self.formats.append(rel)
-                elif any(fnmatch.fnmatch(rel, p) for p in self.data_files):
-                    continue
-                else:
-                    self.artefacts[rel] = front_matter(os.path.join(REPO, rel))
+                if "id" in fm or "uid" in fm:
+                    self.identified.append(rel)
+                if self.is_artefact(rel_dir, filename, fm):
+                    self.artefacts[rel] = fm
         self.requests = {os.path.relpath(p, REPO): front_matter(p)
                          for p in sorted(self.walk(os.path.join(REPO, "working")))}
+
+    def kind_locations(self):
+        """Each kind's location, as the path rule gives it, mapped to the codes that belong there (repository.md)."""
+        locations = {}
+        for kind, folder in self.folders.items():
+            d = self.definitions.get(kind, {})  # a kind with no definition yet has no codes to match
+            if "folders" in d:
+                for code, sub in d["folders"].items():
+                    locations.setdefault(os.path.normpath(os.path.join(folder, sub)), set()).add(code)
+            else:
+                locations.setdefault(folder, set()).update(d.get("codes") or d.get("types", {}))
+        return locations
+
+    def is_artefact(self, rel_dir, filename, fm):
+        """repository.md, which files are artefacts: a candidate named as one, or carrying an id or uid."""
+        if rel_dir not in self.locations:
+            return False
+        named = any(re.match(rf"{re.escape(code)}-[0-9]{{4,}}-.+\.md\Z", filename) for code in self.locations[rel_dir])
+        return named or "id" in fm or "uid" in fm
 
     @staticmethod
     def walk(top):
@@ -164,6 +188,10 @@ class ArtefactTest(unittest.TestCase):
             self.assertNotIn((fm["kind"], fm["id"]), ids)
             uids.add(fm["uid"])
             ids.add((fm["kind"], fm["id"]))
+
+    def test_every_file_with_an_identity_is_an_artefact_where_it_should_be(self):
+        """Readers ignore a file with an identity outside a kind's location, so the sample mustn't have one."""
+        self.assertEqual(sorted(SAMPLE.identified), sorted(SAMPLE.artefacts))
 
     def test_each_artefact_is_where_the_path_rule_puts_it(self):
         for rel, fm, _d in self.each():

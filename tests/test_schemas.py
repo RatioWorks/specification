@@ -57,9 +57,16 @@ class ProjectFileSchemaTest(unittest.TestCase):
         self.bad({**BASE, "assessments": {"risk/risk": "Generic 5x5"}})
 
     def test_data_files(self):
-        self.ok({**BASE, "directories": {"security": {"data-files": ["*.facts.json"]}}})
-        self.bad({**BASE, "directories": {"security": {"data-files": ["facts/*.json"]}}})
+        for good in ("*.facts.json", "overview.md", "facts/*.json", "model/**/*.c4", "**/*.c4"):
+            self.ok({**BASE, "directories": {"security": {"data-files": [good]}}})
+        for bad in ("", "/facts/*.json", "../x.json", "model/../x.json", "./x.json", "model//x.c4", "model/", "a\\b"):
+            self.bad({**BASE, "directories": {"security": {"data-files": [bad]}}})
         self.bad({**BASE, "directories": {"security": {"data-files": "*.facts.json"}}})
+
+    def test_materialisations_is_deprecated_and_still_valid(self):
+        self.ok({**BASE, "directories": {"security": {"materialisations": ["register.md"]}}})
+        prop = self.v.schema["$defs"]["directory"]["properties"]["materialisations"]
+        self.assertIs(prop.get("deprecated"), True)
 
     def test_paths(self):
         for good in (".", "docs", "docs/architecture", "a.b", "..x"):

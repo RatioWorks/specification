@@ -25,6 +25,10 @@ issues:
     level: error
     page: identity.md
     summary: The artefact has no uid.
+  misnamed-artefact:
+    level: warning
+    page: repository.md
+    summary: A file has an id or uid, but its name isn't <ID>-<slug>.md for a code of its location. It's still read as an artefact.
   missing-id:
     level: error
     page: identity.md

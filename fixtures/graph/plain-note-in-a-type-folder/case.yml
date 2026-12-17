@@ -1,0 +1,7 @@
+operation: graph
+description: 'A person''s note in requirements/functional/, with a kind property of its own but no id or uid, and a name that isn''t an ID. It''s ignored, with no issue: kind isn''t a signal.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues: []

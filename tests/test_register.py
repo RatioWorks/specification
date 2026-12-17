@@ -36,7 +36,7 @@ class RegisterTest(unittest.TestCase):
         with open(os.path.join(REPO_ROOT, "README.md"), encoding="utf-8") as f:
             self.assertIn("**Version 2.0, in force", f.read())
 
-    def test_data_files_are_name_patterns_in_owned_directories(self):
+    def test_data_files_are_patterns_in_owned_directories(self):
         found = False
         for dname, directory in self.register["directories"].items():
             patterns = directory.get("data-files")
@@ -46,10 +46,9 @@ class RegisterTest(unittest.TestCase):
             with self.subTest(dname):
                 self.assertIsNotNone(directory["owner"], "a data file needs the directory's owner")
                 self.assertEqual(len(patterns), len(set(patterns)))
-                for pattern in patterns:
-                    self.assertNotIn("/", pattern)
-                    if pattern.endswith(".md"):  # spec/repository.md: exact names only
-                        self.assertNotIn("*", pattern, "a .md data file is registered by its exact name")
+                for pattern in patterns:  # spec/repository.md: relative to the directory, never leaving it
+                    self.assertFalse(pattern.startswith("/"))
+                    self.assertNotIn("..", pattern.split("/"))
         self.assertTrue(found)
 
     def test_cerberus_kinds(self):

@@ -1,0 +1,7 @@
+operation: graph
+description: 'requirements/functional/.drafts/ holds a file that would be an artefact anywhere else: its name and its identity both say FR-0003. Dot-directories are ignored at every level, so it isn''t in the graph, and FR-0003 is no duplicate.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues: []

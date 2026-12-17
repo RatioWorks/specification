@@ -14,7 +14,7 @@ Needs Must built this mechanism first, in *Document ID mechanism: uid, project-i
 | `derived-from` | `[9d2e…]` | lineage | Only on a copy: the `uid` of the artefact it was copied from |
 | `kind` | `requirement` | — | The artefact's kind, a name from the register or the project file |
 
-`id`, `uid`, `project-id` and `kind` **must** be present. A file without one of them fails validation (`missing-kind`, `missing-uid`, `missing-id`, `missing-project-id`), and so does one where any of them isn't in the form given below (`malformed-identity`), or whose `kind` disagrees with the code in its `id` (`kind-mismatch`). Older files without them are reported, and the owner's check script brings them up to date. A reader never works out a missing `kind` from anything else.
+`id`, `uid`, `project-id` and `kind` **must** be present. These rules apply to the files readers recognise as artefacts, by their name or their identity ([repository.md](repository.md#which-files-are-artefacts)). A file without one of them fails validation (`missing-kind`, `missing-uid`, `missing-id`, `missing-project-id`), and so does one where any of them isn't in the form given below (`malformed-identity`), or whose `kind` disagrees with the code in its `id` (`kind-mismatch`). Older files without them are reported, and the owner's check script brings them up to date. A reader never works out a missing `kind` from anything else.
 
 **Order:** `provenance` first, then `id`, `uid`, `project-id`, `derived-from` if present, and `kind`, then the kind's own fields. A fixed order keeps the identity together and lets text edits find their place ([serialisation.md](serialisation.md)).
 
@@ -66,7 +66,7 @@ A list holding the `uid` of the immediate source. A copy of a copy points at its
 ## Human IDs
 
 - **Form:** `<CODE>-<NNNN>`, a code from the owner's kind and a zero-padded sequence number (`FR-0042`, `ADR-0007`, `CTL-0031`). The width grows past four digits when it needs to.
-- **Filename:** `<ID>-<slug>.md`, in the folder the path rule gives. The ID is in the filename, so an artefact can be found without opening any file.
+- **Filename:** `<ID>-<slug>.md`, in the folder the path rule gives. The ID is in the filename, so an artefact can be found without opening any file. A file with an `id` or `uid` under another name is still read, with `misnamed-artefact` ([repository.md](repository.md#two-signals)).
 - **Codes** come from the owner's kind ([register.md](../register.md#kinds-and-id-codes)). They're unique within a plugin. A new code should clash with no code in use anywhere in the family.
 
 ### Allocating an ID
@@ -159,7 +159,7 @@ control/CTL-0031
 | A kind the link field doesn't allow | `disallowed-target` | error |
 | A reference that doesn't match the pattern | `malformed-reference` | error |
 
-References never point at materialisations, data files or requests. Which fields hold references, and which kinds each one allows, is declared in the kind's definition ([definitions.md](definitions.md#link-fields)).
+References never point at generated files, data files or requests. Which fields hold references, and which kinds each one allows, is declared in the kind's definition ([definitions.md](definitions.md#link-fields)).
 
 Pattern for a qualified reference:
 

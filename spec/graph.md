@@ -36,6 +36,8 @@ Every node has a `key`, unique in the graph, and a `node` saying what it is.
 
 ### Artefacts
 
+One node for each file readers recognise as an artefact ([repository.md](repository.md#which-files-are-artefacts)). Files they ignore aren't in the graph.
+
 ```json
 {
   "key": "3f0e9a54-6c1d-4b7e-8a25-91d4c7e0b362",

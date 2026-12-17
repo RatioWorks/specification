@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {"id": "a1", "type": "file", "file": "requirements/functional/FR-0001-reconcile-bank-accounts-automatically.md", "x": 0, "y": 0, "width": 400, "height": 300},
+    {"id": "a2", "type": "file", "file": "requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md", "x": 500, "y": 0, "width": 400, "height": 300}
+  ],
+  "edges": [
+    {"id": "e1", "fromNode": "a2", "toNode": "a1"}
+  ]
+}

@@ -1499,6 +1499,102 @@ Labels, descriptions, defaults, new fields, `expected`, `gates`, `transitions` a
 - **Every writer:** return `expected-field` and `overdue-field` from every operation that writes; treat a body section holding only its `empty-text` as absent for expected fields, gates and a transition's `requires`.
 - **The core library and ratio-core:** reach a version that only loosens, by this rule, on the next write, and refuse the others with `requires-migration`.
 
+### D42. Which files are artefacts, and everything else is ignored (RAT-442)
+
+**The problem.** The repository should be open to anything a person or another tool puts in it: Obsidian bases and canvases, notes, a tool's config or state files. None of them should need permission, and none should break a check. Three things get in the way:
+
+- **The spec never says which files are artefacts.** identity.md says a file without its identity fails validation, and graph.md defines a node for each artefact, but neither says which files those are. Readers treat every `.md` file under a kind's directory as an artefact, so a plain note there fails with `missing-id`.
+- **Reserved names for materialisations exist only to work around that.** They also put people's files at risk: a materialisation "can be regenerated or deleted at any time", and `index.md` and `index.base` are names Obsidian users and other tools create for themselves.
+- **Data files must sit flat at the top of a directory.** That stops the C4 solution model from keeping its LikeC4 sources in folders, and LikeC4 keeps its manual layouts in `.likec4/`.
+
+Much is already allowed. repository.md lets files that aren't artefacts sit beside artefacts, and directories the register doesn't list are allowed. The fix is a written rule for which files are artefacts, with everything else explicitly ignored.
+
+**A candidate artefact** is a file that:
+
+1. is in a kind's location: its directory, the kind's subdirectory in a shared directory, or a type folder, worked out from the register and the project file;
+2. ends in `.md`;
+3. isn't under a dot-directory, at any level.
+
+**A candidate is classified by two signals:** whether its name matches `<ID>-<slug>.md` (identity.md) for a code that belongs to that location, and whether its front matter has `id` or `uid`.
+
+| Name matches | Front matter has `id` or `uid` | Result |
+| -- | -- | -- |
+| yes | yes | An artefact, checked as now |
+| yes | no | An artefact, with `missing-id`, `missing-uid` and so on, as now |
+| no | yes | An artefact, with **`misnamed-artefact`** (warning) |
+| no | no | Ignored, with no issue |
+
+- **A misnamed artefact is still read,** so its links aren't lost. Recognising by name alone would make `FR-12-foo.md`, or a slug an agent got wrong, disappear from the graph without a report.
+- **The signal is `id` or `uid`, not `kind`.** `_format.md` carries `kind`, and Obsidian users may add a `kind` property of their own. Nothing outside the family writes a `uid`.
+
+**Everything else is ignored:** other file types, subfolders the spec doesn't know and their contents, and files outside the kind locations. Readers don't report them. Sullivan's coverage report counts them, but doesn't list them by default.
+
+**An artefact moved out of its kind's location is ignored.** Readers don't search the rest of the repository for files with an identity. A moved artefact shows up anyway, because references to it become `broken-reference`.
+
+**Dot-directories are ignored at every level,** not only at the root. This replaces the root-only rule in D17. The dot-files at the root (`.project.yml`, each plugin's config) are unaffected.
+
+**Registering a data file states what it means, not permission to have it.** The owner still registers its data files, so other plugins know what they are and that no tool deletes them. Two rules change:
+
+- **A pattern may include `/` and `**`,** such as `model/**/*.c4`. Data files still never sit inside a kind's subdirectory.
+- **A Markdown data file needn't be registered by its exact name.** That rule existed so it couldn't be read as an artefact. It has no `id` or `uid` and its name isn't an ID, so it's ignored anyway.
+
+**Materialisations leave the spec.** Which generated files a plugin writes, what it calls them and where it puts them are the plugin's business. Examples are indexes, summaries, Obsidian bases, Whiskey Tango's risk register and Eero's element links. A plugin may document them in its own formats. Two rules stay:
+
+- **A tool never overwrites or deletes a file it didn't write.** How a tool knows a file is its own is up to the tool. This is what protects people's own files.
+- **A generated Markdown file carries `derived: true`, and never `id` or `uid`.** This replaces the meaning of `derived` in D11, which tied it to materialisations.
+
+**`_format.md` stays in the spec,** because it's a contract between plugins: Soap Dispenser and Sullivan's coverage read definitions from it. formats.md describes it as a file the owner publishes, no longer as a materialisation.
+
+**The project file's `materialisations` key is deprecated.** Readers already ignore keys they don't recognise, so existing project files stay valid. It leaves the schema at the next major version.
+
+**ID allocation is unchanged.** It scans file names for `<CODE>-<number>`, so a note named like an ID only makes the allocator skip a number.
+
+**Settled while implementing (RAT-442):**
+
+- **A kind with type folders has only those as its locations,** the folders the path rule gives. A `.md` file directly in `requirements/`, beside the type folders, isn't a candidate, and nor is one in a subfolder of a location.
+- **The name matches only with the ID in its full form,** `<CODE>-<NNNN>`, zero-padded to four digits or more. `FR-2-rerun.md` with an `id` is a misnamed artefact.
+- **A tool doesn't give a generated file a name of the form `<ID>-<slug>.md`,** or it would be read as an artefact with `missing-id`.
+- **The fixtures' expected graphs are pending,** to come from the core library's runner as conformance.md says. Each case's `issues` are fixed now.
+
+**This only loosens what readers accept.** Files that failed before are now ignored, and one new code is added. It fits a minor version. The C4 solution model depends on it, so it goes in the same release (RAT-435).
+
+**Alternatives considered:**
+
+- **Recognise artefacts by name alone.** It's cheap, and it matches ID allocation, which scans names only. But a misnamed artefact would drop out of the graph with no report, and losing an artefact silently is worse than a note being flagged.
+- **Use `kind` as the identity signal.** `_format.md` and people's own notes may carry it.
+- **Look for misplaced artefacts across the whole repository.** It means reading every `.md` file, and `broken-reference` already shows a moved artefact.
+- **Keep reserved names, and protect people's files with a marker or the `_` prefix (`_index.base`).** Once readers recognise artefacts by rule, reserved names do nothing for reading. The only remaining need is not to overwrite other people's files, which the general rule covers.
+
+**What changes here** (the implementation, which follows this decision):
+
+- [repository.md](../spec/repository.md):
+  - a new section saying which files are artefacts;
+  - rule 4 says "plus any other files";
+  - "Local materialisations" is replaced by a short section on files tools generate;
+  - data-file patterns may include folders;
+  - dot-directories are ignored at every level.
+- [identity.md](../spec/identity.md): its check on identity fields applies to recognised artefacts.
+- [formats.md](../spec/formats.md): `_format.md` described on its own terms.
+- [project-file.md](../spec/project-file.md) and its schema: `materialisations` deprecated.
+- [definitions.md](../spec/definitions.md): `derived` redefined.
+- `issues.yml`: `misnamed-artefact`, warning.
+- New fixtures:
+  - a repository with Obsidian files;
+  - a plain note in a type folder;
+  - an artefact under the wrong name;
+  - a dot-directory below the root;
+  - a person's own `index.md`;
+  - a data file in a subfolder.
+- The test that compares `materialisations` lists goes.
+- The change log's row.
+
+**What the peers must change:**
+
+- **Every reader** (Sullivan's core library and ratio-core): find artefacts by this rule, report `misnamed-artefact`, and ignore dot-directories at every level (RAT-436, RAT-441).
+- **Every writer:** never overwrite or delete a file it didn't write (RAT-436, RAT-441).
+- **Sullivan:** its coverage report counts ignored files without listing them, and stops listing materialisation names (RAT-436).
+- **Plugins that write generated files** (Sullivan, Whiskey Tango, Eero): nothing they write changes. They stop relying on reserved names to protect their files (RAT-436, RAT-439, RAT-447).
+
 ### D43. A version that widens a field's limits still only loosens (RAT-443)
 
 **The problem.** D41 lets a new version be reached on the next write, with no `migrate`, only if it only loosens. Its test is strict: every field keeps its validation keywords exactly, except that an `enum` may gain values. So raising a list's `maxItems` from 1 to 3 needs a `migrate` of every artefact, and a change-log row in each, although no stored value can become invalid.
