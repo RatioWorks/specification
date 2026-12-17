@@ -1,0 +1,10 @@
+kind: element
+version: 1
+owner: eero
+label: Element
+label-plural: Elements
+description: An element of the model, as an artefact.
+codes: [EL]
+fields:
+  title:
+    type: string

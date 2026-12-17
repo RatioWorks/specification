@@ -1907,6 +1907,34 @@ What the binding checks about its own syntax isn't the spec's. For LikeC4 that's
 
 The Workbench doc's open questions (a read-only model in the first release, manual layouts, Design or Discover, the assistant's tools) are the Workbench's.
 
+### D46. Details settled while implementing D45 (RAT-451)
+
+**Placeholders where the targets are only the model's.** D45 gives `elements` two targets, `element` and `deployment` (11 of Breeze's 91 links are to deployment nodes), and allows placeholders, but only a link field with one target kind could allow them. The rule now allows placeholders when the targets are one kind, or only `element`, `deployment` or both. A model placeholder is a part the model doesn't have yet, and nobody knows whether it's an element or a deployment node until it's modelled, so its graph node has `model: true` and no `kind`. `resolvable-placeholder` matches its text against model nodes' `title`. A field that names a kind beside the model's targets still may not allow placeholders.
+
+**`any` means any kind.** It never allows a model reference, so `related` can't become a back door around the six named relationships.
+
+**Stakeholder's `elements` targets only `element`.** An actor is an element. `architecture-view.scope` targets both, because a deployment view's scope is a deployment node (Breeze's DPV-0001 is scoped to `deployment/ashwood`).
+
+**The register's keys.** The directory that holds the model has `model: {root, binding}`: the root relative to the directory, `.` for Breeze's layout, and the binding's name, `likec4`. Its sources are data files, `**/*.c4` and `likec4.config.json`. The project file takes the same key. A project has one model.
+
+**No model, and a model a reader can't read.** A project with no model has no nodes, so every model reference in it is `broken-reference`. A reader that doesn't implement the project's binding says so, and checks no model reference and runs none of the view checks, rather than reporting each one broken.
+
+**A model reference is never qualified.** One with a project ID, even this project's, is `malformed-reference`.
+
+**Broken model references reuse the `missing` node,** `missing:element/<fqn>`, with `kind: element` and `id: <fqn>`. Edges to model nodes are in the `artefact` layer.
+
+**The model-node format's details.** A view's kind of view is `view-kind` (`element`, `dynamic`, `deployment`), because "kind" means a class of artefact in the spec. Nodes are sorted by `node`, then `fqn`, views by `id`. `parent` is the parent's FQN, absent at the top level; `tags` is sorted and absent when empty; `option` is always present. The document has `spec-version` and `binding`. In a case, the nodes are `input.model`, a file beside the repository, and a case without one has no model.
+
+**Where the view checks are reported.** `view-not-in-model`, `view-kind-mismatch` and `link-to-retired-element` are on the artefact. `view-presented-twice` and `view-without-artefact` concern several files or none, so they're issues of the repository's, in the graph, with a new `view` key naming the model view. A superseded architecture view presents nothing, so its replacement can present the same view without `view-presented-twice`.
+
+**A `diagrams` entry holds exactly one of `view` and `file`.** The schema subset has no `oneOf`, so the rule is in prose on solution-model.md, and an entry with both, or neither, is `invalid-field`.
+
+**`level`** is an integer of at least 1, the top level being 1.
+
+**The sample repository** gains a model, in `solution-model/` with its nodes in `fixtures/sample-repo/model.json`; an architecture view, CTX-0001; and links from FR-0001, FR-0002 (a placeholder), STK-0002 and ADR-0003, which reached version 2 of their definitions by the update that added them. CI requires every kind with a definition to be in the sample, so `architecture-view` had to be.
+
+**What the peers must change,** beyond D45's list: every reader treats a model placeholder (no kind) and the graph's `view` key; the core library and ratio-core implement the placeholder rule and `any` as above.
+
 **What changes here** (the implementation, which follows this decision):
 
 - [identity.md](../spec/identity.md): model references, and the reserved names.

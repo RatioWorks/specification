@@ -2,7 +2,7 @@
 derived: true
 kind: control
 owner: cerberus
-definition: control@1
+definition: control@2
 ---
 
 # Format: Control
@@ -11,7 +11,7 @@ A control record says how one security control from the catalogue is met by this
 
 ```yaml
 kind: control
-version: 1
+version: 2
 owner: cerberus
 label: Control
 label-plural: Controls
@@ -121,6 +121,12 @@ fields:
     description: The artefacts raised to address the control, such as an ADR for an alternative or a risk for a gap.
     items: {type: string}
     uniqueItems: true
+  elements:
+    type: array
+    title: Elements
+    description: The parts of the solution model that implement it, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    items: {type: string}
+    uniqueItems: true
   declined:
     type: array
     title: Declined requests
@@ -152,6 +158,10 @@ fields:
 links:
   addressed-by:
     targets: [adr, risk, requirement, acd]
+  elements:
+    relationship: implemented-by
+    targets: [element, deployment]
+    placeholders: true
 
 lifecycle:
   starting-status: draft

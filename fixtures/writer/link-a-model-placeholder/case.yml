@@ -1,0 +1,25 @@
+operation: link
+description: The model has no part for rerunning a step yet, so FR-0002 records one as a placeholder, in elements-pending.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+fixed:
+  today: '2026-12-17'
+  provenance:
+    plugin: needs v0.3.0
+    architect: Jane Citizen
+    session: 2026-12-17-1000
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  field: elements
+  pending: Rerun scheduler
+  model: model.json
+expect:
+  result: ok
+  files: expected
+  issues: []

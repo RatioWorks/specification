@@ -171,6 +171,23 @@
           },
           "uniqueItems": true
         },
+        "model": {
+          "description": "For the directory that holds the solution model: where the model's root is, relative to the directory, and which binding reads it into model nodes. See spec/solution-model.md.",
+          "type": "object",
+          "required": ["root", "binding"],
+          "properties": {
+            "root": {
+              "description": "The model's root folder, relative to the directory. '.' is the directory itself.",
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*//)(?!.*/$)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
+            },
+            "binding": {
+              "description": "The binding that reads the model, such as likec4.",
+              "$ref": "#/$defs/name"
+            }
+          }
+        },
         "data-files": {
           "description": "Patterns of the data files the owner keeps in this directory, relative to it: * matches within one name, and ** matches any number of folders.",
           "type": "array",

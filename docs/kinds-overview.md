@@ -23,6 +23,7 @@ Where this page and those files differ, the files win. When a definition changes
 | `adr` | Architecture decision | Chesterton | `ADR` | — | `architecture-decisions` | yes |
 | `risk` | Risk | Whiskey Tango | `TECH` `INTG` `SEC` `COMP` `VND` `OPS` `DEL` | `category` | `risks` | yes |
 | `control` | Control | Cerberus | `CTL` | — | `security/controls` | yes |
+| `architecture-view` | Architecture view | Eero | `CTX` `BBV` `RTV` `DPV` | `type` | `solution-model/architecture-views` | yes |
 
 The register names some kinds that have no definition yet:
 
@@ -33,11 +34,13 @@ The register names some kinds that have no definition yet:
 | `business-impact-assessment` | — | Undecided |
 | `quality-scenario` | — | Parked in RAT-191 |
 
+**The solution model isn't a kind.** Its elements and deployment nodes live in a model in `solution-model/` (LikeC4 for now), and artefacts link to them with model references, `element/<fqn>` and `deployment/<fqn>` ([solution-model.md](../spec/solution-model.md)). `element` and `deployment` are reserved, so no kind may take either name.
+
 `SEC` is a code in both `requirement` and `risk`. A reference is always qualified with its kind, such as `risk/SEC-0001`, so the shared code is unambiguous.
 
 ## How the kinds connect
 
-Each arrow is a **link field**: an artefact holds it, and it points at its targets. Only the holder stores the link. The inverse (`children`, `superseded-by`, `threatened-by`, `addresses`, `stakeholder-of`) is derived for graphs and views, and no artefact stores it.
+Each arrow is a **link field**: an artefact holds it, and it points at its targets. Only the holder stores the link. The inverse (`children`, `superseded-by`, `threatened-by`, `addresses`, `stakeholder-of`, and for the model `allocated`, `exposed-to`, `implements`, `affected-by`, `concerned-by`, `represents` and `scope-of`) is derived for graphs and views, and no artefact stores it.
 
 ```mermaid
 flowchart LR
@@ -63,6 +66,10 @@ flowchart LR
     subgraph ludgate["Ludgate"]
         td["<b>technical-debt</b><br/>TD, proposed"]
     end
+    subgraph eero["Eero"]
+        av["<b>architecture-view</b><br/>CTX BBV RTV DPV"]
+        model[("<b>solution model</b><br/>element/&lt;fqn&gt;<br/>deployment/&lt;fqn&gt;")]
+    end
 
     req -- parents --> req
     req -- parents --> goal
@@ -78,6 +85,14 @@ flowchart LR
     acd -- stakeholders --> stk
     req -. "related, by convention" .-> qg
     adr -. "related, by convention" .-> goal
+    req -- allocated-to --> model
+    risk -- materialises-in --> model
+    ctl -- implemented-by --> model
+    adr -- affects --> model
+    acd -- concerns --> model
+    stk -- represented-by --> model
+    av -- scoped-to --> model
+    av -- supersedes --> av
 
     classDef planned stroke-dasharray: 5 5,color:#888
     class thr,td planned
@@ -87,7 +102,9 @@ flowchart LR
 
 **Dotted arrows** are conventions the kinds' descriptions ask for, and an artefact records them in `related`. A quality requirement refines its quality goal through `related`, and an ADR can cite the goal behind it there too.
 
-**`related` isn't drawn.** Every kind except `control` has a `related` field whose targets are `any`. It's symmetric, so it could join any two kinds. That's how a requirement, risk, ADR or ACD raised because of a control cites the control record.
+**The solution model** is drawn as one node. Each `elements` field, and `architecture-view.scope`, points at its elements or deployment nodes (a stakeholder's only at elements), and allows placeholders in `elements-pending`.
+
+**`related` isn't drawn.** Every kind except `control` has a `related` field whose targets are `any`. `any` means any kind: it never points at the model. It's symmetric, so it could join any two kinds. That's how a requirement, risk, ADR or ACD raised because of a control cites the control record.
 
 ### The relationship vocabulary
 
@@ -99,10 +116,17 @@ flowchart LR
 | `stakeholders` | `stakeholders` in goal, quality-goal, requirement and acd | → stakeholder | `stakeholder-of` | no | core |
 | `addressed-by` | `control.addressed-by` | control → adr, risk, requirement, acd | `addresses` | no | Cerberus |
 | `threatens` | `risk.requirements` | risk → requirement | `threatened-by` | no | Whiskey Tango |
+| `allocated-to` | `requirement.elements` | requirement → element, deployment | `allocated` | no | Needs Must |
+| `concerns` | `acd.elements` | acd → element, deployment | `concerned-by` | no | Needs Must |
+| `affects` | `adr.elements` | adr → element, deployment | `affected-by` | no | Chesterton |
+| `materialises-in` | `risk.elements` | risk → element, deployment | `exposed-to` | no | Whiskey Tango |
+| `implemented-by` | `control.elements` | control → element, deployment | `implements` | no | Cerberus |
+| `represented-by` | `stakeholder.elements` | stakeholder → element | `represents` | no | Sullivan |
+| `scoped-to` | `architecture-view.scope` | architecture-view → element, deployment | `scope-of` | no | Eero |
 
-Every link field holds a list of qualified references, such as `goal/GOAL-0001`, so every relationship is zero-or-more at both ends.
+Every link field but `architecture-view.scope`, which holds one, holds a list of qualified references, such as `goal/GOAL-0001`, so nearly every relationship is zero-or-more at both ends.
 
-**Placeholders.** A `stakeholders` field allows placeholders. A role that isn't recorded yet goes in `stakeholders-pending` as plain text, and a graph shows it as an unresolved stakeholder node.
+**Placeholders.** A `stakeholders` field and an `elements` field allow placeholders. A part of the model that doesn't exist yet goes in `elements-pending`. A role that isn't recorded yet goes in `stakeholders-pending` as plain text, and a graph shows it as an unresolved stakeholder node.
 
 ## The kinds and their fields
 
@@ -162,6 +186,8 @@ erDiagram
         string contact
         string source "exp active"
         ref[] related FK
+        ref[] elements FK "element, represented-by"
+        string[] elements-pending
         string[] tags
         enum status "req, active|inactive"
         string[] open-questions
@@ -183,6 +209,8 @@ erDiagram
         string source "exp proposed"
         ref[] parents FK "requirement, goal"
         ref[] related FK
+        ref[] elements FK "element, deployment; allocated-to"
+        string[] elements-pending
         string[] satisfies "free text"
         string[] verified-by "free text"
         enum verification-method "exp active, inspection|analysis|demonstration|test"
@@ -209,6 +237,8 @@ erDiagram
         string source "exp proposed"
         enum impact-severity "low|medium|high|critical"
         ref[] related FK
+        ref[] elements FK "element, deployment; concerns"
+        string[] elements-pending
         string[] tags
         enum validation-status "unvalidated|in-progress|validated"
         string validation-owner
@@ -229,6 +259,8 @@ erDiagram
         string[] informed
         string source "exp proposed"
         ref[] related FK
+        ref[] elements FK "element, deployment; affects"
+        string[] elements-pending
         string[] tags
         text context "exp proposed, body"
         text drivers "body"
@@ -248,6 +280,8 @@ erDiagram
         date review-date "default from rating"
         ref[] requirements FK "threatens"
         ref[] related FK
+        ref[] elements FK "element, deployment; materialises-in"
+        string[] elements-pending
         string component
         string release
         string[] tags
@@ -276,10 +310,31 @@ erDiagram
         string[] to-verify
         string[] to-do
         ref[] addressed-by FK "adr, risk, requirement, acd"
+        ref[] elements FK "element, deployment; implemented-by"
+        string[] elements-pending
         map[] declined
         text requirement "body"
         text response "body"
         text evidence "body"
+    }
+    ARCHITECTURE_VIEW["architecture-view"] {
+        string title "req"
+        enum type "req, context|building-block|runtime|deployment"
+        enum status "req, draft|proposed|accepted|superseded"
+        string author "req, default confirmed-by"
+        map[] diagrams "exp active, at most one: view or file"
+        ref scope FK "exp proposed, element, deployment; scoped-to"
+        int level "owner-only"
+        ref[] related FK
+        ref[] supersedes FK "architecture-view"
+        string[] tags
+        text overview "exp proposed, body"
+        text motivation "exp active, body"
+    }
+    SOLUTION_MODEL["solution model (not a kind)"] {
+        string fqn PK "element/<fqn>, deployment/<fqn>"
+        uuid uid
+        enum lifecycle "proposed|current|retiring|retired"
     }
 
     ANY_ARTEFACT }o--o{ ANY_ARTEFACT : "related"
@@ -295,6 +350,14 @@ erDiagram
     QUALITY_GOAL }o--o{ STAKEHOLDER : "stakeholders"
     REQUIREMENT }o--o{ STAKEHOLDER : "stakeholders"
     ACD }o--o{ STAKEHOLDER : "stakeholders"
+    REQUIREMENT }o--o{ SOLUTION_MODEL : "allocated-to"
+    RISK }o--o{ SOLUTION_MODEL : "materialises-in"
+    CONTROL }o--o{ SOLUTION_MODEL : "implemented-by"
+    ADR }o--o{ SOLUTION_MODEL : "affects"
+    ACD }o--o{ SOLUTION_MODEL : "concerns"
+    STAKEHOLDER }o--o{ SOLUTION_MODEL : "represented-by"
+    ARCHITECTURE_VIEW }o--o| SOLUTION_MODEL : "scoped-to"
+    ARCHITECTURE_VIEW }o--o{ ARCHITECTURE_VIEW : "supersedes"
 ```
 
 **Reading the diagram:**
@@ -302,7 +365,7 @@ erDiagram
 - **The envelope** (`any artefact`) holds the keys every artefact carries, whatever its kind ([definitions.md](../spec/definitions.md#the-envelope), [identity.md](../spec/identity.md), [provenance.md](../spec/provenance.md)). It isn't a kind. Every kind's front matter starts with it, and a kind can't declare a field with an envelope key's name. `uid` is the artefact's permanent identity and the key a graph uses. `id` is the label people use, unique for one kind within a project.
 - **The types** are simplified. `ref[]` is a link field: a list of qualified references, which go into the graph. `text` is a body field: Markdown under a level-2 heading in the body. `scheme` is a field added by the project's assessment scheme (below). Everything else is front matter.
 - **`req`** means the definition lists the field in `required`: every write refuses an artefact without it. **`exp proposed`** and **`exp active`** mean the field is in `expected` at that lifecycle category: a missing one is reported, never refused ([definitions.md](../spec/definitions.md#required-expected-and-gates)). No kind declares a gate yet.
-- **`FK`** marks a link field. Its comment names the targets, or the relationship when that differs from the field's name.
+- **`ref`** is a link field holding one reference, `ref[]` a list of them. **`FK`** marks a link field. Its comment names the targets, or the relationship when that differs from the field's name.
 - **The enums** show their values. `requirement.type` takes the ten FURPS+ categories, and `quality-goal.quality` takes the nine ISO/IEC 25010:2023 characteristics.
 
 **Risk's assessment fields.** `likelihood`, `impact` and `rating` aren't declared in the risk definition. The definition requires every scheme to provide them, and the scheme the project chooses supplies their scales. A scheme may add factors and stages: `generic-5x5`, for example, adds `confidence` and a residual stage (`residual-likelihood`, `residual-rating` and so on). See [assessment-schemes.md](../spec/assessment-schemes.md).
@@ -331,6 +394,7 @@ Each kind has its own statuses. Each status maps to one of four shared categorie
 | adr | `proposed` | `proposed` | `accepted` | — | `rejected`, `deprecated`, `superseded` |
 | risk | `open` | — | `open`, `mitigated`, `accepted` | `closed` | `retired` |
 | control | `draft` | `draft` | `confirmed` | — | — |
+| architecture-view | `draft` | `draft`, `proposed` | `accepted` | — | `superseded` |
 
 Only `adr` limits its transitions: `proposed` → `accepted` or `rejected`, then `accepted` → `deprecated` or `superseded`. Only the owner can move a `superseded` ADR back to `accepted`.
 

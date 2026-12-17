@@ -1,0 +1,18 @@
+operation: graph
+description: 'scratch is a working view no architecture view presents: info. close-platform is presented by BBV-0002, which supersedes BBV-0001; a superseded view presents nothing, so it isn''t presented twice.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- architecture-view@1
+input:
+  model: model.json
+expect:
+  pending: true
+  issues:
+  - code: view-without-artefact
+    level: info
+    view: scratch

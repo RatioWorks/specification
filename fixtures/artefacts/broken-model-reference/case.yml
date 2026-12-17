@@ -1,0 +1,18 @@
+operation: check
+description: 'elements names an FQN the model doesn''t have: a warning, as a reference to a missing artefact is.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  model: model.json
+expect:
+  result: ok
+  issues:
+  - code: broken-reference
+    level: warning

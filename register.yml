@@ -16,6 +16,13 @@
 # A directory's `data-files` lists name patterns (with * wildcards) of the
 # non-artefact files its owner keeps at the top of the directory (spec
 # repository.md, "Data files").
+#
+# A directory's `model` says that it holds a solution model: `root`, the
+# model's root folder relative to the directory, and `binding`, the binding
+# that reads it into model nodes (spec solution-model.md).
+#
+# `element` and `deployment` are reserved: no kind may take either name, since
+# model references (element/<fqn>) share the form of artefact references.
 
 version: "2.0"
 
@@ -36,6 +43,8 @@ plugins:
     name: Soap Dispenser
   sullivan:
     name: Sullivan
+  eero:
+    name: Eero
 
 directories:
 
@@ -175,7 +184,8 @@ directories:
     kinds: {}
 
   # Sullivan's core architecture directories. RAT-190 defines their kinds;
-  # introduction-goals is settled by RAT-222.
+  # introduction-goals is settled by RAT-222. The solution model replaces
+  # context-scope, building-block-view, runtime-view and deployment-view (D45).
   introduction-goals:
     # The project's statement of intent (sullivan:intent). overview.md is a
     # short narrative of purpose and context: a data file, not an artefact.
@@ -198,26 +208,33 @@ directories:
         status: agreed
         types:
           STK: stakeholder
-  context-scope:
-    owner: sullivan
-    status: agreed
-    kinds: {}
   solution-strategy:
     owner: sullivan
     status: agreed
     kinds: {}
-  building-block-view:
-    owner: sullivan
+  solution-model:
+    # The solution design, a model kept as text (D45). Shared: the model's
+    # sources sit beside the kind subdirectories, in any folders, and a later
+    # kind can sit beside architecture-views/. `model` says where the model's
+    # root is, relative to the directory, and which binding reads it into
+    # model nodes (spec/solution-model.md). LikeC4 keeps its manual layouts in
+    # .likec4/, a dot-directory, which readers ignore.
+    owner: eero
     status: agreed
-    kinds: {}
-  runtime-view:
-    owner: sullivan
-    status: agreed
-    kinds: {}
-  deployment-view:
-    owner: sullivan
-    status: agreed
-    kinds: {}
+    model:
+      root: .
+      binding: likec4
+    data-files: ["**/*.c4", "likec4.config.json"]
+    kinds:
+      architecture-view:
+        subdirectory: architecture-views
+        status: agreed
+        type-field: type
+        types:
+          CTX: context
+          BBV: building-block
+          RTV: runtime
+          DPV: deployment
   principles-concepts:
     # Holds architecture principles and cross-cutting concepts, one
     # subdirectory per kind (RAT-190).

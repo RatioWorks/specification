@@ -1,0 +1,10 @@
+operation: resolve
+description: 'No node has the FQN. As for an artefact, it''s a warning: the part may still be on its way into the model.'
+input:
+  reference: element/close.archive
+  model: model.json
+expect:
+  value: null
+  issues:
+  - code: broken-reference
+    level: warning

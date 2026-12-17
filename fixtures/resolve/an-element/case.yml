@@ -1,0 +1,8 @@
+operation: resolve
+description: 'A model reference resolves against the model''s nodes, to the node''s key: its uid.'
+input:
+  reference: element/close.reconciler
+  model: model.json
+expect:
+  value: 4af7385a-8fed-4d58-a211-ba53d47aaf73
+  issues: []

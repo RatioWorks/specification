@@ -59,26 +59,19 @@ directories:
       quality-goal: quality-goals
       stakeholder: stakeholders
     data-files: ["overview.md"]
-  context-scope:
-    path: context-scope
-    owner: sullivan
-    kinds: {}
   solution-strategy:
     path: solution-strategy
     owner: sullivan
     kinds: {}
-  building-block-view:
-    path: building-block-view
-    owner: sullivan
-    kinds: {}
-  runtime-view:
-    path: runtime-view
-    owner: sullivan
-    kinds: {}
-  deployment-view:
-    path: deployment-view
-    owner: sullivan
-    kinds: {}
+  solution-model:
+    path: solution-model
+    owner: eero
+    kinds:
+      architecture-view: architecture-views
+    model:
+      root: .
+      binding: likec4
+    data-files: ["**/*.c4", "likec4.config.json"]
   principles-concepts:
     path: principles-concepts
     owner: sullivan
@@ -113,6 +106,10 @@ plugins:
     version: 0.4.0
     kinds:
       control: security/controls
+  eero:
+    version: 0.1.0
+    kinds:
+      architecture-view: solution-model/architecture-views
 
 # The assessment scheme each assessment uses. Its content is in .schemes.yml.
 assessments:

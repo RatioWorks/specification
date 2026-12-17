@@ -46,3 +46,41 @@ relationships:
     inverse: threatened-by
     owner: whiskey-tango
     description: The risk threatens each target, a requirement that may not be met if the risk happens.
+
+  # Links to the solution model (D45): each points at model nodes, element/<fqn>
+  # or deployment/<fqn>, not at artefacts.
+
+  allocated-to:
+    inverse: allocated
+    owner: needs
+    description: The requirement is allocated to each target, a part of the solution model that's to meet it.
+
+  materialises-in:
+    inverse: exposed-to
+    owner: whiskey-tango
+    description: The risk would materialise in each target, a part of the solution model exposed to it.
+
+  implemented-by:
+    inverse: implements
+    owner: cerberus
+    description: The control is implemented by each target, a part of the solution model that meets it.
+
+  affects:
+    inverse: affected-by
+    owner: chesterton
+    description: The decision affects each target, a part of the solution model it shapes, an option's included.
+
+  concerns:
+    inverse: concerned-by
+    owner: needs
+    description: The assumption, constraint or dependency concerns each target, a part of the solution model it bears on.
+
+  represented-by:
+    inverse: represents
+    owner: sullivan
+    description: The stakeholder is represented by each target, an actor in the solution model that stands for them.
+
+  scoped-to:
+    inverse: scope-of
+    owner: eero
+    description: The architecture view is scoped to the target, the part of the solution model its diagram shows.

@@ -1,0 +1,20 @@
+operation: check
+description: related allows any kind, which isn't the model, and elements allows only the model, not an ADR. Each is disallowed-target.
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  model: model.json
+expect:
+  result: ok
+  issues:
+  - code: disallowed-target
+    level: error
+  - code: disallowed-target
+    level: error

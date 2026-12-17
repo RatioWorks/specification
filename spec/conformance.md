@@ -13,7 +13,7 @@ fixtures/
   serialise/        payload + definition → bytes of the new file
   update/           file + change → bytes, unchanged bytes kept, body sections
   ids/              counters + files on disk → next ID
-  resolve/          reference + repository → path, or an issue
+  resolve/          reference + repository (+ model) → path or model node, or an issue
   derive/           fields → the value each operation gives
   definitions/      valid and invalid definitions
   schemes/          valid and invalid assessment schemes
@@ -53,13 +53,19 @@ expect:
 | `description` | What the case shows, in a sentence |
 | `definitions`, `schemes` | The definitions and schemes it uses, as `<name>@<n>` |
 | `fixed` | `today`, the `uids` to take in order, the `provenance` values, and `confirmed-by`. A `writer` in the provenance means the writer isn't the owning plugin |
-| `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run. For `attach`, `source` is the file to attach, relative to the case's directory, `name` the name to give it, and `replace` allows an overwrite. For `detach`, `attachment` is the file name |
-| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, the ID; for `resolve`, the path of the file found, relative to the repository's root; for `derive`, the value, compared as a number where it's one; `null` for none; for `migrate`, the fields the result lists for a person to confirm, in any order), `graph` (a JSON file), `removed` (the paths in the repository of the files an operation deletes), `pending` (below), and `issues`, always |
+| `input` | The operation's inputs. The repository is `repo/` unless `repo` says otherwise, and `file` is a path in it. `model` is the solution model's nodes, a file in the case's directory ([below](#the-solution-model-in-a-case)). `guard` defaults to the hash of the input file, so a `conflict` case gives a stale one. `dry-run` asks for a dry run. For `attach`, `source` is the file to attach, relative to the case's directory, `name` the name to give it, and `replace` allows an overwrite. For `detach`, `attachment` is the file name |
+| `expect` | `result` (`ok` or `refused`, for the writer operations), `files` (a directory of every file written, by its path in the repository), `value` (for `allocate-id`, the ID; for `resolve`, the path of the file found, relative to the repository's root, or for a model reference the key of the model node found, as the graph keys it; for `derive`, the value, compared as a number where it's one; `null` for none; for `migrate`, the fields the result lists for a person to confirm, in any order), `graph` (a JSON file), `removed` (the paths in the repository of the files an operation deletes), `pending` (below), and `issues`, always |
 
 - **Paths are relative to the case's directory.** `file` is relative to the repository.
 - **`pending: true`** marks a case whose expected output, `files` or `graph`, isn't written yet: it waits on the core library's runner ([below](#where-expected-outputs-come-from)). A pending case gives neither, but still gives `result` and `issues`, which the specification already fixes. A runner reports it as pending, never as a pass.
 - **Only the files under `files` may change,** and only those in `removed` may be deleted. Any other change to the repository fails the case.
-- **Issues are compared in any order,** by code, level and, where the case gives one, `path`.
+- **Issues are compared in any order,** by code, level and, where the case gives them, `path` and `view`. `view` names the model view a graph's issue concerns ([solution-model.md](solution-model.md#checks)).
+
+### The solution model in a case
+
+A case about the solution model gives its nodes in a file beside the repository, in the model-node format ([solution-model.md](solution-model.md#the-model-node-format)), and names it in `input.model`, usually `model.json`. A runner hands the nodes to the reader as they are: no case reads a model's own syntax, so a runner needs no binding. The repository may still hold the model's sources, as data files, for people to read.
+
+A case with no `model` gives no model nodes. A model reference in it is broken, as in a project with no model.
 
 - **Issues are compared by code and level, never by message.** The codes are in `issues.yml`, and each implementation words its messages its own way. A graph's issues use the same codes.
 - **A case fixes everything that would otherwise vary between runs:** the clock (`today`), the source of new `uid`s, and the provenance values (the plugin and its version, the writer, `architect`, `session`). A runner passes them to the writer, so every writer must accept them ([writer-operations.md](writer-operations.md#the-contract-every-operation-shares)).
@@ -109,7 +115,8 @@ issues:
 - every core relationship, placeholders, lifecycle categories, and both stored and computed derived values;
 - an assessment scheme;
 - requests in `working/`;
-- a reference to another project.
+- a reference to another project;
+- a solution model, with links to its elements and deployment nodes, and an architecture view presenting each of its views. Its nodes are in `fixtures/sample-repo/model.json`.
 
 **It has no errors.** Each error case goes in a small repository of its own, so the sample stays valid and each failure is isolated. It's the input to the main graph fixture, and the project the Workbench develops and demonstrates against.
 
@@ -130,10 +137,10 @@ The fixtures ship in the `@ratioworks/spec` package, with the definitions and sc
 
 CI in this repository checks only that the specification agrees with itself:
 
-- the register's page matches its data, and the register matches each kind's newest definition;
+- the register's page matches its data, and the register matches each kind's newest definition. No kind is named `element` or `deployment`;
 - every definition passes the definition meta-schema, and every scheme the scheme meta-schema;
 - `issues.yml` and `relationships.yml` match their schemas, every issue code is named on its page, and wherever a page gives a code's level, it's the level in `issues.yml`;
-- every `case.yml` matches its schema, every expected file parses, every issue code is in `issues.yml` at its level, every definition and scheme a case names exists, and every input a case names exists. Pending cases are reported;
+- every `case.yml` matches its schema, every model file a case names matches `schemas/model.schema.json`, every expected file parses, every issue code is in `issues.yml` at its level, every definition and scheme a case names exists, and every input a case names exists. Pending cases are reported;
 - every issue code in `issues.yml` is expected by at least one fixture, except `path-in-plugin-tree`, deferred until a page says what a plugin's own tree is. `file-exists` is a guard only a race reaches in `create` ([identity.md](identity.md#checking-before-using-anything-up)), and has a fixture through `attach`;
 - every relative link in the pages resolves.
 

@@ -1,0 +1,7 @@
+# The plugin's own config. id-counters holds the last number used for each ID
+# code. The project ID and paths live in .project.yml, never here.
+id-counters:
+  FR: 2
+  SEC: 1
+  ASM: 1
+  DEP: 1

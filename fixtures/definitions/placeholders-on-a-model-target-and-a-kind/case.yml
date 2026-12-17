@@ -1,0 +1,8 @@
+operation: check-definition
+description: 'The exception is for the model''s targets alone: a field that names a kind beside them may not allow placeholders.'
+input:
+  definition: definition.yml
+expect:
+  issues:
+  - code: definition-schema
+    level: error

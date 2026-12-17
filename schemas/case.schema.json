@@ -61,6 +61,7 @@
       "properties": {
         "repo": {"description": "The repository, a directory. Default repo/.", "$ref": "#/$defs/path"},
         "file": {"description": "The artefact operated on, relative to the repository.", "$ref": "#/$defs/path"},
+        "model": {"description": "The solution model's nodes, a file in the model-node format (schemas/model.schema.json), relative to the case's directory. Absent: the project has no model nodes.", "$ref": "#/$defs/path"},
         "definition": {"$ref": "#/$defs/path"},
         "scheme": {"$ref": "#/$defs/path"},
         "project-file": {"$ref": "#/$defs/path"},
@@ -106,7 +107,7 @@
           "uniqueItems": true,
           "items": {"$ref": "#/$defs/path"}
         },
-        "value": {"description": "allocate-id, resolve and derive: the value given. null for none. migrate: the fields the result lists for a person to confirm, in any order."},
+        "value": {"description": "allocate-id, resolve and derive: the value given; for resolve, a path, or a model node's key. null for none. migrate: the fields the result lists for a person to confirm, in any order."},
         "graph": {"description": "graph: the expected graph, compared as parsed JSON.", "$ref": "#/$defs/path"},
         "pending": {
           "description": "true while the expected output (files or graph) waits on the reference implementation. A pending case gives neither, and is reported, never run as a pass.",
@@ -122,7 +123,8 @@
             "properties": {
               "code": {"$ref": "#/$defs/name"},
               "level": {"enum": ["error", "warning", "info"]},
-              "path": {"description": "The file the issue concerns, where there's more than one.", "$ref": "#/$defs/path"}
+              "path": {"description": "The file the issue concerns, where there's more than one.", "$ref": "#/$defs/path"},
+              "view": {"description": "The model view a check on the solution model concerns.", "type": "string", "minLength": 1}
             }
           }
         }
