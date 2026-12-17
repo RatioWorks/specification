@@ -3,5 +3,5 @@ description: 'introduction-goals/ registers context/**/*.md as data files, and h
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues: []

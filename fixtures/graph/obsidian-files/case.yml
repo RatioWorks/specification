@@ -3,5 +3,5 @@ description: 'An Obsidian vault: .obsidian/, a base, a canvas and a note at the 
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues: []

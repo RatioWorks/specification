@@ -3,5 +3,5 @@ description: 'A person''s own index.md, in requirements/ and in requirements/fun
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues: []
