@@ -160,5 +160,76 @@ class KindsTest(unittest.TestCase):
                 self.assertIn(f"/kinds/{kind}/", owned)
 
 
+class TestOnlyLoosens(unittest.TestCase):
+    """versions.md: each row of the table of allowed changes, so a fault in the comparison can't pass a fixture."""
+
+    LIST = {"type": "array", "items": {"type": "string"}}
+    MAP = {"type": "object", "properties": {"a": {"type": "string"}}, "required": ["a"],
+           "additionalProperties": False}
+
+    def changes(self, old, new):
+        """Whether a field changing from old to new tightens the version."""
+        def version(field):
+            return {"fields": {"f": field}}
+        return tightenings(version(old), version(new)) is not None
+
+    def test_what_loosens(self):
+        loosening = [
+            ({**self.LIST, "maxItems": 1}, {**self.LIST, "maxItems": 3}),
+            ({**self.LIST, "maxItems": 1}, self.LIST),
+            ({**self.LIST, "minItems": 2}, {**self.LIST, "minItems": 1}),
+            ({**self.LIST, "minItems": 2}, self.LIST),
+            ({"type": "string", "maxLength": 10}, {"type": "string", "maxLength": 20}),
+            ({"type": "string", "minLength": 2}, {"type": "string"}),
+            ({"type": "integer", "maximum": 5}, {"type": "integer", "maximum": 10}),
+            ({"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 0}),
+            ({**self.LIST, "uniqueItems": True}, {**self.LIST, "uniqueItems": False}),
+            ({**self.LIST, "uniqueItems": True}, self.LIST),
+            ({"type": "string", "format": "date"}, {"type": "string"}),
+            ({"type": "string", "enum": ["a"]}, {"type": "string", "enum": ["a", "b"]}),
+            (self.MAP, {**self.MAP, "required": []}),
+            (self.MAP, {**self.MAP, "properties": {"a": {"type": "string"}, "b": {"type": "string"}}}),
+            (self.MAP, {**self.MAP, "additionalProperties": True}),
+            (self.MAP, {k: v for k, v in self.MAP.items() if k != "additionalProperties"}),
+            ({"type": "array", "items": {**self.MAP}}, {"type": "array", "items": {**self.MAP, "required": []}}),
+            ({"type": "array", "items": {"type": "string", "maxLength": 5}}, {"type": "array"}),
+            ({"type": "string", "title": "Old"}, {"type": "string", "title": "New", "description": "Any"}),
+        ]
+        for old, new in loosening:
+            with self.subTest(old=old, new=new):
+                self.assertFalse(self.changes(old, new))
+
+    def test_what_tightens(self):
+        open_map = {k: v for k, v in self.MAP.items() if k != "additionalProperties"}
+        tightening = [
+            ({**self.LIST, "maxItems": 3}, {**self.LIST, "maxItems": 1}),
+            (self.LIST, {**self.LIST, "maxItems": 3}),
+            ({**self.LIST, "minItems": 1}, {**self.LIST, "minItems": 2}),
+            (self.LIST, {**self.LIST, "minItems": 1}),
+            ({"type": "string", "maxLength": 20}, {"type": "string", "maxLength": 10}),
+            ({"type": "integer", "maximum": 10}, {"type": "integer", "maximum": 5}),
+            ({"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 1}),
+            (self.LIST, {**self.LIST, "uniqueItems": True}),
+            ({"type": "string"}, {"type": "string", "format": "date"}),
+            ({"type": "string", "pattern": "^a"}, {"type": "string", "pattern": "^[ab]"}),
+            ({"type": "string"}, {"type": "string", "pattern": "^a"}),
+            ({"type": "string"}, {"type": "integer"}),
+            ({"type": "string", "enum": ["a", "b"]}, {"type": "string", "enum": ["a"]}),
+            ({"type": "string"}, {"type": "string", "enum": ["a"]}),
+            ({**self.MAP, "required": []}, self.MAP),
+            (open_map, {**open_map, "properties": {"a": {"type": "string"}, "b": {"type": "string"}}}),
+            (open_map, self.MAP),
+            (self.MAP, {**self.MAP, "properties": {}, "required": []}),
+            (self.MAP, {**self.MAP, "properties": {"a": {"type": "string", "maxLength": 5}}}),
+            ({"type": "array"}, self.LIST),
+            ({"type": "array", "items": {"type": "string", "maxLength": 10}},
+             {"type": "array", "items": {"type": "string", "maxLength": 5}}),
+            ({"type": "string", "body": "Statement"}, {"type": "string", "body": "Summary"}),
+        ]
+        for old, new in tightening:
+            with self.subTest(old=old, new=new):
+                self.assertTrue(self.changes(old, new))
+
+
 if __name__ == "__main__":
     unittest.main()
