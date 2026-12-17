@@ -1777,6 +1777,187 @@ Setting a field such as `diagrams` stays an ordinary `update`, so uploading a di
   - **separately from this decision,** a project that keeps images in Git LFS needs Archway to fetch them, because GitHub's tarball snapshots hold only LFS pointer files.
 - **Plugins that write images** (Eero, when it exports a diagram): write them through `attach` (RAT-450).
 
+### D45. The C4 solution model (RAT-451)
+
+**Where this comes from.** The Workbench's "C4 solution model for Archway", settled in review on 11 December 2026, designed the solution model with the Project Breeze example. "C4 solution model in the Workbench" (16 December) followed with how Archway would read it. This decision takes that design into the spec, and changes it where the spec's rules or later decisions required. **Where the two documents differ from this decision, this decision wins.** The differences are listed at the end.
+
+The shape, from the proposal:
+- the solution design is a model in the project repository, kept as text, with LikeC4 as the first binding;
+- a new plugin, **Eero**, owns it, along with the kind that explains its views;
+- artefacts link to the model's elements, and Archway derives everything an element page shows;
+- elements themselves aren't artefacts: a file per element would bury the model.
+
+**The spec defines model nodes; a binding defines LikeC4.** No implementation can resolve `element/breeze.ingestion` from the spec without parsing LikeC4, and CLAUDE.md's test is that a third implementation can be built from the prose, the data and the fixtures alone. So the spec defines **the model-node format**, a JSON document with its own schema, as the interface between a binding and a reader:
+
+- **Elements and deployment nodes,** each with:
+  - `uid`;
+  - `fqn`;
+  - `node` (`element` or `deployment`);
+  - `parent`;
+  - `c4-kind`;
+  - `title`;
+  - `tags`;
+  - `lifecycle` (`proposed`, `current`, `retiring` or `retired`, or absent);
+  - `option` (`true` or `false`).
+- **Views,** each with `id`, `title` and its kind: `element`, `dynamic` or `deployment`. The view checks below need them.
+
+A **binding** turns a model into that format. Eero is the binding for LikeC4: the LikeC4 version it pins, `metadata { uid }`, the lifecycle tags (`#proposed`, `#current`, `#retiring`, `#retired`, `#option`) and how they map onto `lifecycle` and `option`. **Readers resolve references against the nodes.** Fixtures supply the nodes as a file beside the repository. How a reader gets them in practice (an MCP tool, the CLI, a cache) is up to the implementation. LikeC4 stays entirely outside conformance. That also answers, for the spec, the proposal's deferred question of how the Python plugins read the model.
+
+**Model references** are `element/<fqn>` and `deployment/<fqn>`. A deployment reference means a deployment node, not an instance.
+
+- **`element` and `deployment` are reserved:** no kind may take either name, because `<kind>/<id>` and `element/<fqn>` share one form.
+- **A model reference stays within its project.** Nothing needs a reference to another project's model.
+- **A reference that resolves to no node is `broken-reference`** (warning), as for an artefact. Repairing a moved element, by its uid's earlier FQNs, is the binding's job (Eero's `element-moved`), not the spec's.
+- **In the graph,** an element or deployment node is a node keyed by its `uid`, or `element:<fqn>` or `deployment:<fqn>` when it has none, as an artefact without a uid is keyed by its path. Link fields become edges to them, with inverses derived. Rolling links up to parent elements is for views, not the graph. Views aren't graph nodes.
+
+**An `elements` link field on six kinds,** each with its own relationship:
+
+| Kind | Relationship | Inverse |
+| -- | -- | -- |
+| requirement | `allocated-to` | `allocated` |
+| risk | `materialises-in` | `exposed-to` |
+| control | `implemented-by` | `implements` |
+| adr | `affects` | `affected-by` |
+| acd | `concerns` | `concerned-by` |
+| stakeholder | `represented-by` | `represents` |
+
+- **Stakeholder is new to the list.** A context diagram's actors are often the project's stakeholders, and `represented-by` records which actor stands for which stakeholder.
+- **`targets` may name `element` and `deployment`,** as well as kinds. A model reference in a field that doesn't allow it is `disallowed-target`.
+- **Placeholders are allowed (`elements-pending`).** The Breeze example found requirements with nowhere to land, such as FR-0004 and RR-0006, because the model didn't have the part yet. A placeholder records that, as a stakeholder placeholder records an unidentified stakeholder.
+- **Not expected, for now.** Coverage rules are deferred, so an unallocated requirement raises nothing.
+- **No migration.** A new optional field only loosens (D41), so each kind's version 2 is still reached on the next write. This settles D40's "if C4 gives migration steps": it doesn't. `control`, which kept version 1 under D40, gets its first version 2, holding only this field.
+
+**A new kind, `architecture-view`,** with four types:
+
+| Code | Type | Expected kind of view |
+| -- | -- | -- |
+| `CTX` | context | any |
+| `BBV` | building-block | any |
+| `RTV` | runtime | `dynamic` |
+| `DPV` | deployment | `deployment` |
+
+- **One kind with four types,** because they share fields and lifecycle. They differ only in which view each expects, and in the arc42 headings that suit them.
+- **The name is `architecture-view`, not the proposal's `view`.** "View" already means presentation outside the repository (Sullivan's arc42 view, the Workbench view config), and `view/BBV-0001` would collide with a reference to a model view.
+- **A project may have any number of each type.**
+
+**Its first definition, `architecture-view@1`:**
+
+| Part | Content |
+| -- | -- |
+| Required | `title`, `type`, `status`, `author` (D40's structural floor) |
+| Lifecycle | `draft` → `proposed` → `accepted` → `superseded`. Categories: draft and proposed are `proposed`, accepted is `active`, superseded is `retired` |
+| Expected at `proposed` | `overview`, `scope` |
+| Expected at `active` | `diagrams`, `motivation` |
+| Links | `scope` (one element, `scoped-to`, inverse `scope-of`), `related`, `supersedes` |
+| `diagrams` | A list of at most one entry (`maxItems: 1`): `{view: <id>}`, a view in the project's model, or `{file: <name>}`, one of the artefact's own attachments (`attachment: image`, D44) |
+| `level` | An integer, `owner-only`. Eero sets it from the `scope` element's depth |
+| Body fields | `overview` and `motivation` |
+
+- **One diagram per artefact for now, but a list.** Allowing more later raises `maxItems`, which only loosens (D43). Leaving the list unlimited would have let Eero and Archway show half of a valid artefact.
+- **`view:`, not `likec4:`.** An entry names a view in the project's model, whatever the binding.
+- **Mermaid is deferred.** A Mermaid diagram isn't tied to the model, so Archway can't show links or findings on it, and it can drift from the model. A Mermaid block in the body is ordinary prose that the spec ignores. Adding a `mermaid` entry later only loosens.
+- **Body sections are generic.** The spec has no fields per type, so the arc42 headings (Business context, Interfaces, Scenario, Notable aspects and so on) are guidance in Eero's skills and templates. They're written as free text, or as headings inside the two sections.
+- **The proposal's `quality-goals` field is dropped in favour of `related`,** until there's evidence a dedicated link is needed.
+- **Each keeps its own fields.** The model view holds the diagram's title, the artefact holds the explanation, and each element's responsibility stays in its own description. What the owner copies from the model, such as `level`, goes in `owner-only` fields.
+- **Navigation stays in the model.** LikeC4's drill-down (`navigateTo`, scoped views) isn't mirrored by the artefacts.
+
+**New checks:**
+
+| Code | Level | When |
+| -- | -- | -- |
+| `view-not-in-model` | warning | A `view` entry names a view the model doesn't have |
+| `view-kind-mismatch` | info | An `RTV` presents a view that isn't `dynamic`, or a `DPV` one that isn't `deployment`. It's a convention, so it's info |
+| `view-presented-twice` | warning | Two artefacts present the same view, so two explanations of one picture may contradict each other |
+| `view-without-artefact` | info | A model view no artefact presents: a working view, which is allowed |
+| `link-to-retired-element` | warning | A link field points at a node whose `lifecycle` is `retired` |
+
+What the binding checks about its own syntax isn't the spec's. For LikeC4 that's exactly one lifecycle tag, `#option` only with `#proposed`, and uids on linked elements.
+
+**The directory.** `solution-model/` is a **shared** directory owned by Eero. `architecture-view` lives in its subdirectory, `architecture-views/`, with no type folders (rule 4), so a later kind can sit beside it without anything moving. A `component` kind wrapping elements, with instance data, is one candidate. It would reverse the proposal's rule that elements aren't artefacts, so it waits for evidence. The model's sources sit beside the kind subdirectory, in any folders, as data files with patterns that may include folders (D42). LikeC4's `.likec4/` layouts are ignored as a dot-directory. The register declares where the model's root is and which binding reads it. The exact keys are settled in the implementation.
+
+**The register:** `context-scope`, `building-block-view`, `runtime-view` and `deployment-view` leave it, and `solution-model` comes in. None of the four registered a kind. Under D42 a project's existing directories of those names stay allowed. Sullivan's arc42 view maps §3, §5, §6 and §7 to the four types, and `init` stops creating the four directories.
+
+**Deferred:**
+- **Coverage rules,** such as which requirement types should be allocated: many requirements are unallocated only because the model has gaps.
+- **IcePanel:** too big for now. The proposal's options are on file.
+- **Mermaid,** as above.
+
+**Alternatives considered:**
+
+- **The model's grammar in the spec.** Every implementation would need LikeC4, and a change to LikeC4 would change the spec.
+- **A file per element.** It would bury the model, and the model already holds each element's description.
+- **The four arc42 directories, one per view type.** A LikeC4 model is one graph, and its tools expect one workspace. The split is a view over the repository, which is Sullivan's arc42 view.
+- **Four kinds instead of four types.** They share fields and lifecycle.
+- **Type folders under `solution-model/`.** Adding a second kind would then move every view artefact.
+- **One `view` field holding one LikeC4 view.** It couldn't hold an image, and allowing more later would change the field's type.
+- **Fields per type in the spec,** for the arc42 sections. A large change to definitions for one kind.
+- **Every type's sections as optional fields.** About nine fields, most irrelevant to any one artefact.
+- **An error when the kind of view doesn't match the type.** It's a convention: an exported sequence diagram, or a static view of a runtime, is a legitimate choice.
+- **`quality-goals` with a new relationship.** The obvious name, `addresses`, has Cerberus's `addressed-by` as its inverse, with the opposite meaning.
+
+**Where this differs from "C4 solution model for Archway":**
+- the kind's name, `architecture-view`, and its folder, with no type folders;
+- `diagrams` in place of `view`, with `view:` and `file:` entries;
+- body sections that are generic;
+- `view-kind-mismatch` as info, not error, and `view-without-artefact` as info, not warning;
+- `scoped-to`, and `related` in place of `quality-goals`;
+- stakeholder's `elements`;
+- the model-node format, with views, defined by the spec;
+- Mermaid, unchanged: still deferred.
+
+The Workbench doc's open questions (a read-only model in the first release, manual layouts, Design or Discover, the assistant's tools) are the Workbench's.
+
+**What changes here** (the implementation, which follows this decision):
+
+- [identity.md](../spec/identity.md): model references, and the reserved names.
+- A page and a schema for the model-node format.
+- [graph.md](../spec/graph.md) and the graph schema: model nodes and edges to them.
+- [definitions.md](../spec/definitions.md): `targets` naming `element` and `deployment`.
+- `relationships.yml`: the six relationships above, and `scoped-to`.
+- `kinds/architecture-view/1.yml`, and `elements` in version 2 of requirement, risk, adr, acd and stakeholder, and in a new version 2 of control.
+- `register.yml` and `register.md`: `solution-model`, and the four directories removed.
+- `issues.yml`: the five codes.
+- New fixtures:
+  - resolving model references, and a broken one;
+  - `disallowed-target` for a model reference;
+  - placeholders;
+  - each view check;
+  - `link-to-retired-element`;
+  - an element without a uid;
+  - the graph with model nodes;
+  - creating an `architecture-view`.
+- The fixtures RAT-435 lists, regenerated where version 2 changed.
+- The change log's 2.1 row.
+
+**What the peers must change** (added to each peer's issue for 2.1):
+
+- **Eero (RAT-452):**
+  - the LikeC4 binding into the model-node format;
+  - the lifecycle tags and uids;
+  - `level`;
+  - the `architecture-view` writer and skills, with the arc42 headings;
+  - its register entry;
+  - writing exported images through `attach`;
+  - deciding whether `_index/element-links.md` is derived or a data file. It's a data file if it keeps each uid's earlier FQNs for repairing moves.
+- **The core library (RAT-436):**
+  - resolving model references against model nodes;
+  - `targets` naming `element` and `deployment`;
+  - the five checks;
+  - model nodes in the graph.
+- **Sullivan (RAT-436):**
+  - the arc42 view maps §3, §5, §6 and §7 to `architecture-view` types;
+  - `init` writes `solution-model` and stops creating the four directories;
+  - stakeholder's `elements`.
+- **Needs Must (RAT-437):** `elements` on requirements and ACDs, asked for when the model has the element, and left as a placeholder when it doesn't.
+- **Chesterton (RAT-438):** `elements` on ADRs, including an option's element tagged `#option`.
+- **Whiskey Tango (RAT-439):** `elements` on risks.
+- **Cerberus (RAT-440):** `control@2`, with `elements`. A control with a response should say where it's implemented, once coverage rules exist.
+- **The Workbench (RAT-441):**
+  - ratio-core takes model providers, and resolves, checks and graphs model nodes;
+  - the LikeC4 binding package, shared with Eero;
+  - Archway's element pages, the `elements` picker and the view renderer, as "C4 solution model in the Workbench" plans them;
+  - the MCP tools.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
