@@ -168,6 +168,31 @@ class EveryCaseTest(unittest.TestCase):
                     with open(os.path.join(folder, expect["graph"]), encoding="utf-8") as f:
                         self.assertTrue(graph_schema.is_valid(json.load(f)))
 
+    def test_each_format_is_generated_from_the_definition_it_names(self):
+        """formats.md: _format.md is generated from the definition alone, so every writer gives the same bytes. Each
+        one in a case, input or expected, is exactly the format of the version it records: the case's own, if it has
+        one, otherwise the spec's."""
+        found = 0
+        for name, folder, _case in all_cases():
+            for path in files_under(folder, "_format.md"):
+                if os.path.basename(path) != "_format.md":
+                    continue
+                found += 1
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                versioned = re.search(r"^definition: (\S+)$", text, re.M).group(1)
+                kind, version = versioned.split("@")
+                own = os.path.join(folder, "kinds", kind, f"{version}.yml")
+                source = own if os.path.isfile(own) else os.path.join(REPO_ROOT, "kinds", kind, f"{version}.yml")
+                with open(source, encoding="utf-8") as f:
+                    raw = f.read()
+                d = load_yaml(source)
+                expected = (f"---\nderived: true\nkind: {kind}\nowner: {d['owner']}\ndefinition: {versioned}\n---\n\n"
+                            f"# Format: {d['label']}\n\n{d['description']}\n\n```yaml\n{raw}```\n")
+                with self.subTest(os.path.relpath(path, FIXTURES)):
+                    self.assertEqual(text, expected)
+        self.assertGreater(found, 0)
+
     def test_pending_outputs_are_reported(self):
         """Each case whose output waits on the reference implementation shows as skipped. The release needs none."""
         for name, _folder, case in all_cases():
