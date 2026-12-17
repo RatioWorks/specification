@@ -10,6 +10,12 @@ uid: bdedad90-5ecc-4001-8cad-1376cf3a7228
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: goal
 created: '2026-12-01'
+updated: '2026-12-18'
+updated-by:
+  plugin: sullivan
+  definition: goal@2
+  architect: Jane Citizen
+  session: 2026-12-18-1000
 title: Pass the audit with less effort
 priority: 3
 source: kick-off workshop, 1 Dec 2026

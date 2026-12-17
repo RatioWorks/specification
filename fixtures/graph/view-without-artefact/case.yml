@@ -1,5 +1,5 @@
 operation: graph
-description: 'scratch is a working view no architecture view presents: info. close-platform is presented by BBV-0002, which supersedes BBV-0001; a superseded view presents nothing, so it isn''t presented twice.'
+description: 'scratch is a working view no architecture view presents: info. close-platform is presented by BBV-0002, which supersedes BBV-0001; a superseded view presents nothing, so it isn''t presented twice. The repository''s own issues are listed too (GOAL-0001''s link to STK-0001, which isn''t there, and a scheme version no risk records).'
 definitions:
 - requirement@1
 - goal@1
@@ -11,8 +11,14 @@ definitions:
 input:
   model: model.json
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: view-without-artefact
     level: info
     view: scratch
+  - code: broken-reference
+    level: warning
+    path: introduction-goals/goals/GOAL-0001-close-the-books-faster.md
+  - code: unused-scheme-version
+    level: info
+    path: .schemes.yml

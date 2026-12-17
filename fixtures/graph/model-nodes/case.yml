@@ -1,5 +1,5 @@
 operation: graph
-description: Every model node is a node, linked or not, keyed by its uid or, for the general ledger, element:ledger. FR-0002's elements become allocated-to edges, with allocated derived; its placeholder is a node with no kind; a broken reference is a missing node, missing:element/close.archive. The architecture view is scoped-to the close platform.
+description: Every model node is a node, linked or not, keyed by its uid or, for the general ledger, element:ledger. FR-0002's elements become allocated-to edges, with allocated derived; its placeholder is a node with no kind; a broken reference is a missing node, missing:element/close.archive. The architecture view is scoped-to the close platform. The repository's own issues are listed too (GOAL-0001's link to STK-0001, which isn't there, and a scheme version no risk records), and FR-0001's older-definition, since the case knows requirement@2.
 definitions:
 - requirement@1
 - goal@1
@@ -12,8 +12,17 @@ definitions:
 input:
   model: model.json
 expect:
-  pending: true
+  graph: expected.json
   issues:
   - code: broken-reference
     level: warning
     path: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  - code: broken-reference
+    level: warning
+    path: introduction-goals/goals/GOAL-0001-close-the-books-faster.md
+  - code: unused-scheme-version
+    level: info
+    path: .schemes.yml
+  - code: older-definition
+    level: info
+    path: requirements/functional/FR-0001-reconcile-bank-accounts-automatically.md

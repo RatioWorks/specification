@@ -1,0 +1,841 @@
+{
+  "spec-version": "2.0",
+  "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+  "nodes": [
+    {
+      "key": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "node": "artefact",
+      "uid": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "kind": "goal",
+      "id": "GOAL-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "introduction-goals/goals/GOAL-0001-close-the-books-faster.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "sullivan v0.2.0",
+          "definition": "goal@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-01-1000",
+          "source": "kick-off workshop, 1 Dec 2026"
+        },
+        "id": "GOAL-0001",
+        "uid": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "goal",
+        "created": "2026-12-01",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "sullivan",
+          "definition": "goal@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1400"
+        },
+        "title": "Close the books faster",
+        "priority": 1,
+        "owner": "Sam Lee",
+        "source": "kick-off workshop, 1 Dec 2026",
+        "stakeholders": [
+          "stakeholder/STK-0001",
+          "stakeholder/STK-0002"
+        ],
+        "status": "agreed"
+      },
+      "body": {
+        "purpose": "Shorten the monthly financial close.",
+        "advantage": "The CFO gets results a week earlier, with time to analyse them before they're reported.",
+        "metric": "Close in 3 working days by June 2027. It takes 8 today."
+      },
+      "derived": {},
+      "category": "active",
+      "issues": [
+        {
+          "code": "broken-reference",
+          "level": "warning"
+        }
+      ]
+    },
+    {
+      "key": "1e7c9ca4-ed7b-4a34-9012-bfbe36a6c835",
+      "node": "element",
+      "uid": "1e7c9ca4-ed7b-4a34-9012-bfbe36a6c835",
+      "fqn": "treasury",
+      "c4-kind": "external",
+      "title": "Treasury bank feed service",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "key": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "node": "element",
+      "uid": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "fqn": "controller",
+      "c4-kind": "actor",
+      "title": "Financial controller",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "key": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "node": "artefact",
+      "uid": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "kind": "acd",
+      "id": "ASM-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "assumptions-constraints-dependencies/assumptions/ASM-0001-bank-feeds-arrive-daily.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "acd@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "ASM-0001",
+        "uid": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "acd",
+        "created": "2026-12-02",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "needs",
+          "definition": "acd@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1000"
+        },
+        "title": "Bank feeds arrive daily",
+        "type": "assumption",
+        "status": "confirmed",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "source": "requirements workshop, 2 Dec 2026",
+        "impact-severity": "high",
+        "related": [
+          "requirement/FR-0001",
+          "acd/DEP-0001"
+        ],
+        "validation-status": "unvalidated"
+      },
+      "body": {
+        "description": "Each bank sends a statement feed every business day by 6 am.",
+        "rationale": "Treasury receives the feeds today, for cash management.",
+        "impact": "Reconciliations would run on stale data, and the close would slip.",
+        "validation-notes": "",
+        "open-questions": ""
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "node": "element",
+      "uid": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "fqn": "close.reconciler",
+      "parent": "close",
+      "c4-kind": "container",
+      "title": "Reconciliation engine",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "key": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "node": "artefact",
+      "uid": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "kind": "requirement",
+      "id": "FR-0002",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "FR-0002",
+        "uid": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "requirement",
+        "created": "2026-12-02",
+        "title": "Rerun a failed reconciliation alone",
+        "type": "functional",
+        "status": "draft",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "priority": "should",
+        "source": "requirements workshop, 2 Dec 2026",
+        "parents": [
+          "requirement/FR-0001"
+        ],
+        "related": [
+          "quality-goal/QG-0002"
+        ],
+        "verification-method": "demonstration"
+      },
+      "body": {
+        "statement": "The controller can rerun one failed reconciliation without rerunning the steps before it.",
+        "rationale": "",
+        "acceptance-criteria": "",
+        "assumptions": "",
+        "open-questions": "- Does a rerun need a second person's approval?"
+      },
+      "derived": {},
+      "category": "proposed",
+      "issues": []
+    },
+    {
+      "key": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+      "node": "artefact",
+      "uid": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+      "kind": "architecture-view",
+      "id": "BBV-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "solution-model/architecture-views/BBV-0001-close-platform.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "eero v0.1.0",
+          "definition": "architecture-view@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000"
+        },
+        "id": "BBV-0001",
+        "uid": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "architecture-view",
+        "created": "2026-12-17",
+        "title": "Close platform",
+        "type": "building-block",
+        "status": "superseded",
+        "author": "Jane Citizen",
+        "diagrams": [
+          {
+            "view": "close-platform"
+          }
+        ],
+        "scope": "element/close",
+        "level": 1
+      },
+      "body": {
+        "overview": "What the diagram shows, and what a reader should notice.",
+        "motivation": "Why the solution is shaped this way."
+      },
+      "derived": {},
+      "category": "retired",
+      "issues": []
+    },
+    {
+      "key": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+      "node": "artefact",
+      "uid": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+      "kind": "architecture-view",
+      "id": "BBV-0002",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "solution-model/architecture-views/BBV-0002-close-platform-on-the-managed-service.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "eero v0.1.0",
+          "definition": "architecture-view@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000"
+        },
+        "id": "BBV-0002",
+        "uid": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "architecture-view",
+        "created": "2026-12-17",
+        "title": "Close platform on the managed service",
+        "type": "building-block",
+        "status": "accepted",
+        "author": "Jane Citizen",
+        "diagrams": [
+          {
+            "view": "close-platform"
+          }
+        ],
+        "scope": "element/close",
+        "level": 1,
+        "supersedes": [
+          "architecture-view/BBV-0001"
+        ]
+      },
+      "body": {
+        "overview": "What the diagram shows, and what a reader should notice.",
+        "motivation": "Why the solution is shaped this way."
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "7f38ddba-9dc5-4e28-a652-18327a4095af",
+      "node": "element",
+      "uid": "7f38ddba-9dc5-4e28-a652-18327a4095af",
+      "fqn": "close.evidence",
+      "parent": "close",
+      "c4-kind": "container",
+      "title": "Evidence store",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "key": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "node": "deployment",
+      "uid": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "fqn": "prod.evidence",
+      "parent": "prod",
+      "c4-kind": "storage",
+      "title": "Evidence storage",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "key": "9c92e162-cc96-4c10-b878-dfee3a5d5370",
+      "node": "deployment",
+      "uid": "9c92e162-cc96-4c10-b878-dfee3a5d5370",
+      "fqn": "prod",
+      "c4-kind": "environment",
+      "title": "Production",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "key": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "node": "artefact",
+      "uid": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "kind": "stakeholder",
+      "id": "STK-0002",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "introduction-goals/stakeholders/STK-0002-financial-controller.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "sullivan v0.2.0",
+          "definition": "stakeholder@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-01-1000",
+          "source": "kick-off workshop, 1 Dec 2026"
+        },
+        "id": "STK-0002",
+        "uid": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "stakeholder",
+        "created": "2026-12-01",
+        "role": "Financial controller",
+        "person": "Priya Shah",
+        "topic": "Runs the monthly close, and is its main user",
+        "influence": "medium",
+        "interest": "high",
+        "source": "kick-off workshop, 1 Dec 2026",
+        "status": "active"
+      },
+      "body": {
+        "expectations": "Understands how each close step is automated, and what happens when a step fails."
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+      "node": "artefact",
+      "uid": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+      "kind": "quality-goal",
+      "id": "QG-0002",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "introduction-goals/quality-goals/QG-0002-a-failed-step-can-be-rerun-without-starting-over.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "sullivan v0.2.0",
+          "definition": "quality-goal@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-01-1000",
+          "source": "kick-off workshop, 1 Dec 2026"
+        },
+        "id": "QG-0002",
+        "uid": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "quality-goal",
+        "created": "2026-12-01",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "sullivan",
+          "definition": "quality-goal@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1400"
+        },
+        "title": "A failed step can be rerun without starting over",
+        "quality": "reliability",
+        "priority": 2,
+        "source": "kick-off workshop, 1 Dec 2026",
+        "stakeholders": [
+          "stakeholder/STK-0002"
+        ],
+        "status": "agreed"
+      },
+      "body": {
+        "scenario": "A reconciliation step fails halfway through the close. The controller reruns that step alone, and the close continues within 30 minutes."
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "node": "artefact",
+      "uid": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "kind": "architecture-view",
+      "id": "CTX-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "solution-model/architecture-views/CTX-0001-finance-close-in-context.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "eero v0.1.0",
+          "definition": "architecture-view@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-17-1000",
+          "source": "architecture review, 17 Dec 2026"
+        },
+        "id": "CTX-0001",
+        "uid": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "architecture-view",
+        "created": "2026-12-17",
+        "title": "Finance close in context",
+        "type": "context",
+        "status": "accepted",
+        "author": "Jane Citizen",
+        "diagrams": [
+          {
+            "view": "context"
+          }
+        ],
+        "scope": "element/close",
+        "level": 1,
+        "related": [
+          "adr/ADR-0001"
+        ]
+      },
+      "body": {
+        "overview": "The close platform and the people and systems around it. The financial controller runs the close in the platform, the treasury's bank feed service sends a feed of each account every day, and the general ledger holds the balances each account is reconciled against.\n\nThe diagram leaves out the auditors, who receive evidence by export, not through the platform.",
+        "motivation": "The platform runs on a managed VM (adr/ADR-0001), which the context diagram leaves to the deployment view. Bank feeds are the close's only external input (acd/ASM-0001)."
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "e13112e6-87e8-408d-a0ca-2d43f9053dd0",
+      "node": "artefact",
+      "uid": "e13112e6-87e8-408d-a0ca-2d43f9053dd0",
+      "kind": "adr",
+      "id": "ADR-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "architecture-decisions/ADR-0001-host-the-close-platform-on-a-managed-vm.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "chesterton v0.3.0",
+          "definition": "adr@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "ADR-0001",
+        "uid": "e13112e6-87e8-408d-a0ca-2d43f9053dd0",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "adr",
+        "created": "2026-12-02",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "chesterton",
+          "definition": "adr@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1100"
+        },
+        "title": "Host the close platform on a managed VM",
+        "status": "superseded",
+        "author": "Jane Citizen",
+        "owner": "Sam Lee",
+        "decision-makers": [
+          "Sam Lee"
+        ],
+        "source": "requirements workshop, 2 Dec 2026"
+      },
+      "body": {
+        "context": "The close platform needs somewhere to run. IT already runs managed VMs.",
+        "drivers": "",
+        "options": "- Managed VM\n- Managed SaaS service",
+        "outcome": "Chosen option: managed VM, because IT already supports it.",
+        "pros-and-cons": "",
+        "more-information": ""
+      },
+      "derived": {},
+      "category": "retired",
+      "issues": []
+    },
+    {
+      "key": "element:ledger",
+      "node": "element",
+      "fqn": "ledger",
+      "c4-kind": "external",
+      "title": "General ledger",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "key": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "node": "artefact",
+      "uid": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "kind": "requirement",
+      "id": "FR-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "requirements/functional/FR-0001-reconcile-bank-accounts-automatically.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "FR-0001",
+        "uid": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "requirement",
+        "created": "2026-12-02",
+        "updated": "2026-12-03",
+        "updated-by": {
+          "plugin": "needs",
+          "definition": "requirement@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-03-1000"
+        },
+        "title": "Reconcile bank accounts automatically",
+        "type": "functional",
+        "status": "approved",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "stakeholders": [
+          "stakeholder/STK-0002"
+        ],
+        "priority": "must",
+        "source": "requirements workshop, 2 Dec 2026",
+        "parents": [
+          "goal/GOAL-0001"
+        ],
+        "related": [
+          "acd/ASM-0001"
+        ],
+        "verification-method": "test"
+      },
+      "body": {
+        "statement": "The platform reconciles each bank account against the general ledger every day of the close, and lists every unmatched item.",
+        "rationale": "Manual bank reconciliations take three of the eight days of the close.",
+        "acceptance-criteria": "- Every account is reconciled by 9 am on each close day.\n- Each unmatched item shows its amount, date and the ledger it's missing from.",
+        "assumptions": "Bank feeds arrive daily (acd/ASM-0001).",
+        "open-questions": ""
+      },
+      "derived": {},
+      "category": "active",
+      "issues": []
+    },
+    {
+      "key": "f6880776-46cb-4dfd-a141-1964abd082fc",
+      "node": "artefact",
+      "uid": "f6880776-46cb-4dfd-a141-1964abd082fc",
+      "kind": "acd",
+      "id": "DEP-0001",
+      "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+      "path": "assumptions-constraints-dependencies/dependencies/DEP-0001-treasury-bank-feed-service.md",
+      "front-matter": {
+        "provenance": {
+          "plugin": "needs v0.3.0",
+          "definition": "acd@1",
+          "architect": "Jane Citizen",
+          "session": "2026-12-02-0930",
+          "source": "requirements workshop, 2 Dec 2026"
+        },
+        "id": "DEP-0001",
+        "uid": "f6880776-46cb-4dfd-a141-1964abd082fc",
+        "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
+        "kind": "acd",
+        "created": "2026-12-02",
+        "title": "Treasury's bank feed service",
+        "type": "dependency",
+        "status": "draft",
+        "author": "Jane Citizen",
+        "owner": "Priya Shah",
+        "stakeholders": [
+          "stakeholder/STK-0002"
+        ],
+        "source": "requirements workshop, 2 Dec 2026",
+        "impact-severity": "high"
+      },
+      "body": {
+        "description": "The platform takes its bank statements from Treasury's feed service, not from the banks directly.",
+        "rationale": "",
+        "impact": "Without the service, every bank would need a feed of its own.",
+        "validation-notes": "",
+        "open-questions": "- Does Treasury support a second consumer of the feeds?"
+      },
+      "derived": {},
+      "category": "proposed",
+      "issues": []
+    },
+    {
+      "key": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "node": "element",
+      "uid": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "fqn": "close",
+      "c4-kind": "system",
+      "title": "Close platform",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "key": "missing:stakeholder/STK-0001",
+      "node": "missing",
+      "kind": "stakeholder",
+      "id": "STK-0001"
+    }
+  ],
+  "edges": [
+    {
+      "from": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "children",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "to": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "relationship": "stakeholders",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "to": "missing:stakeholder/STK-0001",
+      "relationship": "stakeholders",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "related",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "to": "f6880776-46cb-4dfd-a141-1964abd082fc",
+      "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "parents",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "to": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+      "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+      "to": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "relationship": "scoped-to",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+      "to": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+      "relationship": "superseded-by",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+      "to": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "relationship": "scoped-to",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+      "to": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+      "relationship": "supersedes",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "to": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "relationship": "stakeholder-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "to": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+      "relationship": "stakeholder-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "to": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "relationship": "stakeholder-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "to": "f6880776-46cb-4dfd-a141-1964abd082fc",
+      "relationship": "stakeholder-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+      "to": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "relationship": "related",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "c1ad9eb1-682a-40ee-8ff2-bb968887b5b2",
+      "to": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "relationship": "stakeholders",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "to": "e13112e6-87e8-408d-a0ca-2d43f9053dd0",
+      "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "to": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "relationship": "scoped-to",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "e13112e6-87e8-408d-a0ca-2d43f9053dd0",
+      "to": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "relationship": "related",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "5bf430c5-a2e8-4452-b63e-9352f3bc9267",
+      "relationship": "children",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "relationship": "parents",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "relationship": "related",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "relationship": "related",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "f0607721-bdfe-4798-8018-8ec8f97d7c4f",
+      "to": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "relationship": "stakeholders",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "f6880776-46cb-4dfd-a141-1964abd082fc",
+      "to": "4690149c-1f36-4a9a-875b-2754faa19fa8",
+      "relationship": "related",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "f6880776-46cb-4dfd-a141-1964abd082fc",
+      "to": "9dd1ed8e-a2b8-4fb4-958b-634ea3790deb",
+      "relationship": "stakeholders",
+      "origin": "declared",
+      "layer": "artefact"
+    },
+    {
+      "from": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "to": "5c7d9e1f-3a5b-4c7d-9e1f-3a5b7c9d1e2f",
+      "relationship": "scope-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "to": "6d8e0f2a-4b6c-4d8e-8f2a-4b6c8d0e2f3a",
+      "relationship": "scope-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "to": "d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc",
+      "relationship": "scope-of",
+      "origin": "derived",
+      "layer": "artefact"
+    },
+    {
+      "from": "missing:stakeholder/STK-0001",
+      "to": "12d9f34a-035b-4ce6-a1f9-225fe3cef164",
+      "relationship": "stakeholder-of",
+      "origin": "derived",
+      "layer": "artefact"
+    }
+  ],
+  "issues": [
+    {
+      "code": "unused-scheme-version",
+      "level": "info",
+      "paths": [
+        ".schemes.yml"
+      ]
+    },
+    {
+      "code": "view-without-artefact",
+      "level": "info",
+      "view": "scratch"
+    }
+  ]
+}

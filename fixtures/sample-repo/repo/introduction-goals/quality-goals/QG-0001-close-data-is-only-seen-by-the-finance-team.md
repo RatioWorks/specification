@@ -10,12 +10,12 @@ uid: 25836886-519c-4350-a8fe-3ff800ffe4ea
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: quality-goal
 created: '2026-12-01'
-updated: '2026-12-03'
+updated: '2026-12-18'
 updated-by:
   plugin: sullivan
-  definition: quality-goal@1
+  definition: quality-goal@2
   architect: Jane Citizen
-  session: 2026-12-03-1400
+  session: 2026-12-18-1000
 title: Close data is only seen by the finance team
 quality: security
 priority: 1

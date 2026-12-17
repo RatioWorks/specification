@@ -10,12 +10,12 @@ uid: 768aa75f-492f-43b6-9179-7b68627e64e1
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: goal
 created: '2026-12-01'
-updated: '2026-12-03'
+updated: '2026-12-18'
 updated-by:
   plugin: sullivan
-  definition: goal@1
+  definition: goal@2
   architect: Jane Citizen
-  session: 2026-12-03-1400
+  session: 2026-12-18-1000
 title: Remove key-person risk from the close
 priority: 2
 owner: Priya Shah

@@ -10,12 +10,12 @@ uid: e13112e6-87e8-408d-a0ca-2d43f9053dd0
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: adr
 created: '2026-12-02'
-updated: '2026-12-03'
+updated: '2026-12-18'
 updated-by:
   plugin: chesterton
-  definition: adr@1
+  definition: adr@2
   architect: Jane Citizen
-  session: 2026-12-03-1100
+  session: 2026-12-18-1000
 title: Host the close platform on a managed VM
 status: superseded
 author: Jane Citizen
@@ -58,3 +58,4 @@ _None._
 | -- | -- | -- |
 | 2026-12-02 | Created | Sam Lee |
 | 2026-12-03 | Status: accepted → superseded | Sam Lee |
+| 2026-12-18 | Migrated: adr@1 → adr@2 | Jane Citizen |

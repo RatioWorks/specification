@@ -10,6 +10,12 @@ uid: 3e2d34fb-c802-49c9-9213-58294f7b8e5b
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: adr
 created: '2026-12-03'
+updated: '2026-12-18'
+updated-by:
+  plugin: chesterton
+  definition: adr@2
+  architect: Jane Citizen
+  session: 2026-12-18-1000
 title: Use a managed SaaS close platform
 status: accepted
 supersedes:
@@ -65,3 +71,4 @@ _None._
 | Date | Change | By |
 | -- | -- | -- |
 | 2026-12-03 | Created | Sam Lee |
+| 2026-12-18 | Migrated: adr@1 → adr@2 | Jane Citizen |
