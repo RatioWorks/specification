@@ -3,5 +3,5 @@ description: 'requirements/functional/.drafts/ holds a file that would be an art
 definitions:
 - requirement@1
 expect:
-  pending: true
+  graph: expected.json
   issues: []
