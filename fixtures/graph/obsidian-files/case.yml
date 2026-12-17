@@ -1,0 +1,7 @@
+operation: graph
+description: 'An Obsidian vault: .obsidian/, a base, a canvas and a note at the root. Readers ignore them all, so the graph holds the two requirements and nothing else.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues: []

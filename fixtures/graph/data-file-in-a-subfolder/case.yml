@@ -1,0 +1,7 @@
+operation: graph
+description: 'introduction-goals/ registers context/**/*.md as data files, and holds one two folders down. A pattern may include folders. A data file is never an artefact, so neither it nor overview.md is in the graph.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues: []

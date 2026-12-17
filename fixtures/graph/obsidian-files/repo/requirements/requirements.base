@@ -1,0 +1,8 @@
+filters:
+  and:
+    - file.inFolder("requirements")
+views:
+  - type: table
+    name: By status
+    groupBy:
+      property: status

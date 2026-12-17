@@ -1,0 +1,16 @@
+operation: check
+description: 'FR-0002 saved as FR-2-rerun-reconciliation.md: the name isn''t <ID>-<slug>.md, but the front matter has an id and a uid. It''s still read as an artefact, with a warning.'
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+input:
+  file: requirements/functional/FR-2-rerun-reconciliation.md
+expect:
+  result: ok
+  issues:
+  - code: misnamed-artefact
+    level: warning

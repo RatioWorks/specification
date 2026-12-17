@@ -1,0 +1,7 @@
+operation: graph
+description: 'A person''s own index.md, in requirements/ and in requirements/functional/, one with front matter of its own. index.md is no longer a reserved name: each is ignored because it has no id or uid and its name isn''t an ID.'
+definitions:
+- requirement@1
+expect:
+  pending: true
+  issues: []

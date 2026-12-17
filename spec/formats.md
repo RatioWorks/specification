@@ -5,7 +5,7 @@ Each kind's format is published in the project itself, so that a requester, a pe
 ## The convention
 
 - **One `_format.md` per kind**, in that kind's directory: `requirements/_format.md`, `architecture-decisions/_format.md`, `security/controls/_format.md`, `security/threats/_format.md`. In a shared directory each kind has its own subdirectory, so each kind's format sits in its own subdirectory.
-- **It's a local materialisation** ([repository.md](repository.md#local-materialisations)): `derived: true`, no `id` or `uid`, and references never point at it.
+- **It's a file the owner publishes,** generated to a form the spec defines, because other plugins read it. Like any generated file ([repository.md](repository.md#files-that-tools-generate)), it has `derived: true` and no `id` or `uid`, and references never point at it. Its name isn't an ID, so it's never read as an artefact.
 - **Any writer may write it**, owner or not. The `create` and `copy` operations refresh it whenever they write an artefact of the kind.
 - **It never goes backwards.** A writer refreshes it only when its definition version is the same as or newer than the one the file records. A writer that knows only an older version leaves it alone.
 - **The file is the contract.** An owner skill that shows the format is optional.

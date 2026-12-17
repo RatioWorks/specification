@@ -161,7 +161,8 @@
           }
         },
         "materialisations": {
-          "description": "Names registered as materialisations in this directory, in addition to the reserved ones.",
+          "description": "Deprecated: readers ignore it. Which files are artefacts no longer depends on reserved names. It leaves the schema at the next major version.",
+          "deprecated": true,
           "type": "array",
           "items": {
             "type": "string",
@@ -171,12 +172,12 @@
           "uniqueItems": true
         },
         "data-files": {
-          "description": "Name patterns (with * wildcards) of the data files the owner keeps at the top of this directory.",
+          "description": "Patterns of the data files the owner keeps in this directory, relative to it: * matches within one name, and ** matches any number of folders.",
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^[^/]+$"
+            "pattern": "^(?!/)(?!.*//)(?!.*/$)(?!(.*/)?\\.\\.?(/|$))[^\\\\]+$"
           },
           "uniqueItems": true
         }
