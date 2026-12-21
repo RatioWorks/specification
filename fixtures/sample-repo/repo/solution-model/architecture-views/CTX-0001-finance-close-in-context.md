@@ -10,6 +10,12 @@ uid: d6ad4a9d-ee3c-4aa2-b293-5f7e9c5a9fbc
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: architecture-view
 created: '2026-12-17'
+updated: '2026-12-22'
+updated-by:
+  plugin: eero
+  definition: architecture-view@2
+  architect: Jane Citizen
+  session: 2026-12-22-1000
 title: Finance close in context
 type: context
 status: accepted
@@ -39,3 +45,4 @@ The platform is a managed service (adr/ADR-0002), so the diagram shows it as one
 | Date | Change | By |
 | -- | -- | -- |
 | 2026-12-17 | Created | Jane Citizen |
+| 2026-12-22 | Migrated: architecture-view@1 → architecture-view@2 | Jane Citizen |

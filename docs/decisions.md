@@ -1996,6 +1996,18 @@ Repairing a link to an element that moved needs the references its uid has had b
 
 **Eero must** re-vendor once a version with this is released, and drop the note in its CLAUDE.md that the file isn't registered.
 
+## 2026-12-22
+
+### An architecture view has a `source` (RAT-478)
+
+A writer answers a request by creating the artefact with the request's `raised-for` records in its `source`, then marking the request completed. `architecture-view@1` had no `source`, so an architecture view couldn't answer a request in one step: Eero cited the records in `related` and completed the request separately.
+
+**Version 2 of the definition adds an optional `source` field,** a string, like the other kinds'. It only loosens, so it needs no `migration`, and the next write reaches it. Two other options were considered: having the library cite the records in `related` for a kind with no `source`, which would change the core library and turn the records into typed links; and keeping the two steps, written into `requests.md`. Both leave `architecture-view` the only kind that can't answer a request the usual way.
+
+The sample repository's architecture view is migrated to version 2, as its other artefacts are.
+
+**Eero must** re-vendor once a version with this is released, write `source` when it answers a request, and drop the workaround from its `/eero:view` skill and CLAUDE.md. **The core library** needs no change: it writes `source` for any kind that has one.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

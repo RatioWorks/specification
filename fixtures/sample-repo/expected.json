@@ -903,6 +903,13 @@
         "project-id": "b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68",
         "kind": "architecture-view",
         "created": "2026-12-17",
+        "updated": "2026-12-22",
+        "updated-by": {
+          "plugin": "eero",
+          "definition": "architecture-view@2",
+          "architect": "Jane Citizen",
+          "session": "2026-12-22-1000"
+        },
         "title": "Finance close in context",
         "type": "context",
         "status": "accepted",

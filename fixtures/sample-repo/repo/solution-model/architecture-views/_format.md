@@ -2,7 +2,7 @@
 derived: true
 kind: architecture-view
 owner: eero
-definition: architecture-view@1
+definition: architecture-view@2
 ---
 
 # Format: Architecture view
@@ -11,7 +11,7 @@ An architecture view explains one diagram of the solution: what it shows, why it
 
 ```yaml
 kind: architecture-view
-version: 1
+version: 2
 owner: eero
 label: Architecture view
 label-plural: Architecture views
@@ -91,6 +91,10 @@ fields:
     description: How deep the scope sits in the model, set by Eero from the scope's depth. The top level is 1.
     minimum: 1
     owner-only: true
+  source:
+    type: string
+    title: Source
+    description: Where the view came from, such as a workshop, a review, or the records a request was raised for.
   related:
     type: array
     title: Related
