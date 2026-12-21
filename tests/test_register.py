@@ -37,7 +37,7 @@ class RegisterTest(unittest.TestCase):
     def test_version(self):
         self.assertEqual(self.register["version"], "2.0")
         with open(os.path.join(REPO_ROOT, "README.md"), encoding="utf-8") as f:
-            self.assertIn("**Version 2.1, in force", f.read())
+            self.assertIn("**Version 2.2, in force", f.read())
 
     def test_data_files_are_patterns_in_owned_directories(self):
         found = False
