@@ -169,6 +169,7 @@ related:
 - **`diagrams`** is a list of at most one entry, for now. An entry holds exactly one of `view`, the `id` of a view in the project's model, or `file`, one of the artefact's own attachments ([definitions.md](definitions.md#attachment-fields)). An entry with both, or neither, is `invalid-field`. Allowing more diagrams later raises `maxItems`, which only loosens.
 - **`scope`** is a model reference to the part of the model the diagram shows (`scoped-to`, inverse `scope-of`).
 - **`level`** is how deep the scope sits in the model, the top level being 1. It's `owner-only`: Eero sets it from the scope.
+- **`source`** says where the view came from, as for other kinds. A view written for a request cites the request's `raised-for` records there ([requests.md](requests.md)), so a writer can create it and complete the request in one step. It's optional, and new in version 2 of the definition.
 - **The body has two sections,** `Overview` and `Motivation`. The headings arc42 suggests for each type (Business context, Interfaces, Scenario, Notable aspects and so on) are guidance in Eero's skills, written as text or as headings inside the two sections.
 - **The model view holds the diagram, the artefact the explanation,** and each element's responsibility stays in its own description. Navigation between views stays in the model.
 
