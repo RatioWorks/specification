@@ -132,6 +132,17 @@ class KindsTest(unittest.TestCase):
                 self.assertEqual(d.get("type-field"), entry.get("type-field"))
                 self.assertEqual(d.get("folders"), entry.get("folders"))
 
+    def test_every_kind_declares_source(self):
+        """definitions.md, common fields: a writer answers a request by citing its raised-for records in source."""
+        newest = {}
+        for path in definition_files():
+            d = load_yaml(path)
+            if d["version"] >= newest.get(d["kind"], {}).get("version", 0):
+                newest[d["kind"]] = d
+        for kind, d in sorted(newest.items()):
+            with self.subTest(kind):
+                self.assertEqual(d["fields"].get("source", {}).get("type"), "string")
+
     def test_a_version_with_no_migration_only_loosens(self):
         """versions.md: a version with no migration leaves every valid artefact valid, so the next write reaches it."""
         by_kind = {}

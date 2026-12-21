@@ -68,7 +68,7 @@ open ──► completed   the handler created the artefact, which cites the rai
 
 1. The requester writes the request, `open`.
 2. The handler finds it when it starts (each owner checks `working/` for its own domain), treats it as a draft, and **a person confirms** before anything is written.
-3. The handler creates the artefact. **The artefact cites the `raised-for` records, never the request.** The handler sets `completed` and `completed-artefact`, or `declined` with who and why.
+3. The handler creates the artefact. **The artefact cites the `raised-for` records, never the request,** in its `source`, which every kind declares ([definitions.md](definitions.md#common-fields)). The handler sets `completed` and `completed-artefact`, or `declined` with who and why.
 4. The requester closes it and deletes the file. A requester should close a `completed` request only when the named artefact exists and cites every `raised-for` record, and a `declined` one only when `declined-by` and `declined-reason` are set.
 
 If a handler created the artefact without marking the request, the requester can still find it, because it cites the originating records. At the end, nothing refers to the request: the formal artefacts cite each other directly.

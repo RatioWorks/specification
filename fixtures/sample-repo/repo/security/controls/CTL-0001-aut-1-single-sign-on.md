@@ -10,12 +10,12 @@ uid: 7fbd4904-09f4-43d5-97bb-105e40312502
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: control
 created: '2026-12-03'
-updated: '2026-12-18'
+updated: '2026-12-22'
 updated-by:
   plugin: cerberus
-  definition: control@2
+  definition: control@3
   architect: Jane Citizen
-  session: 2026-12-18-1000
+  session: 2026-12-22-1000
 title: AUT-1 Single sign-on
 domain: Authentication
 catalogue:
@@ -56,3 +56,4 @@ The provider's SSO configuration guide, and the identity team's federation recor
 | 2026-12-04 | Updated: implementation-status, responsibility, met-by, confidence, addressed-by | Jane Citizen |
 | 2026-12-04 | Status: draft → confirmed | Jane Citizen |
 | 2026-12-18 | Migrated: control@1 → control@2 | Jane Citizen |
+| 2026-12-22 | Migrated: control@2 → control@3 | Jane Citizen |
