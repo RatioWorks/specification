@@ -219,6 +219,7 @@ A kind doesn't have to have any of these. But **if a kind records one of these t
 | `tags` | Free tags | A list of text |
 | `related` | Related artefacts | A link field |
 
+- **Every kind declares `source`,** because a writer answers a request by citing its `raised-for` records there ([requests.md](requests.md)). It needn't be required or expected. This is a rule for the definitions in `kinds/`, which CI checks, not a check a reader makes.
 - **Only `title` and `status` can be replaced by another field**, because they carry structural meaning: the card heading and the lifecycle.
 - **Priority stays with each kind**, in the field and on the scale that suit its domain. Priorities don't compare across kinds.
 - **People are text.** There are no users in the specification.

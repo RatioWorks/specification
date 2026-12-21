@@ -2,7 +2,7 @@
 derived: true
 kind: control
 owner: cerberus
-definition: control@2
+definition: control@3
 ---
 
 # Format: Control
@@ -11,7 +11,7 @@ A control record says how one security control from the catalogue is met by this
 
 ```yaml
 kind: control
-version: 2
+version: 3
 owner: cerberus
 label: Control
 label-plural: Controls
@@ -127,6 +127,10 @@ fields:
     description: The parts of the solution model that implement it, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
     items: {type: string}
     uniqueItems: true
+  source:
+    type: string
+    title: Source
+    description: Where the record came from, such as a workshop, or the records a request was raised for. The catalogue control it answers is in catalogue.
   declined:
     type: array
     title: Declined requests

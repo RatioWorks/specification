@@ -2008,6 +2008,16 @@ The sample repository's architecture view is migrated to version 2, as its other
 
 **Eero must** re-vendor once a version with this is released, write `source` when it answers a request, and drop the workaround from its `/eero:view` skill and CLAUDE.md. **The core library** needs no change: it writes `source` for any kind that has one.
 
+### Every kind declares `source` (RAT-309)
+
+`requests.md` said the artefact a handler creates cites the request's `raised-for` records, but not where. Every writer puts them in `source`, and after RAT-478 `control` was the only kind without one, so a control couldn't answer a request in one step.
+
+**Every kind declares `source`,** where a writer cites a request's records. **Version 3 of `control`** adds it, optional, so it only loosens, and the sample's control is migrated to it. Nobody requests a control yet, so Cerberus needn't write the field until someone does. `requests.md` now names the field, `definitions.md` states the rule, and CI checks that each kind's newest definition declares `source` as text. The rule is for the definitions in `kinds/`, not a check a reader makes, so it has no issue code.
+
+Two other options were considered: marking in the register which kinds can be requested, and letting a definition name the field that cites a request's records. Both add machinery, and the first refuses a request for a control by design.
+
+**Cerberus,** which owns `control`, approves the new version. It must re-vendor once a version with this is released. **The core library** needs no change.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
