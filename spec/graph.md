@@ -10,7 +10,7 @@ A repository's artefacts and their links form a graph. This page defines the gra
 
 ```json
 {
-  "spec-version": "2.1",
+  "spec-version": "2.2",
   "project-id": "7c1b8a52-3d4e-4f6a-9b01-2e5d8c9a0f13",
   "nodes": [ … ],
   "edges": [ … ],
