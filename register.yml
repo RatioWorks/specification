@@ -218,13 +218,15 @@ directories:
     # kind can sit beside architecture-views/. `model` says where the model's
     # root is, relative to the directory, and which binding reads it into
     # model nodes (spec/solution-model.md). LikeC4 keeps its manual layouts in
-    # .likec4/, a dot-directory, which readers ignore.
+    # .likec4/, a dot-directory, which readers ignore. uid-history.yml is Eero's
+    # record of the references each uid has had, so it can repair a link to an
+    # element that moved. It can't be regenerated.
     owner: eero
     status: agreed
     model:
       root: .
       binding: likec4
-    data-files: ["**/*.c4", "likec4.config.json"]
+    data-files: ["**/*.c4", "likec4.config.json", "uid-history.yml"]
     kinds:
       architecture-view:
         subdirectory: architecture-views
