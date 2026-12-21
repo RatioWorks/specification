@@ -153,6 +153,34 @@ class EveryCaseTest(unittest.TestCase):
                 self.assertEqual(ids, sorted(set(ids)), "views sorted by id, each once")
         self.assertGreater(found, 0, "no case gives a model")
 
+    def test_each_model_s_sources_name_what_its_nodes_hold(self):
+        """conformance.md: a case's LikeC4 sources and its model nodes agree. No binding runs here, so only
+        that each uid, title and view id is in the sources is checked; Eero's binding checks the rest."""
+        found = 0
+        for name, folder, case in all_cases():
+            model_file = case.get("input", {}).get("model")
+            root = os.path.join(folder, "repo", "solution-model")
+            sources = [os.path.join(at, f) for at, _dirs, files in os.walk(root) for f in files if f.endswith(".c4")]
+            if not model_file or not sources:
+                continue
+            found += 1
+            text = ""
+            for path in sources:
+                with open(path, encoding="utf-8") as f:
+                    text += f.read()
+            with open(os.path.join(folder, model_file), encoding="utf-8") as f:
+                model = json.load(f)
+            with self.subTest(name):
+                for node in model["nodes"]:
+                    self.assertIn(f"'{node['title']}'", text)
+                    if "uid" in node:
+                        self.assertIn(f"uid '{node['uid']}'", text)
+                self.assertEqual(sorted(re.findall(r"(?m)^\s*(?:dynamic |deployment )?view ([\w-]+)", text)),
+                                 [v["id"] for v in model["views"]])
+                for view in model["views"]:
+                    self.assertIn(f"title '{view['title']}'", text)
+        self.assertGreater(found, 0, "no case holds its model's sources")
+
     def test_each_expected_output_parses(self):
         graph_schema = schema_validator("graph.schema.json")
         for name, folder, case in all_cases():

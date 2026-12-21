@@ -65,6 +65,8 @@ expect:
 
 A case about the solution model gives its nodes in a file beside the repository, in the model-node format ([solution-model.md](solution-model.md#the-model-node-format)), and names it in `input.model`, usually `model.json`. A runner hands the nodes to the reader as they are: no case reads a model's own syntax, so a runner needs no binding. The repository may still hold the model's sources, as data files, for people to read.
 
+**Where it does, the sources and the nodes agree:** reading them with their binding gives exactly the case's `model.json`. Change both together. The checks here run no binding, so they look only for each node's uid and title and each view's id and title in the sources. The binding's owner checks the rest: Eero reads every case's `model.c4` with its LikeC4 binding.
+
 A case with no `model` gives no model nodes. A model reference in it is broken, as in a project with no model.
 
 - **Issues are compared by code and level, never by message.** The codes are in `issues.yml`, and each implementation words its messages its own way. A graph's issues use the same codes.

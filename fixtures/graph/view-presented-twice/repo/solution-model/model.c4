@@ -92,4 +92,9 @@ views {
     title 'Finance close in context'
     include controller, treasury, ledger, close
   }
+
+  view close-platform of close {
+    title 'Close platform'
+    include *
+  }
 }
