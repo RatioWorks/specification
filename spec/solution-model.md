@@ -22,7 +22,7 @@ solution-model:
   model:
     root: .
     binding: likec4
-  data-files: ["**/*.c4", "likec4.config.json"]
+  data-files: ["**/*.c4", "likec4.config.json", "uid-history.yml"]
   kinds:
     architecture-view: architecture-views
 ```
@@ -33,6 +33,7 @@ solution-model:
 | `model.binding` | The binding that reads the model into nodes, such as `likec4` |
 
 - **The model's sources are data files** ([repository.md](repository.md#data-files)): they sit beside `architecture-views/`, in any folders, and only Eero writes them. LikeC4 keeps its manual layouts in `.likec4/`, a dot-directory, which readers ignore.
+- **`uid-history.yml` is a data file too,** in the model's root folder: Eero's record of the references each uid in the model has had, oldest first. The binding repairs a link to an element that moved with it. Only Eero writes it, and it can't be regenerated, so it's committed with the model.
 - **A project has one model,** in the one directory whose entry has `model`.
 - **A project with no model** has no model nodes, so every model reference in it is broken. A project whose model a reader can't read, because it doesn't implement the binding, is different: the reader says so, and checks no model reference and runs none of the checks on this page, rather than reporting each one broken.
 

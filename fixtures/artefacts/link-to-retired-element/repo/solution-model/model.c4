@@ -39,6 +39,14 @@ model {
     description 'The finance system of record'
   }
 
+  spreadsheets = system 'Close spreadsheets' {
+    #retired
+    description 'The manual spreadsheet the close used to run in'
+    metadata {
+      uid '3d5e7f91-2b4c-4d6e-8f0a-1b3c5d7e9f20'
+    }
+  }
+
   close = system 'Close platform' {
     #current
     description 'Runs the steps of the monthly close'

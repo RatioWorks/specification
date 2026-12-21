@@ -71,7 +71,7 @@ directories:
     model:
       root: .
       binding: likec4
-    data-files: ["**/*.c4", "likec4.config.json"]
+    data-files: ["**/*.c4", "likec4.config.json", "uid-history.yml"]
   principles-concepts:
     path: principles-concepts
     owner: sullivan

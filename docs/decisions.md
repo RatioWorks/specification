@@ -1986,6 +1986,16 @@ The Workbench doc's open questions (a read-only model in the first release, manu
   - Archway's element pages, the `elements` picker and the view renderer, as "C4 solution model in the Workbench" plans them;
   - the MCP tools.
 
+## 2026-12-21
+
+### Eero's uid history is a data file of `solution-model/` (RAT-466)
+
+Repairing a link to an element that moved needs the references its uid has had before (D45). Eero keeps them in `uid-history.yml`, and the register now lists it, so other plugins know what it is and that no tool deletes it. This only loosens the register.
+
+**It sits in the model's root folder** (`model.root`), beside the sources it describes, rather than always at the directory's top. The two are the same while `root` is `.`, as in the default register and every project so far. A project that moves the root gives its own `data-files` patterns, for the history as for `likec4.config.json`.
+
+**Eero must** re-vendor once a version with this is released, and drop the note in its CLAUDE.md that the file isn't registered.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
