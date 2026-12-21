@@ -43,7 +43,7 @@ A JSON document, with its schema in `schemas/model.schema.json`:
 
 ```json
 {
-  "spec-version": "2.1",
+  "spec-version": "2.2",
   "binding": "likec4",
   "nodes": [
     {
