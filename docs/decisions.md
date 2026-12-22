@@ -2018,6 +2018,124 @@ Two other options were considered: marking in the register which kinds can be re
 
 **Cerberus,** which owns `control`, approves the new version. It must re-vendor once a version with this is released. **The core library** needs no change.
 
+### D47. Business workflows as runtime views, owned by Robinson (RAT-500)
+
+**Where this comes from.** The Workbench's "Workflow runtime views in the Ratio spec" (22 December 2026) proposed BPMN 2.0 workflows as a second kind of runtime view, with their steps as model nodes that artefacts can link to. Two prototype workflows from a client engagement, Opportunity and Initialize Project, were drawn with coloured badges for the requirements, risks and controls on each step. The badges were the links, held in the wrong place. This decision takes the proposal into the spec, as changed in review: workflows get their own plugin and directory, and a workflow view's scope comes from its lanes. **Where the two documents differ, this decision wins.**
+
+It adds to D45, which has runtime views as dynamic views only, and changes D45's "Eero owns the model": Eero owns the C4 model, and Robinson owns the workflows.
+
+**BPMN 2.0 is the notation for business workflows.** LikeC4 dynamic views stay the notation for technical interactions. Both are runtime views, arc42 §6:
+
+- **arc42 puts BPMN in §6.** Its guidance for runtime views names BPMN and EPCs beside sequence and activity diagrams, and takes scenarios from important use cases and features, not only technical interactions.
+- **A workflow isn't a cross-cutting concept (§8).** A concept is a rule or solution idea that applies across many building blocks. A workflow is one path through some of them. Spanning several systems makes it a large scenario, not a cross-cutting one.
+- **A process pattern is a concept,** such as how approvals and delegation work everywhere. It belongs in §8, as prose citing the steps where it applies, once Sullivan's concept kind exists (RAT-190).
+- **`architecture-view` keeps its four types.** A view's kind already separates business from technical: an `RTV` presents a `dynamic` view or a `workflow` view.
+
+**Robinson, a new plugin, owns the workflows.** BPMN is a different expertise from LikeC4, and a different audience: business analysts as much as architects.
+
+- **`workflows/` is Robinson's directory,** at the top level beside `solution-model/`. It declares `model` with the `bpmn` binding, holds the BPMN files as its data files, and has no kinds. `principles-concepts/` already has an owner and no kinds.
+- **Not inside `solution-model/`.** Ownership is by kind, data files sit with their owner, and only Eero writes the model's sources there.
+- **Eero keeps owning `architecture-view`.** Every runtime view stays in `solution-model/architecture-views/`, whichever diagram it presents. Robinson writes the views that present workflows, as a writer that isn't the kind's owner, which provenance already records (`writer`). It leaves `level`, which is `owner-only`, to Eero.
+- **Robinson reads Eero's files and never writes them:** the C4 elements its lanes point at, and `uid-history.yml` to repair a lane whose element moved.
+
+**The project still has one model, read from several directories.** The model is read from every directory whose entry has `model`, each with its own binding: `solution-model/` with `likec4`, `workflows/` with `bpmn`. Each binding gives its own model-node document, and a reader combines them.
+
+- **A binding names a directory once.** Two directories with the same binding are an error in the project file.
+- **A reader that implements only some of the bindings** resolves and checks the references to the nodes it can read. References to a binding it can't read are left unchecked, not reported broken, and their checks don't run. This extends D46's rule for a model a reader can't read to each binding.
+- **A project with no directory declaring a binding** has no nodes of that binding, so its references are broken, as D46 has it for a project with no model.
+
+**Data files gain two rules,** in `repository.md`:
+
+- **A data file may sit in a directory whose owner owns no kind there.**
+- **A writer that keeps the owner's published rules for a data file may write it,** as a writer that isn't a kind's owner may write its artefacts. For workflows the rules are Robinson's, published with its binding and tested by its fixtures: every existing id is kept, a new id is usable, each lane's `ratio:element` is kept, and the file passes the binding's checks before it's saved. This is how the Workbench edits workflows, with bpmn-js.
+
+**Workflow nodes in the model-node format.** `node` gains `workflow`:
+
+- **The workflow itself is a node,** with the id of the file's `definitions` element as its `fqn`. Renaming or moving the file changes nothing.
+- **A step is a node** with `fqn` `<workflow id>.<step id>`. BPMN ids are unique within a file, so sub-processes add no levels, and moving a step into a sub-process or another lane keeps its reference. Its `parent` is the workflow.
+- **Named activities, events and gateways are steps.** A business rule often belongs to a decision, such as "Linked to an Opportunity?". One with no name isn't a node, because a node needs a `title`.
+- **Pools, lanes and message flows aren't nodes.** They stand for things the C4 model already holds.
+- **`c4-kind` is required only of elements and deployment nodes.** A workflow node has `workflow-kind` instead, the binding's name for the BPMN element (`process`, `task`, `user-task`, `sub-process`, `event`, `gateway` and so on), and `elements`, the C4 elements of the lanes and pools it sits in, outermost first.
+- **No `uid`.** The BPMN id does that job, and the graph keys a node without one by `workflow:<fqn>`. A writer must therefore keep every existing id when it changes or regenerates a workflow.
+- **No `lifecycle`, and `option` is always `false`,** for now (deferred below).
+- **A file holds one workflow and one diagram,** so a workflow is also a view: `view-kind` gains `workflow`, and the view's `id` is the workflow's.
+
+A small binding read both prototypes: 46 nodes for Opportunity and 37 for Initialize Project, counting each workflow. Every reference was unique and fitted the existing pattern. Six unnamed gateways were left out.
+
+**Model references gain `workflow/<fqn>`.** `workflow` is reserved, like `element` and `deployment`, so no kind may take the name. A reference that resolves to no node is `broken-reference`, and its graph node is `missing:workflow/<fqn>`, as D46 has for elements.
+
+**Lanes point at the C4 model.** A lane or pool names the element it stands for in one attribute in Ratio's namespace, which Robinson's format names:
+
+```xml
+<bpmn:lane id="Lane_Pro" name="Procore" ratio:element="element/procore">
+```
+
+- **BPMN allows it.** A file may carry attributes from another namespace, and tools that don't know them ignore them. Both prototypes still pass the BPMN 2.0 schema and lint with it, and bpmn.io's library keeps it when it saves.
+- **The outer lane is the system, an inner lane the performer.** "Approve request" carries `element/dynamics` and `element/delegate`. A lane with no attribute adds nothing.
+- **It's a property of the step, not an edge,** like `parent`. Which workflows involve a system is a query over the steps' `elements`.
+
+**Artefacts link to steps through `elements`.** The five kinds that link to the model's structure, `requirement`, `risk`, `control`, `adr` and `acd`, add `workflow` to the field's `targets`. The relationships read correctly for a step: a requirement is `allocated-to` it, a risk `materialises-in` it, a control is `implemented-by` it, an ADR `affects` it, and an ACD `concerns` it. Each kind gets a new version that only loosens. `stakeholder` doesn't change: a stakeholder is represented by an actor, not a step. Artefacts hold the links, and a BPMN file never names an artefact.
+
+**Placeholders:** a field whose targets are only the model's, now `element`, `deployment`, `workflow` or any of them, may allow placeholders. D46's rule otherwise stands.
+
+**Architecture views.**
+
+- **An `RTV` expects a `dynamic` or a `workflow` view.** `view-kind-mismatch` is unchanged otherwise.
+- **A workflow view's `scope` is derived, not chosen:** the nearest element that contains every element the workflow's lanes and pools point at. When there's none, as for Opportunity, which crosses Dynamics and Procore, the view has no scope. Choosing where the workflow starts would put a false claim in the graph.
+- **`architecture-view@3` drops `scope` from `expected`.** A definition can't expect a field of some views and not others, so Eero's check script asks for a scope on views of the C4 model instead. It only loosens, so no view is migrated.
+- **Robinson keeps the scope right.** It sets it when it writes the view, and its check script reports a scope that no longer matches the lanes, fixing it with `--fix`. A writer that changes a workflow's lanes updates its view's scope too. `level` follows when Eero next runs.
+
+**New checks:**
+
+| Code | Level | When | Reported |
+| -- | -- | -- | -- |
+| `workflow-element-not-in-model` | warning | A lane or pool points at an element the C4 model doesn't have | In the graph's issues, with the workflow's `fqn` and the reference |
+| `duplicate-view-id` | error | Two views in the combined model have the same `id`, such as a workflow and a LikeC4 view. Only a reader that combines the bindings can see it | In the graph's issues, with the `view` |
+
+`broken-reference`, `view-not-in-model`, `view-presented-twice` and `view-without-artefact` apply unchanged. `link-to-retired-element` can't fire for a step, which has no `lifecycle`.
+
+**What the binding checks about its own syntax isn't the spec's.** For BPMN that's Robinson's: the file is valid BPMN 2.0 and passes bpmnlint's recommended rules; ids are usable (no `.`, which would read as another level, and no leading `_`, which a name in a reference can't have; ASCII only, as an FQN requires); two files' `definitions` don't share an id; and a file holds one process diagram.
+
+**Versioning.** Everything here adds or loosens, so it's a minor version, 2.3 if nothing else goes first, and no artefact needs migrating. A reader of 2.2 reports `workflow/` references as `disallowed-target`, so the peers should re-vendor together.
+
+**Deferred:**
+- **Lifecycle for workflows,** such as current and target versions of one workflow, or one an ADR weighs as an option.
+- **Navigation between workflows,** through BPMN's call activities.
+- **Executable workflows,** such as CNCF Serverless Workflow. Where a system runs one, its definition is the source of truth and could be a further binding with the same `workflow/` references. Not as a notation for documentation: it has no standard diagram, and its tasks are calls to endpoints rather than C4 elements.
+- **Data models,** such as LinkML: a cross-cutting concept (§8), whose classes and slots artefacts might link to through another binding. A separate decision, which should reuse this one's rules for combining bindings.
+
+**Alternatives considered:**
+- **Workflows as cross-cutting concepts (§8).** arc42 puts them in §6, a concept needs a kind of its own, and requirements would still need links to steps.
+- **A `workflow` kind of artefact.** `architecture-view` already holds the explanation, status and author. A second kind would split runtime views in two.
+- **Eero owning BPMN beside LikeC4.** A different expertise and audience. It would have kept one model directory, with `more-bindings: [bpmn]` on its `model`.
+- **Robinson owning the `RTV`s that present a workflow.** Ownership is by kind. Owning by type, or by the diagram a view presents, would be new, and a view's owner would change whenever its diagram did.
+- **Workflows in `solution-model/workflows/`.** Only Eero writes there, and data files sit with their owner.
+- **A separate file mapping lanes to elements.** It leaves the BPMN untouched, but can drift from it.
+- **A `steps` field beside `elements`.** The relationships mean the same thing, and one field keeps five kinds simple. The cost is that a step isn't strictly an element.
+- **Activities only, not events and gateways.** Business rules often belong to a decision.
+- **Links from the BPMN file to artefacts.** The same link would be in two places, and the model holds no links today.
+- **Attaching the BPMN file to the view.** The field takes images only, and an attached file's steps couldn't be linked to.
+- **Scoping a workflow view to where it starts,** or to the workflow itself. The first is arbitrary; the second repeats `diagrams` and gives `level` nothing to measure.
+
+**What the peers must change:**
+- **Robinson (new):** the `workflows/` directory, the BPMN binding and its checks, the published rules for writing a workflow with fixtures that test a writer against them, a skill that writes and changes workflows from a conversation or an existing diagram keeping ids stable, the automatic layout, the runtime views that present workflows with their derived scope, and repairing lane links from Eero's `uid-history.yml`.
+- **Eero:** `architecture-view@3`; asking for a scope only on views of the C4 model; setting `level` on views Robinson writes.
+- **Needs Must, Whiskey Tango, Cerberus, Chesterton:** the new versions of their kinds, and offering steps as well as elements when linking.
+- **Sullivan:** the register's `workflows` directory, created by `init` when Robinson is installed; the core library reads the model from several directories, combines bindings, skips references to a binding it can't read, and runs the two new checks. The arc42 view doesn't change: workflows are §6.
+- **The Workbench:** the same in ratio-core, and its own BPMN binding; viewing and editing workflows with bpmn-js as Robinson's writer; linked artefacts on each step, a "Link artefact" action, and a warning before deleting a linked step.
+
+**What changes here** (the implementation, which follows this decision):
+- [solution-model.md](../spec/solution-model.md): bindings and where the model is, workflow nodes, the scope rule, the checks.
+- `schemas/model.schema.json`: `workflow` nodes, `workflow-kind`, `elements`, and the `workflow` view kind.
+- [identity.md](../spec/identity.md): `workflow/<fqn>` and the reserved name.
+- [repository.md](../spec/repository.md): the two data-file rules.
+- [definitions.md](../spec/definitions.md): placeholders for the model's three node types.
+- [graph.md](../spec/graph.md) and the graph schema: workflow nodes and their `missing` form.
+- `register.yml` and `register.md`: `workflows`, owned by Robinson.
+- `kinds/architecture-view/3.yml`, and new versions of requirement, risk, control, adr and acd.
+- `issues.yml`: the two codes.
+- Fixtures: a workflow in the sample repository, and cases for a resolved step, a broken step, a lane pointing outside the model, a shared view id, and a reader that can't read one binding.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).
