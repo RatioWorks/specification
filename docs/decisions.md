@@ -2081,7 +2081,7 @@ A small binding read both prototypes: 46 nodes for Opportunity and 37 for Initia
 **Architecture views.**
 
 - **An `RTV` expects a `dynamic` or a `workflow` view.** `view-kind-mismatch` is unchanged otherwise.
-- **A workflow view's `scope` is derived, not chosen:** the nearest element that contains every element the workflow's lanes and pools point at. When there's none, as for Opportunity, which crosses Dynamics and Procore, the view has no scope. Choosing where the workflow starts would put a false claim in the graph.
+- **A workflow view's `scope` is derived, not chosen:** the nearest element that contains every element the workflow's lanes and pools point at. When there's none, as for Opportunity, which crosses Microsoft Dynamics and Procore, the view has no scope. Choosing where the workflow starts would put a false claim in the graph.
 - **`architecture-view@3` drops `scope` from `expected`.** A definition can't expect a field of some views and not others, so Eero's check script asks for a scope on views of the C4 model instead. It only loosens, so no view is migrated.
 - **Robinson keeps the scope right.** It sets it when it writes the view, and its check script reports a scope that no longer matches the lanes, fixing it with `--fix`. A writer that changes a workflow's lanes updates its view's scope too. `level` follows when Eero next runs.
 
