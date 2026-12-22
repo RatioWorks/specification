@@ -135,14 +135,16 @@ References never point at a generated file. One file is generated to a form the 
 
 ## Data files
 
-A **data file** is a file the owner of a directory writes that holds data rather than an artefact: an input to the owner's work, or a description of the solution it works from, that belongs to the project and outlives a session. Cerberus's facts file for a solution (`security/<solution>.facts.json`) is one, and the solution model's sources, in `solution-model/`, are others ([solution-model.md](solution-model.md#where-the-model-is)). It isn't a kind: there's no collection of them to grow, and nothing cites them as knowledge about the project.
+A **data file** is a file the owner of a directory writes that holds data rather than an artefact: an input to the owner's work, or a description of the solution it works from, that belongs to the project and outlives a session. Cerberus's facts file for a solution (`security/<solution>.facts.json`) is one, and the solution model's sources, in `solution-model/` and `workflows/`, are others ([solution-model.md](solution-model.md#where-the-model-is)). It isn't a kind: there's no collection of them to grow, and nothing cites them as knowledge about the project.
 
-- **Where:** in a directory whose kinds the owner owns, beside the kind subdirectories or in folders of their own. Rule 4 allows them there. Never inside a kind's subdirectory.
+- **Where:** in a directory the owner owns, beside the kind subdirectories or in folders of their own. Rule 4 allows them there. Never inside a kind's subdirectory.
+- **The owner may own no kind there.** A directory with an owner and no kinds may hold that owner's data files: Robinson's `workflows/` holds only BPMN files (D47).
 - **Registering one states what it means, not permission to have it.** Any file may sit in a directory ([which files are artefacts](#which-files-are-artefacts)). The owner registers a pattern for each of its data files, so other plugins know what they are and that no tool deletes them: in the default register (`data-files` on the directory), and a project may add more in the project file (`directories.<name>.data-files`).
 - **A pattern is a path relative to the directory.** `*` matches within one name, and `**` matches any number of folders: `*.facts.json`, `overview.md`, `model/**/*.c4`.
 - **Not an artefact:** no `id` or `uid`, no ID allocator, and no type folders. It may carry `project-id`. A Markdown data file has no `id` or `uid`, and its name isn't an ID, so it's never read as an artefact. Artefacts may name a data file as their provenance source, but references (`<kind>/<id>`) never point at one.
 - **Not generated:** it isn't derived and can't be regenerated, so it's committed with the artefacts, and no tool deletes it. Unlike `working/`, it's part of the repository.
-- **Only the owner writes it.** Any plugin may read it. Its format is the owner's, and the owner may describe it in its published formats ([formats.md](formats.md)).
+- **The owner writes it, and so may a writer that keeps the owner's published rules for it,** as a writer that isn't a kind's owner may write its artefacts ([writer-operations.md](writer-operations.md)). A data file has such rules only where its owner publishes them, with fixtures that test a writer against them: Robinson does for workflows, which is how the Workbench edits them ([solution-model.md](solution-model.md#writing-a-workflow)). Where the owner publishes none, only the owner writes it.
+- **Any plugin may read it.** Its format is the owner's, and the owner may describe it in its published formats ([formats.md](formats.md)).
 
 Sullivan's coverage report counts data files separately from artefacts and from ignored files.
 

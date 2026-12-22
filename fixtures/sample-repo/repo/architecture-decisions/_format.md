@@ -2,7 +2,7 @@
 derived: true
 kind: adr
 owner: chesterton
-definition: adr@2
+definition: adr@3
 ---
 
 # Format: Architecture decision
@@ -11,7 +11,7 @@ An ADR records one architecture decision: the problem, the options considered, t
 
 ```yaml
 kind: adr
-version: 2
+version: 3
 owner: chesterton
 label: Architecture decision
 label-plural: Architecture decisions
@@ -90,7 +90,7 @@ fields:
   elements:
     type: array
     title: Elements
-    description: The parts of the solution model the decision affects, an option's elements included, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    description: The elements, deployment nodes and workflow steps the decision affects, an option's included, as element/<fqn>, deployment/<fqn> or workflow/<fqn>. A part the model doesn't have yet goes in elements-pending.
     items: {type: string}
     uniqueItems: true
   tags:
@@ -141,7 +141,7 @@ links:
     targets: any
   elements:
     relationship: affects
-    targets: [element, deployment]
+    targets: [element, deployment, workflow]
     placeholders: true
 
 lifecycle:

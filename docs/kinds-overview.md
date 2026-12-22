@@ -34,7 +34,7 @@ The register names some kinds that have no definition yet:
 | `business-impact-assessment` | — | Undecided |
 | `quality-scenario` | — | Parked in RAT-191 |
 
-**The solution model isn't a kind.** Its elements and deployment nodes live in a model in `solution-model/` (LikeC4 for now), and artefacts link to them with model references, `element/<fqn>` and `deployment/<fqn>` ([solution-model.md](../spec/solution-model.md)). `element` and `deployment` are reserved, so no kind may take either name.
+**The solution model isn't a kind.** Its elements and deployment nodes live in a model in `solution-model/` (LikeC4), its business workflows and their steps in BPMN files in `workflows/` (Robinson, D47), and artefacts link to them with model references, `element/<fqn>`, `deployment/<fqn>` and `workflow/<fqn>` ([solution-model.md](../spec/solution-model.md)). `element`, `deployment` and `workflow` are reserved, so no kind may take any of them.
 
 `SEC` is a code in both `requirement` and `risk`. A reference is always qualified with its kind, such as `risk/SEC-0001`, so the shared code is unambiguous.
 

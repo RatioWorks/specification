@@ -88,6 +88,15 @@
           "description": "For a check on the solution model: the id of the model view it concerns.",
           "type": "string",
           "minLength": 1
+        },
+        "fqn": {
+          "description": "For workflow-element-not-in-model: the fqn of the workflow whose lane or pool points outside the model.",
+          "$ref": "#/$defs/fqn"
+        },
+        "reference": {
+          "description": "For workflow-element-not-in-model: the model reference that resolves to nothing.",
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -107,6 +116,7 @@
             "artefact",
             "element",
             "deployment",
+            "workflow",
             "placeholder",
             "external",
             "missing",
@@ -270,6 +280,64 @@
               },
               "option": {
                 "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "node": {
+                "const": "workflow"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fqn",
+              "workflow-kind",
+              "title",
+              "option"
+            ],
+            "properties": {
+              "key": {
+                "description": "A workflow node has no uid, so it's keyed by workflow:<fqn>.",
+                "type": "string",
+                "pattern": "^workflow:[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9][A-Za-z0-9_-]*)*$"
+              },
+              "node": true,
+              "fqn": {
+                "$ref": "#/$defs/fqn"
+              },
+              "parent": {
+                "$ref": "#/$defs/fqn"
+              },
+              "workflow-kind": {
+                "$ref": "#/$defs/name"
+              },
+              "elements": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^element/[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9][A-Za-z0-9_-]*)*$"
+                }
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tags": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "option": {
+                "const": false
               }
             }
           }

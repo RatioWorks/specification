@@ -1,0 +1,12 @@
+operation: graph
+description: 'The C4 model has a dynamic view whose id, daily-reconciliation, is also the workflow''s. Each binding''s views are unique, but combined two share an id: an error in the graph''s issues. RTV-0001''s entry names the id, so it presents both, and neither is a view without an artefact. The rest of the graph is the sample''s.'
+input:
+  model:
+  - model.json
+  - workflows.json
+expect:
+  graph: expected.json
+  issues:
+  - code: duplicate-view-id
+    level: error
+    view: daily-reconciliation

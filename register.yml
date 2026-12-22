@@ -17,12 +17,14 @@
 # non-artefact files its owner keeps at the top of the directory (spec
 # repository.md, "Data files").
 #
-# A directory's `model` says that it holds a solution model: `root`, the
-# model's root folder relative to the directory, and `binding`, the binding
-# that reads it into model nodes (spec solution-model.md).
+# A directory's `model` says that it holds part of the solution model:
+# `root`, the model's root folder relative to the directory, and `binding`, the
+# binding that reads it into model nodes (spec solution-model.md). The model is
+# read from every directory that has one, and each binding names one directory.
 #
-# `element` and `deployment` are reserved: no kind may take either name, since
-# model references (element/<fqn>) share the form of artefact references.
+# `element`, `deployment` and `workflow` are reserved: no kind may take any of
+# them, since model references (element/<fqn>) share the form of artefact
+# references.
 
 version: "2.0"
 
@@ -45,6 +47,8 @@ plugins:
     name: Sullivan
   eero:
     name: Eero
+  robinson:
+    name: Robinson
 
 directories:
 
@@ -237,6 +241,18 @@ directories:
           BBV: building-block
           RTV: runtime
           DPV: deployment
+  workflows:
+    # Business workflows, BPMN 2.0 files read by the bpmn binding (D47). Robinson
+    # owns them as data files, and the directory has no kinds: the runtime views
+    # that explain them are architecture views in solution-model/. A writer that
+    # keeps Robinson's published rules may write them too.
+    owner: robinson
+    status: agreed
+    model:
+      root: .
+      binding: bpmn
+    data-files: ["**/*.bpmn"]
+    kinds: {}
   principles-concepts:
     # Holds architecture principles and cross-cutting concepts, one
     # subdirectory per kind (RAT-190).

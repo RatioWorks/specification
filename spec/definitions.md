@@ -85,7 +85,7 @@ assessments:
 
 | Key | Required | Meaning |
 | -- | -- | -- |
-| `kind` | **yes** | The kind's name, as in the register. Never `element` or `deployment`, which are reserved for the solution model ([identity.md](identity.md#model-references)) |
+| `kind` | **yes** | The kind's name, as in the register. Never `element`, `deployment` or `workflow`, which are reserved for the solution model ([identity.md](identity.md#model-references)) |
 | `version` | **yes** | This definition's version, an integer |
 | `owner` | **yes** | The plugin that owns the kind |
 | `label`, `label-plural` | **yes** | The kind's name for people: `Risk`, `Risks` |
@@ -346,7 +346,7 @@ links:
 - **A link field is declared in `fields` too**, as a string (one reference) or a list of strings.
 - **It holds only qualified references** ([identity.md](identity.md#references)). Anything else, such as a reference to something outside the project or free text about something that has no kind yet, is an ordinary field and isn't in the graph.
 - **`targets`** is `any`, or a list of the kinds it may point at. A reference to another kind is an error (`disallowed-target`). A reference to an artefact that doesn't exist is a warning (`broken-reference`), because it may still be in flight.
-- **`targets` may name `element` and `deployment`,** the solution model's nodes, beside kinds or alone ([solution-model.md](solution-model.md#links-to-the-model)). A model reference in a field that doesn't name its node is `disallowed-target`. `any` means any kind, and allows no model reference.
+- **`targets` may name `element`, `deployment` and `workflow`,** the solution model's nodes, beside kinds or alone ([solution-model.md](solution-model.md#links-to-the-model)). A model reference in a field that doesn't name its node is `disallowed-target`. `any` means any kind, and allows no model reference.
 - **Each relationship is written in one direction only.** Its inverse is derived by the index and shown by views, and fields that only hold an inverse aren't written. Writing a link never touches the file at the other end.
 - **Links carry no properties.** A link that needs properties should be an artefact.
 - **Whether a link field resets on a copy** is declared with `reset-on-copy`. A copy drops every link field anyway, and reports them.
@@ -389,7 +389,7 @@ stakeholders-pending:
 - Head of Procurement
 ```
 
-- **Only a link field with exactly one target kind** may allow placeholders, so the placeholder's kind is known. The exception is a field whose targets are only the solution model's, `element`, `deployment` or both: its placeholder is a part the model doesn't have yet, whose kind of node isn't known until it's modelled.
+- **Only a link field with exactly one target kind** may allow placeholders, so the placeholder's kind is known. The exception is a field whose targets are only the solution model's, `element`, `deployment`, `workflow` or any of them: its placeholder is a part the model doesn't have yet, whose kind of node isn't known until it's modelled.
 - **Placeholders go in a companion field, `<field>-pending`**, as a list of plain text. The link field itself holds only references, so a malformed reference is still caught. A `-pending` field on a link field that doesn't allow placeholders is an error (`placeholder-not-allowed`).
 - **A graph shows each placeholder as an unresolved node** of the target kind, labelled with its text, or with no kind for the model's ([graph.md](graph.md#other-nodes)).
 - **Resolving:** when an artefact of the target kind exists whose title field matches a placeholder's text, or for the model a node of a target `node` whose `title` matches it, the owner's check script reports it (`resolvable-placeholder`). With `--fix`, it moves the entry out of `-pending` and into the link field, as a reference.

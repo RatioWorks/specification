@@ -10,12 +10,12 @@ uid: 8eb61581-be3c-46f3-8360-c2a1697914c6
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: requirement
 created: '2026-12-02'
-updated: '2026-12-18'
+updated: '2026-12-22'
 updated-by:
   plugin: needs
-  definition: requirement@2
+  definition: requirement@3
   architect: Jane Citizen
-  session: 2026-12-18-1000
+  session: 2026-12-22-1000
 title: Restrict close data to the finance team
 type: security
 status: verified
@@ -66,3 +66,4 @@ _None._
 | 2026-12-03 | Status: draft → approved | Sam Lee |
 | 2026-12-04 | Status: approved → verified | Sam Lee |
 | 2026-12-18 | Migrated: requirement@1 → requirement@2 | Jane Citizen |
+| 2026-12-22 | Migrated: requirement@2 → requirement@3 | Jane Citizen |

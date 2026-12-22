@@ -1,0 +1,95 @@
+// The finance close platform's solution model, in LikeC4 (a data file that
+// Eero owns). Every element an artefact links to carries metadata { uid },
+// written once and never changed. Lifecycle tags: #proposed, #current,
+// #retiring, #retired; #option marks an option not yet chosen.
+
+specification {
+  element actor
+  element system
+  element external
+  element container
+  deploymentNode environment
+  deploymentNode storage
+  tag proposed
+  tag current
+  tag retiring
+  tag retired
+  tag option
+}
+
+model {
+  controller = actor 'Financial controller' {
+    #current
+    description 'Runs the monthly close'
+    metadata {
+      uid '1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf'
+    }
+  }
+
+  treasury = external 'Treasury bank feed service' {
+    #current
+    description 'Sends a daily feed of each bank account (acd/DEP-0001)'
+    metadata {
+      uid '1e7c9ca4-ed7b-4a34-9012-bfbe36a6c835'
+    }
+  }
+
+  ledger = external 'General ledger' {
+    #current
+    description 'The finance system of record'
+  }
+
+  close = system 'Close platform' {
+    #current
+    description 'Runs the steps of the monthly close'
+    metadata {
+      uid 'fa64ca8e-546c-4e79-bcdc-59e1afc35c5a'
+    }
+
+    reconciler = container 'Reconciliation engine' {
+      #proposed
+      description 'Matches each bank account against the general ledger'
+      metadata {
+        uid '4af7385a-8fed-4d58-a211-ba53d47aaf73'
+      }
+    }
+
+    evidence = container 'Evidence store' {
+      #proposed
+      description 'Keeps the evidence of each close for the auditors'
+      metadata {
+        uid '7f38ddba-9dc5-4e28-a652-18327a4095af'
+      }
+    }
+  }
+
+  controller -> close 'runs the close in'
+  treasury -> close.reconciler 'sends bank feeds to'
+  close.reconciler -> ledger 'reads balances from'
+  close.reconciler -> close.evidence 'files evidence in'
+}
+
+deployment {
+  prod = environment 'Production' {
+    #proposed
+    metadata {
+      uid '9c92e162-cc96-4c10-b878-dfee3a5d5370'
+    }
+
+    evidence = storage 'Evidence storage' {
+      #proposed
+      description 'Seven years of close evidence'
+      metadata {
+        uid '7f68d2f2-7c86-4be3-a3ed-009ce18a0371'
+      }
+      instanceOf close.evidence
+    }
+  }
+}
+
+views {
+  view context {
+    title 'Finance close in context'
+    include controller, treasury, ledger, close
+  }
+}

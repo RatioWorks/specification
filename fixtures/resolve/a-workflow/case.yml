@@ -1,0 +1,10 @@
+operation: resolve
+description: "The workflow itself is a node, named by its BPMN file's definitions id."
+input:
+  reference: workflow/daily-reconciliation
+  model:
+  - model.json
+  - workflows.json
+expect:
+  value: workflow:daily-reconciliation
+  issues: []

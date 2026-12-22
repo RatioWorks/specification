@@ -21,7 +21,7 @@ AGREED_NAMES = {
 }
 RETIRED_NAMES = {"context-scope", "building-block-view", "runtime-view", "deployment-view"}
 # Names that model references use in place of a kind (identity.md, "Model references").
-RESERVED_KINDS = {"element", "deployment"}
+RESERVED_KINDS = {"element", "deployment", "workflow"}
 
 
 def all_kinds(register):
@@ -65,14 +65,24 @@ class RegisterTest(unittest.TestCase):
         for _, _, kname, _ in all_kinds(self.register):
             self.assertNotIn(kname, RESERVED_KINDS)
 
-    def test_one_directory_holds_the_model(self):
-        """solution-model.md: a project has one model, in the directory whose entry has `model`."""
+    def test_each_binding_names_one_directory(self):
+        """solution-model.md: the model is read from every directory whose entry has `model`, and each
+        binding names one directory (D47): the C4 model in solution-model/, the workflows in workflows/."""
         holding = {n: d for n, d in self.register["directories"].items() if "model" in d}
-        self.assertEqual(list(holding), ["solution-model"])
-        directory = holding["solution-model"]
-        self.assertEqual(directory["owner"], "eero")
-        self.assertEqual(set(directory["model"]), {"root", "binding"})
-        self.assertRegex(directory["model"]["binding"], NAME_RE)
+        self.assertEqual({n: (d["owner"], d["model"]["binding"]) for n, d in holding.items()},
+                         {"solution-model": ("eero", "likec4"), "workflows": ("robinson", "bpmn")})
+        for directory in holding.values():
+            self.assertEqual(set(directory["model"]), {"root", "binding"})
+            self.assertRegex(directory["model"]["binding"], NAME_RE)
+        bindings = [d["model"]["binding"] for d in holding.values()]
+        self.assertEqual(len(bindings), len(set(bindings)))
+
+    def test_workflows_hold_only_data_files(self):
+        """repository.md, data files: a directory whose owner owns no kind there may hold its data files."""
+        workflows = self.register["directories"]["workflows"]
+        self.assertEqual(workflows["kinds"], {})
+        self.assertEqual(workflows["data-files"], ["**/*.bpmn"])
+        self.assertIn("robinson", self.register["plugins"])
 
     def test_keys_are_kebab_case(self):
         """D11, D24: every key the spec defines is kebab-case. ID codes are values used as keys."""

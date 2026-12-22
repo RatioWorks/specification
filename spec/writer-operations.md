@@ -48,7 +48,7 @@ Moves an artefact's lifecycle field to another status. It's the only operation t
 
 Add a reference to a link field, or take one away. A placeholder is added to, or taken from, the field's `-pending` list.
 
-- **Checks:** it's a link field, the reference is qualified, and the target's kind is allowed: for a model reference, that the field names its node, `element` or `deployment` ([solution-model.md](solution-model.md#links-to-the-model)). A missing target is a warning (`broken-reference`), not a refusal. A writer that can't read the project's model, because it doesn't implement its binding, links a model reference without looking it up, and says so. A loop in an `acyclic` relationship is refused (`cycle`). A placeholder is accepted only where the field allows them.
+- **Checks:** it's a link field, the reference is qualified, and the target's kind is allowed: for a model reference, that the field names its node, `element`, `deployment` or `workflow` ([solution-model.md](solution-model.md#links-to-the-model)). A missing target is a warning (`broken-reference`), not a refusal. A writer that can't read the binding a model reference's node comes from, because it doesn't implement it, links the reference without looking it up, and says so. A loop in an `acyclic` relationship is refused (`cycle`). A placeholder is accepted only where the field allows them.
 - **Writes:** the reference, or the `-pending` entry. `link` may resolve a placeholder: given a reference and the placeholder's text, it takes the text out of `-pending` and adds the reference. An emptied list's key is removed. `updated` and `updated-by`, and a change-log row. **The target's file is never touched.**
 
 ### `migrate`

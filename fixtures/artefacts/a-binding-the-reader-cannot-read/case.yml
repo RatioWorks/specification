@@ -1,0 +1,21 @@
+operation: check
+description: "The reader doesn't implement the bpmn binding the project declares. The link to a step is left unchecked, with no issue; the link to an element it can read is still checked, and is broken."
+definitions:
+- requirement@1
+- goal@1
+- stakeholder@1
+- quality-goal@1
+- acd@1
+- adr@1
+- requirement@2
+- requirement@3
+input:
+  file: requirements/functional/FR-0002-rerun-a-failed-reconciliation-alone.md
+  model: model.json
+  unreadable-bindings:
+  - bpmn
+expect:
+  result: ok
+  issues:
+  - code: broken-reference
+    level: warning

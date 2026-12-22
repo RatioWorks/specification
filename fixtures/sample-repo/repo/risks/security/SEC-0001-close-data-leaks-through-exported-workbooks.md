@@ -10,12 +10,12 @@ uid: 1716206e-f20b-43fd-be11-52079bcd63e5
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: risk
 created: '2026-12-04'
-updated: '2026-12-18'
+updated: '2026-12-22'
 updated-by:
   plugin: whiskey-tango
-  definition: risk@2
+  definition: risk@3
   architect: Jane Citizen
-  session: 2026-12-18-1000
+  session: 2026-12-22-1000
 schemes:
   risk: generic-5x5@1
 title: Close data leaks through exported workbooks
@@ -70,3 +70,4 @@ _None._
 | 2026-12-04 | Created | Jane Citizen |
 | 2026-12-04 | Status: open → mitigated | Sam Lee |
 | 2026-12-18 | Migrated: risk@1 → risk@2 | Jane Citizen |
+| 2026-12-22 | Migrated: risk@2 → risk@3 | Jane Citizen |

@@ -18,7 +18,21 @@ ISSUES = load_yaml(os.path.join(REPO_ROOT, "issues.yml"))["issues"]
 REPO_OPERATIONS = {"create", "update", "transition", "link", "unlink", "migrate", "copy", "attach", "detach",
                    "check", "allocate-id", "resolve", "graph"}
 # Input keys that name a file, relative to the case's directory.
-FILE_INPUTS = ("definition", "scheme", "project-file", "request", "source", "model")
+FILE_INPUTS = ("definition", "scheme", "project-file", "request", "source")
+
+
+def model_files(case):
+    """conformance.md: input.model is one model-node document, or a list of them, one for each binding."""
+    given = case.get("input", {}).get("model", [])
+    return [given] if isinstance(given, str) else given
+
+
+def load_models(folder, case):
+    models = []
+    for rel in model_files(case):
+        with open(os.path.join(folder, rel), encoding="utf-8") as f:
+            models.append(json.load(f))
+    return models
 
 
 def all_cases():
@@ -111,6 +125,8 @@ class EveryCaseTest(unittest.TestCase):
                 for key in FILE_INPUTS:
                     if key in given:
                         self.assertTrue(os.path.isfile(os.path.join(folder, given[key])), key)
+                for rel in model_files(case):
+                    self.assertTrue(os.path.isfile(os.path.join(folder, rel)), f"model: {rel}")
                 if case["operation"] in REPO_OPERATIONS or "repo" in given:
                     repo = os.path.join(folder, given.get("repo", "repo"))
                     self.assertTrue(os.path.isdir(repo), "the repository")
@@ -134,23 +150,35 @@ class EveryCaseTest(unittest.TestCase):
             if "model" not in case.get("input", {}):
                 continue
             found += 1
+            models = load_models(folder, case)
             with self.subTest(name):
-                with open(os.path.join(folder, case["input"]["model"]), encoding="utf-8") as f:
-                    model = json.load(f)
-                self.assertEqual([e.message for e in model_schema.iter_errors(model)], [])
-                nodes = model["nodes"]
-                self.assertEqual(nodes, sorted(nodes, key=lambda n: (n["node"], n["fqn"])), "sorted by node, then fqn")
-                self.assertEqual(len({(n["node"], n["fqn"]) for n in nodes}), len(nodes), "an fqn twice")
-                uids = [n["uid"] for n in nodes if "uid" in n]
-                self.assertEqual(len(set(uids)), len(uids), "a uid twice")
-                for n in nodes:
-                    if "parent" in n:
-                        self.assertIn((n["node"], n["parent"]), {(m["node"], m["fqn"]) for m in nodes}, n["fqn"])
-                        self.assertTrue(n["fqn"].startswith(n["parent"] + "."), n["fqn"])
-                    if "tags" in n:
-                        self.assertEqual(n["tags"], sorted(n["tags"]))
-                ids = [v["id"] for v in model["views"]]
-                self.assertEqual(ids, sorted(set(ids)), "views sorted by id, each once")
+                bindings = [m["binding"] for m in models]
+                self.assertEqual(len(set(bindings)), len(bindings), "one document for each binding")
+                self.assertFalse(set(bindings) & set(case["input"].get("unreadable-bindings", [])),
+                                 "a binding given and unreadable")
+                # Combined, every node's fqn stays unique within its node, and every view id unique, unless
+                # the case is about duplicate-view-id (solution-model.md, combining the bindings).
+                combined = [n for m in models for n in m["nodes"]]
+                self.assertEqual(len({(n["node"], n["fqn"]) for n in combined}), len(combined), "an fqn twice")
+                view_ids = [v["id"] for m in models for v in m["views"]]
+                duplicate = any(i["code"] == "duplicate-view-id" for i in case["expect"]["issues"])
+                self.assertEqual(len(set(view_ids)) < len(view_ids), duplicate, "a view id twice")
+            for model in models:
+                with self.subTest(name, binding=model["binding"]):
+                    self.assertEqual([e.message for e in model_schema.iter_errors(model)], [])
+                    nodes = model["nodes"]
+                    self.assertEqual(nodes, sorted(nodes, key=lambda n: (n["node"], n["fqn"])), "sorted by node, then fqn")
+                    self.assertEqual(len({(n["node"], n["fqn"]) for n in nodes}), len(nodes), "an fqn twice")
+                    uids = [n["uid"] for n in nodes if "uid" in n]
+                    self.assertEqual(len(set(uids)), len(uids), "a uid twice")
+                    for n in nodes:
+                        if "parent" in n:
+                            self.assertIn((n["node"], n["parent"]), {(m["node"], m["fqn"]) for m in nodes}, n["fqn"])
+                            self.assertTrue(n["fqn"].startswith(n["parent"] + "."), n["fqn"])
+                        if "tags" in n:
+                            self.assertEqual(n["tags"], sorted(n["tags"]))
+                    ids = [v["id"] for v in model["views"]]
+                    self.assertEqual(ids, sorted(set(ids)), "views sorted by id, each once")
         self.assertGreater(found, 0, "no case gives a model")
 
     def test_each_model_s_sources_name_what_its_nodes_hold(self):
@@ -158,18 +186,16 @@ class EveryCaseTest(unittest.TestCase):
         that each uid, title and view id is in the sources is checked; Eero's binding checks the rest."""
         found = 0
         for name, folder, case in all_cases():
-            model_file = case.get("input", {}).get("model")
+            model = next((m for m in load_models(folder, case) if m["binding"] == "likec4"), None)
             root = os.path.join(folder, "repo", "solution-model")
             sources = [os.path.join(at, f) for at, _dirs, files in os.walk(root) for f in files if f.endswith(".c4")]
-            if not model_file or not sources:
+            if not model or not sources:
                 continue
             found += 1
             text = ""
             for path in sources:
                 with open(path, encoding="utf-8") as f:
                     text += f.read()
-            with open(os.path.join(folder, model_file), encoding="utf-8") as f:
-                model = json.load(f)
             with self.subTest(name):
                 for node in model["nodes"]:
                     self.assertIn(f"'{node['title']}'", text)
@@ -180,6 +206,42 @@ class EveryCaseTest(unittest.TestCase):
                 for view in model["views"]:
                     self.assertIn(f"title '{view['title']}'", text)
         self.assertGreater(found, 0, "no case holds its model's sources")
+
+    def test_each_workflow_s_sources_name_what_its_nodes_hold(self):
+        """conformance.md: a case's BPMN files and its workflow nodes agree. No binding runs here, so only
+        that each workflow's definitions id, each step's id and name, and each step's lanes are in the files
+        is checked; Robinson's binding checks the rest (solution-model.md, workflows)."""
+        found = 0
+        for name, folder, case in all_cases():
+            model = next((m for m in load_models(folder, case) if m["binding"] == "bpmn"), None)
+            root = os.path.join(folder, "repo", "workflows")
+            sources = [os.path.join(at, f) for at, _dirs, files in os.walk(root) for f in files if f.endswith(".bpmn")]
+            if not model:
+                continue
+            found += 1
+            files = {}
+            for path in sources:
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                files[re.search(r'<bpmn:definitions\b[^>]*\bid="([^"]+)"', text).group(1)] = text
+            with self.subTest(name):
+                workflows = [n for n in model["nodes"] if "parent" not in n]
+                self.assertEqual(sorted(n["fqn"] for n in workflows), sorted(files), "one workflow for each file")
+                self.assertEqual(sorted(v["id"] for v in model["views"]), sorted(files), "a view for each workflow")
+                for node in model["nodes"]:
+                    self.assertEqual(node["node"], "workflow")
+                    if "parent" not in node:
+                        self.assertEqual(node["workflow-kind"], "process")
+                        continue
+                    text = files[node["parent"]]
+                    step = node["fqn"][len(node["parent"]) + 1:]
+                    self.assertNotIn(".", step, "a step's fqn is <workflow id>.<step id>")
+                    element = re.search(r'<bpmn:[A-Za-z]+\b[^>]*\bid="%s"[^>]*>' % re.escape(step), text)
+                    self.assertIsNotNone(element, node["fqn"])
+                    self.assertIn(f'name="{node["title"]}"', element.group(0), node["fqn"])
+                    for reference in node.get("elements", []):
+                        self.assertIn(f'ratio:element="{reference}"', text, node["fqn"])
+        self.assertGreater(found, 0, "no case holds its workflows' sources")
 
     def test_each_expected_output_parses(self):
         graph_schema = schema_validator("graph.schema.json")

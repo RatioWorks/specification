@@ -74,7 +74,7 @@ One entry per directory, keyed by the directory's name in the register ([registe
 | `path` | Where the directory is, relative to `base`. Defaults to the directory's name. An existing project maps old locations here, such as `path: adrs` |
 | `owner` | The plugin that owns the directory's kinds, or `null` when undecided or when the kinds have different owners |
 | `kinds` | Each kind the directory holds, mapped to its subdirectory: `.` for a directory that holds one kind, otherwise the kind's subdirectory |
-| `model` | For the directory that holds the solution model: `root`, the model's root folder relative to the directory, and `binding`, the binding that reads it ([solution-model.md](solution-model.md#where-the-model-is)). Defaults to the register's |
+| `model` | For a directory that holds part of the solution model: `root`, the model's root folder relative to the directory, and `binding`, the binding that reads it ([solution-model.md](solution-model.md#where-the-model-is)). Each binding names one directory: two entries with the same `binding` are `invalid-project-file`. Defaults to the register's |
 | `data-files` | Patterns of the data files the owner keeps in this directory ([repository.md](repository.md#data-files)), relative to it, such as `"*.facts.json"` or `"model/**/*.c4"`. Defaults to the register's |
 | `materialisations` | **Deprecated.** Readers ignore it: which files are artefacts no longer depends on reserved names ([repository.md](repository.md#which-files-are-artefacts)). It leaves the schema at the next major version |
 

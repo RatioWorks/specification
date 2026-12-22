@@ -1,0 +1,12 @@
+operation: resolve
+description: "No step has the FQN. As for an element, it's a warning: the step may still be on its way into the workflow."
+input:
+  reference: workflow/daily-reconciliation.Activity_Approve
+  model:
+  - model.json
+  - workflows.json
+expect:
+  value: null
+  issues:
+  - code: broken-reference
+    level: warning

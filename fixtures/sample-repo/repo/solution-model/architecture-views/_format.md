@@ -2,29 +2,32 @@
 derived: true
 kind: architecture-view
 owner: eero
-definition: architecture-view@2
+definition: architecture-view@3
 ---
 
 # Format: Architecture view
 
-An architecture view explains one diagram of the solution: what it shows, why it's drawn that way, and what a reader should notice. The diagram is a view in the project's solution model, or an image attached to the artefact; the model holds the picture and each element's own description, and the artefact holds the explanation. Eero writes architecture views, with arc42's headings for each type as guidance: context (arc42 §3), building block (§5), runtime (§6) and deployment (§7). A good one names the part of the model it's scoped to, says what the diagram leaves out, and cites the decisions, risks and requirements that shaped it. A view can be captured with only its title and type: leave out what isn't known yet, rather than guessing. A person confirms the author and the status, whatever a request suggests.
+An architecture view explains one diagram of the solution: what it shows, why it's drawn that way, and what a reader should notice. The diagram is a view in the project's solution model, a business workflow among them, or an image attached to the artefact; the model holds the picture and each element's own description, and the artefact holds the explanation. Eero writes architecture views, with arc42's headings for each type as guidance: context (arc42 §3), building block (§5), runtime (§6) and deployment (§7). Robinson writes the runtime views that present workflows. A good one names the part of the model it's scoped to, says what the diagram leaves out, and cites the decisions, risks and requirements that shaped it. A workflow's view is scoped to the nearest element that contains every lane's, and has no scope when none does. A view can be captured with only its title and type: leave out what isn't known yet, rather than guessing. A person confirms the author and the status, whatever a request suggests.
 
 ```yaml
 kind: architecture-view
-version: 2
+version: 3
 owner: eero
 label: Architecture view
 label-plural: Architecture views
 description: >-
   An architecture view explains one diagram of the solution: what it shows,
   why it's drawn that way, and what a reader should notice. The diagram is a
-  view in the project's solution model, or an image attached to the artefact;
-  the model holds the picture and each element's own description, and the
-  artefact holds the explanation. Eero writes architecture views, with arc42's
-  headings for each type as guidance: context (arc42 §3), building block (§5),
-  runtime (§6) and deployment (§7). A good one names the part of the model it's
-  scoped to, says what the diagram leaves out, and cites the decisions, risks
-  and requirements that shaped it. A view can be captured with only its title
+  view in the project's solution model, a business workflow among them, or an
+  image attached to the artefact; the model holds the picture and each
+  element's own description, and the artefact holds the explanation. Eero
+  writes architecture views, with arc42's headings for each type as guidance:
+  context (arc42 §3), building block (§5), runtime (§6) and deployment (§7).
+  Robinson writes the runtime views that present workflows. A good one names
+  the part of the model it's scoped to, says what the diagram leaves out, and
+  cites the decisions, risks and requirements that shaped it. A workflow's
+  view is scoped to the nearest element that contains every lane's, and has
+  no scope when none does. A view can be captured with only its title
   and type: leave out what isn't known yet, rather than guessing. A person
   confirms the author and the status, whatever a request suggests.
 
@@ -39,7 +42,7 @@ change-log: true
 
 required: [title, type, status, author]
 expected:
-  proposed: [overview, scope]
+  proposed: [overview]
   active: [diagrams, motivation]
 fields:
   title:
@@ -72,8 +75,9 @@ fields:
     title: Diagrams
     description: >-
       The diagram it explains, one for now. Each entry holds exactly one of
-      view, the id of a view in the project's solution model, or file, one of
-      the artefact's own attachments, such as an exported image.
+      view, the id of a view in the project's solution model, a workflow's
+      included, or file, one of the artefact's own attachments, such as an
+      exported image.
     maxItems: 1
     items:
       type: object
@@ -84,7 +88,7 @@ fields:
   scope:
     type: string
     title: Scope
-    description: The part of the solution model the diagram shows, as element/<fqn> or deployment/<fqn>.
+    description: The part of the solution model the diagram shows, as element/<fqn> or deployment/<fqn>. For a workflow, the nearest element that contains every element its lanes and pools stand for, or none when no element does.
   level:
     type: integer
     title: Level

@@ -2136,6 +2136,15 @@ A small binding read both prototypes: 46 nodes for Opportunity and 37 for Initia
 - `issues.yml`: the two codes.
 - Fixtures: a workflow in the sample repository, and cases for a resolved step, a broken step, a lane pointing outside the model, a shared view id, and a reader that can't read one binding.
 
+**Settled while implementing it** (RAT-500):
+- **Two directories with the same binding** are `invalid-project-file`, a rule the schema can't check.
+- **The workflow's own node** has `workflow-kind` `process` and no `elements`: only a step sits in lanes.
+- **`workflow-element-not-in-model`** is reported once per workflow and reference. The graph's issues gain `fqn` and `reference` for it.
+- **While two views share an id,** a `view` entry naming it presents each of them, so neither is `view-without-artefact`.
+- **Version numbers:** `requirement@3`, `risk@3`, `adr@3`, `acd@3`, `control@4` and `architecture-view@3`.
+- **A case gives one model document per binding,** as a list in `input.model`, and `input.unreadable-bindings` stands for a reader that doesn't implement a binding. A runner gives it none of their nodes.
+- **What a graph holds for a binding a reader can't read** stays with RAT-456, as for a whole model.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

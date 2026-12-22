@@ -12,8 +12,9 @@ import unittest
 from helpers import PROJECT_FILE, REPO_ROOT, evaluate, front_matter, load_json, load_yaml, schema_validator
 
 REPO = os.path.join(REPO_ROOT, "fixtures", "sample-repo", "repo")
-MODEL = os.path.join(REPO_ROOT, "fixtures", "sample-repo", "model.json")
-MODEL_NODES = {"element", "deployment"}
+# The model's nodes, one document for each binding (solution-model.md): the C4 model and the workflows.
+MODELS = [os.path.join(REPO_ROOT, "fixtures", "sample-repo", name) for name in ("model.json", "workflows.json")]
+MODEL_NODES = {"element", "deployment", "workflow"}
 KINDS = os.path.join(REPO_ROOT, "kinds")
 ENVELOPE = ["provenance", "id", "uid", "project-id", "derived-from", "kind", "created", "updated", "updated-by",
             "schemes"]
@@ -69,8 +70,9 @@ class Sample:
 
     def __init__(self):
         self.project = load_yaml(os.path.join(REPO, PROJECT_FILE))
-        self.model = load_json(MODEL)
-        self.model_nodes = {(n["node"], n["fqn"]): n for n in self.model["nodes"]}
+        self.models = [load_json(path) for path in MODELS]
+        self.model_nodes = {(n["node"], n["fqn"]): n for m in self.models for n in m["nodes"]}
+        self.views = [v for m in self.models for v in m["views"]]
         self.definitions = definitions()
         self.schemes = {f"{s['scheme']}@{s['version']}": s for s in load_yaml(os.path.join(REPO, ".schemes.yml"))["schemes"]}
         base = self.project.get("base", ".")
@@ -211,7 +213,11 @@ class ArtefactTest(unittest.TestCase):
             self.assertEqual(keys, [k for k in ENVELOPE if k in fm])
             self.assertEqual(list(fm)[:len(keys)], keys)
             self.assertRegex(fm["provenance"]["definition"], rf"^{re.escape(fm['kind'])}@[1-9][0-9]*$")
-            self.assertRegex(fm["provenance"]["plugin"], rf"^{re.escape(d['owner'])} v[0-9]")
+            if "writer" in fm["provenance"]:  # provenance.md: another writer gives the owner's name alone
+                self.assertEqual(fm["provenance"]["plugin"], d["owner"])
+                self.assertRegex(fm["provenance"]["writer"], r"^[a-z][a-z0-9-]* [0-9]")
+            else:
+                self.assertRegex(fm["provenance"]["plugin"], rf"^{re.escape(d['owner'])} v[0-9]")
             for key in ("created", "updated"):
                 if key in fm:
                     self.assertIsInstance(fm[key], str, "dates are quoted")
@@ -420,7 +426,9 @@ class CoverageTest(unittest.TestCase):
 
     def test_the_model(self):
         """solution-model.md: the sample's model nodes are valid, linked to, and each view presented once."""
-        self.assertEqual(list(schema_validator("model.schema.json").iter_errors(SAMPLE.model)), [])
+        for model in SAMPLE.models:
+            self.assertEqual(list(schema_validator("model.schema.json").iter_errors(model)), [])
+        self.assertEqual(sorted(m["binding"] for m in SAMPLE.models), ["bpmn", "likec4"])
         linked = {SAMPLE.resolve(r)["fqn"] for fm in SAMPLE.artefacts.values() for v in fm.values()
                   for r in ([v] if isinstance(v, str) else v if isinstance(v, list) else [])
                   if isinstance(r, str) and r.split("/")[0] in MODEL_NODES}
@@ -429,7 +437,27 @@ class CoverageTest(unittest.TestCase):
                             for r in fm.get("elements", [])), "a link to a deployment node")
         presented = [entry["view"] for fm in SAMPLE.artefacts.values() if fm["kind"] == "architecture-view"
                      for entry in fm.get("diagrams", []) if "view" in entry]
-        self.assertEqual(sorted(presented), sorted(v["id"] for v in SAMPLE.model["views"]))
+        self.assertEqual(sorted(presented), sorted(v["id"] for v in SAMPLE.views))
+
+    def test_the_workflow(self):
+        """solution-model.md, workflows: a step is linked to, its lanes point at elements the C4 model has, and
+        the view that presents it is a runtime view, written by Robinson in Eero's kind, with no scope, because
+        no one element contains every lane's."""
+        self.assertTrue(any(r.startswith("workflow/") for fm in SAMPLE.artefacts.values()
+                            for r in fm.get("elements", [])), "a link to a workflow step")
+        for node in SAMPLE.model_nodes.values():
+            for reference in node.get("elements", []):
+                self.assertIn(tuple(reference.split("/", 1)), SAMPLE.model_nodes, reference)
+        workflows = {v["id"] for v in SAMPLE.views if v["view-kind"] == "workflow"}
+        views = [fm for fm in SAMPLE.artefacts.values() if fm["kind"] == "architecture-view"
+                 and any(entry.get("view") in workflows for entry in fm.get("diagrams", []))]
+        self.assertTrue(views)
+        for fm in views:
+            self.assertEqual(fm["type"], "runtime")
+            self.assertEqual(fm["provenance"]["plugin"], "eero")
+            self.assertTrue(fm["provenance"]["writer"].startswith("robinson "))
+            self.assertNotIn("scope", fm)
+            self.assertNotIn("level", fm)
 
 
 if __name__ == "__main__":

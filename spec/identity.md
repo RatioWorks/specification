@@ -165,7 +165,7 @@ control/CTL-0031
 
 **Every stored reference is qualified**, as `<kind>/<id>`. A reference then resolves without reading any definition.
 
-- **`kind`** is a kind name from the register or the project file: lower-kebab-case, never a type. `element` and `deployment` in its place make a [model reference](#model-references). A requirement and a risk can both be `SEC-0001`. Only the kind tells them apart.
+- **`kind`** is a kind name from the register or the project file: lower-kebab-case, never a type. `element`, `deployment` and `workflow` in its place make a [model reference](#model-references). A requirement and a risk can both be `SEC-0001`. Only the kind tells them apart.
 - **`project-id`** is optional and left out by default, meaning "this project". Across projects, `<project-id>/<kind>/<id>` is the readable form, and `uid` stays the canonical identity. A graph shows such a reference as a node outside the project.
 - **The ID part** is letters, digits, `.`, `_` and `-`, starting with a letter or digit. It has no `/` and no whitespace.
 - **A bare ID** (`TECH-0001`) is an older form. It's reported (`bare-reference`), and the owner's check script qualifies it.
@@ -195,12 +195,16 @@ A link field may also point at the project's solution model ([solution-model.md]
 ```
 element/<fqn>          an element of the model
 deployment/<fqn>       a deployment node, not an instance
+workflow/<fqn>         a business workflow, or one of its steps
 
 element/close.reconciler
 deployment/prod.vm
+workflow/opportunity
+workflow/opportunity.Activity_Approve
 ```
 
-- **`element` and `deployment` are reserved.** No kind may take either name, because a model reference and `<kind>/<id>` share one form.
+- **`element`, `deployment` and `workflow` are reserved.** No kind may take any of them, because a model reference and `<kind>/<id>` share one form.
+- **A workflow is `workflow/<definitions id>`,** the id of its BPMN file's `definitions` element, and a step is `workflow/<workflow id>.<step id>` ([solution-model.md](solution-model.md#workflows)).
 - **The FQN is the ID part:** the node's fully qualified name in the model, which fits the pattern above.
 - **A model reference stays within its project.** It's never qualified with a project ID: one that is is `malformed-reference`.
-- **It resolves against the model's nodes,** never by reading the model's own syntax: to the node with that `node` and `fqn` ([solution-model.md](solution-model.md#model-references)). One that resolves to no node is `broken-reference`, as for an artefact, and one in a field that allows only kinds is `disallowed-target`.
+- **It resolves against the model's nodes,** never by reading the model's own syntax: to the node with that `node` and `fqn` ([solution-model.md](solution-model.md#model-references)). One that resolves to no node is `broken-reference`, as for an artefact, and one in a field that allows only kinds is `disallowed-target`. One to the nodes of a binding the reader can't read is left unchecked, with no issue ([solution-model.md](solution-model.md#where-the-model-is)).

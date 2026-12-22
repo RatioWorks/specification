@@ -1,20 +1,21 @@
 # The solution model
 
-A project's solution design is a **model**, kept as text in the repository: its elements (people, systems, containers, components), its deployment nodes, and the views drawn from them. Artefacts link to the model's elements, and a kind, `architecture-view`, holds the explanation that goes with each diagram. Eero owns the model and the kind (D45).
+A project's solution design is a **model**, kept as text in the repository: its elements (people, systems, containers, components), its deployment nodes, its business workflows and their steps, and the views drawn from them. Artefacts link to the model's elements and steps, and a kind, `architecture-view`, holds the explanation that goes with each diagram. Eero owns the C4 model and the kind (D45). Robinson owns the workflows (D47).
 
-**Elements aren't artefacts.** A file per element would bury the model, and the model already holds each element's description. An element is a node in the graph, and artefacts point at it by reference.
+**Elements aren't artefacts.** A file per element would bury the model, and the model already holds each element's description. An element is a node in the graph, and artefacts point at it by reference. So is a workflow, and each of its steps.
 
 ## Bindings and model nodes
 
 **The spec defines model nodes, not a modelling language.** A **binding** reads a model written in some language and turns it into **model nodes**, in the format below. Readers resolve references and run the checks on this page against the nodes, never against the model's own syntax, so an implementation needs no modelling language to conform.
 
-- **LikeC4 is the first binding,** and Eero implements it. Eero's documentation says which LikeC4 version it reads, how an element's `metadata { uid }` becomes its `uid`, and how the tags `#proposed`, `#current`, `#retiring`, `#retired` and `#option` become `lifecycle` and `option`.
-- **How a reader gets the nodes is up to it:** from Eero, through an MCP tool or the CLI, from a library that implements the binding, or from a cache. The fixtures supply them as a file beside the repository ([conformance.md](conformance.md#the-solution-model-in-a-case)).
-- **The binding checks its own syntax.** For LikeC4 that's exactly one lifecycle tag on an element, `#option` only with `#proposed`, and a uid on every element an artefact links to. Repairing a reference to an element that moved, by its uid's earlier FQNs, is the binding's job too (Eero's `element-moved`), not the spec's.
+- **LikeC4 is the binding for the C4 model,** and Eero implements it. Eero's documentation says which LikeC4 version it reads, how an element's `metadata { uid }` becomes its `uid`, and how the tags `#proposed`, `#current`, `#retiring`, `#retired` and `#option` become `lifecycle` and `option`.
+- **BPMN 2.0 is the binding for business workflows,** and Robinson implements it. LikeC4 dynamic views stay the notation for technical interactions. Both are runtime views, arc42 §6 ([workflows](#workflows)).
+- **How a reader gets the nodes is up to it:** from the binding's owner, through an MCP tool or the CLI, from a library that implements the binding, or from a cache. The fixtures supply them as files beside the repository ([conformance.md](conformance.md#the-solution-model-in-a-case)).
+- **The binding checks its own syntax.** For LikeC4 that's exactly one lifecycle tag on an element, `#option` only with `#proposed`, and a uid on every element an artefact links to. Repairing a reference to an element that moved, by its uid's earlier FQNs, is the binding's job too (Eero's `element-moved`), not the spec's. For BPMN it's Robinson's: the file is valid BPMN 2.0 and passes bpmnlint's recommended rules; its ids are usable (no `.`, which would read as another level, no leading `_`, which a name in a reference can't have, and ASCII letters, digits, `_` and `-` only, as an FQN requires); no two files' `definitions` share an id; and a file holds one process diagram.
 
 ### Where the model is
 
-The model lives in `solution-model/`, a shared directory that Eero owns ([register.md](../register.md#directories)). Its entry in the register, or in the project file, has a `model` key:
+The model is read from **every directory whose entry has a `model` key**, in the register or the project file, each with its own binding. In the register there are two ([register.md](../register.md#directories)): `solution-model/`, a shared directory that Eero owns, and `workflows/`, which Robinson owns.
 
 ```yaml
 solution-model:
@@ -25,21 +26,29 @@ solution-model:
   data-files: ["**/*.c4", "likec4.config.json", "uid-history.yml"]
   kinds:
     architecture-view: architecture-views
+workflows:
+  owner: robinson
+  model:
+    root: .
+    binding: bpmn
+  data-files: ["**/*.bpmn"]
 ```
 
 | Key | Meaning |
 | -- | -- |
 | `model.root` | The model's root folder, relative to the directory. `.` is the directory itself |
-| `model.binding` | The binding that reads the model into nodes, such as `likec4` |
+| `model.binding` | The binding that reads the model into nodes, such as `likec4` or `bpmn` |
 
-- **The model's sources are data files** ([repository.md](repository.md#data-files)): they sit beside `architecture-views/`, in any folders, and only Eero writes them. LikeC4 keeps its manual layouts in `.likec4/`, a dot-directory, which readers ignore.
-- **`uid-history.yml` is a data file too,** in the model's root folder: Eero's record of the references each uid in the model has had, oldest first. The binding repairs a link to an element that moved with it. Only Eero writes it, and it can't be regenerated, so it's committed with the model.
-- **A project has one model,** in the one directory whose entry has `model`.
-- **A project with no model** has no model nodes, so every model reference in it is broken. A project whose model a reader can't read, because it doesn't implement the binding, is different: the reader says so, and checks no model reference and runs none of the checks on this page, rather than reporting each one broken.
+- **The model's sources are data files** ([repository.md](repository.md#data-files)), and only their directory's owner, or a writer that keeps its published rules, writes them. In `solution-model/` they sit beside `architecture-views/`, in any folders. LikeC4 keeps its manual layouts in `.likec4/`, a dot-directory, which readers ignore.
+- **`uid-history.yml` is a data file too,** in the C4 model's root folder: Eero's record of the references each uid in the model has had, oldest first. The binding repairs a link to an element that moved with it. Only Eero writes it, and it can't be regenerated, so it's committed with the model.
+- **The project has one model,** read from several directories. Each binding gives its own model-node document, and a reader combines them ([combining the bindings](#combining-the-bindings)).
+- **A binding names one directory.** Two directories whose entries have the same `model.binding` are an error in the project file (`invalid-project-file`).
+- **A binding no directory declares** gives no nodes, so every reference to its nodes is broken. A project with no model at all has none, and every model reference in it is broken.
+- **A binding a reader can't read** is different, because the reader doesn't implement it. The reader says so, and resolves and checks only the references to the nodes it can read. References to that binding's nodes are left unchecked, not reported broken, and the checks on this page that need its nodes don't run. A reader that can read none of the project's bindings checks no model reference and runs none of the checks.
 
 ## The model-node format
 
-A JSON document, with its schema in `schemas/model.schema.json`:
+A JSON document, with its schema in `schemas/model.schema.json`. Each binding gives one:
 
 ```json
 {
@@ -77,22 +86,24 @@ A JSON document, with its schema in `schemas/model.schema.json`:
 | -- | -- |
 | `spec-version` | The version of the specification the document follows |
 | `binding` | The binding that produced it |
-| `nodes` | Every element and deployment node, sorted by `node`, then `fqn` |
+| `nodes` | Every node the binding read, sorted by `node`, then `fqn` |
 | `views` | Every view, sorted by `id` |
 
 **A node:**
 
 | Key | Meaning |
 | -- | -- |
-| `uid` | The node's own identity, a lower-case UUID in canonical form, written once and never changed. Absent when the model gives it none |
+| `uid` | The node's own identity, a lower-case UUID in canonical form, written once and never changed. Absent when the model gives it none, and always for a workflow node |
 | `fqn` | Its fully qualified name, the dotted path of its identifiers in the model (`close.reconciler`) |
-| `node` | `element` or `deployment`: an element of the model, or a deployment node. A deployment instance of an element isn't a node |
+| `node` | `element`, an element of the model; `deployment`, a deployment node; or `workflow`, a workflow or one of its steps. A deployment instance of an element isn't a node |
 | `parent` | The `fqn` of the node it sits in, of the same `node`. Absent at the top level |
-| `c4-kind` | The model's own kind for it, such as `actor`, `system`, `container`, `component` or `environment`, as the model names it |
+| `c4-kind` | For an element or a deployment node: the model's own kind for it, such as `actor`, `system`, `container`, `component` or `environment`, as the model names it. Required for them, and absent for a workflow node |
+| `workflow-kind` | For a workflow node: the binding's name for what it is, such as `process`, `task`, `user-task`, `sub-process`, `event` or `gateway`. Required for it, and absent for the others |
+| `elements` | For a workflow step: the C4 elements of the lanes and pools it sits in, outermost first, as model references (`element/<fqn>`). Absent when there are none |
 | `title` | Its title, for people |
 | `tags` | The model's other tags on it, sorted. Absent when it has none |
-| `lifecycle` | `proposed`, `current`, `retiring` or `retired`. Absent when the model gives none |
-| `option` | `true` if it belongs to an option not yet chosen, such as one an ADR weighs. Always present |
+| `lifecycle` | `proposed`, `current`, `retiring` or `retired`. Absent when the model gives none, and always for a workflow node |
+| `option` | `true` if it belongs to an option not yet chosen, such as one an ADR weighs. Always present, and always `false` for a workflow node |
 
 - **An FQN is unique within its `node`,** so `element/close` and `deployment/close` can both exist.
 - **An FQN is letters, digits, `_` and `-`, in names joined by `.`,** each name starting with a letter or digit, so it fits the ID part of a reference ([identity.md](identity.md#references)).
@@ -102,20 +113,98 @@ A JSON document, with its schema in `schemas/model.schema.json`:
 
 | Key | Meaning |
 | -- | -- |
-| `id` | The view's id in the model, unique among its views |
+| `id` | The view's id in the model, unique among all the model's views, whichever binding gives them |
 | `title` | Its title, for people |
-| `view-kind` | `element`, a static view of elements; `dynamic`, a sequence of steps; or `deployment`, a view of deployment nodes |
+| `view-kind` | `element`, a static view of elements; `dynamic`, a sequence of steps; `deployment`, a view of deployment nodes; or `workflow`, the diagram of a business workflow |
 
 Views aren't nodes of the graph. The checks below need them, and an architecture view names one in `diagrams`.
 
+### Combining the bindings
+
+A reader reads the document of each binding it can read, and combines them into one model:
+
+- **Nodes are combined as they are.** No two bindings give nodes of the same `node`, so an FQN stays unique within its `node`. The combined nodes are sorted by `node`, then `fqn`, as in one document.
+- **Views are combined too,** and their ids must stay unique. Two views with the same `id` from different bindings, such as a workflow and a LikeC4 view, are `duplicate-view-id`. Only a reader that combines the bindings can see it. Until it's fixed, a `view` entry naming that id presents each of them.
+- **A workflow step's `elements`** are resolved against the C4 model's nodes. One that resolves to no element is `workflow-element-not-in-model`, a warning. A reader that can't read the C4 model's binding doesn't check them.
+
+## Workflows
+
+A **business workflow** is a BPMN 2.0 file in `workflows/`, Robinson's directory. The BPMN files are its data files, and the directory has no kinds, as `principles-concepts/` has none yet. A workflow is a runtime view (arc42 §6), explained by an ordinary `RTV` [architecture view](#architecture-views) in `solution-model/architecture-views/`.
+
+```
+workflows/
+  opportunity.bpmn
+solution-model/
+  architecture-views/
+    RTV-0003-opportunity.md
+```
+
+**Robinson's BPMN binding** reads each file into nodes:
+
+- **The workflow itself is a node,** with the id of the file's `definitions` element as its `fqn`, and `workflow-kind` `process`. Renaming or moving the file changes nothing.
+- **A step is a node** with `fqn` `<workflow id>.<step id>`. BPMN ids are unique within a file, so sub-processes add no levels, and moving a step into a sub-process or another lane keeps its reference. Its `parent` is the workflow.
+- **Named activities, events and gateways are steps.** A business rule often belongs to a decision, such as "Linked to an Opportunity?". One with no name isn't a node, because a node needs a `title`.
+- **Pools, lanes and message flows aren't nodes.** They stand for things the C4 model already holds.
+- **No `uid`.** The BPMN id does that job, and the graph keys a workflow node by `workflow:<fqn>` ([graph.md](graph.md#model-nodes)). A writer must therefore keep every existing id when it changes or regenerates a workflow.
+- **No `lifecycle`, and `option` is always `false`,** for now ([deferred](#deferred)).
+- **A file holds one workflow and one diagram,** so a workflow is also a view: its `view-kind` is `workflow`, and its `id` is the workflow's.
+
+```json
+{
+  "spec-version": "2.2",
+  "binding": "bpmn",
+  "nodes": [
+    {
+      "fqn": "opportunity",
+      "node": "workflow",
+      "workflow-kind": "process",
+      "title": "Opportunity",
+      "option": false
+    },
+    {
+      "fqn": "opportunity.Activity_Approve",
+      "node": "workflow",
+      "parent": "opportunity",
+      "workflow-kind": "user-task",
+      "elements": ["element/dynamics", "element/delegate"],
+      "title": "Approve request",
+      "option": false
+    }
+  ],
+  "views": [
+    { "id": "opportunity", "title": "Opportunity", "view-kind": "workflow" }
+  ]
+}
+```
+
+### Lanes point at the C4 model
+
+A lane or pool names the C4 element it stands for in one attribute in Ratio's namespace, `ratio:element`, which Robinson's format names:
+
+```xml
+<bpmn:lane id="Lane_Pro" name="Procore" ratio:element="element/procore">
+```
+
+- **BPMN allows it.** A file may carry attributes from another namespace, and tools that don't know them ignore them.
+- **The outer lane is the system, an inner lane the performer.** "Approve request" carries `element/dynamics` and `element/delegate`. A lane with no attribute adds nothing.
+- **It's a property of the step, not an edge,** like `parent`: the step's `elements`. Which workflows involve a system is a query over the steps' `elements`.
+- **A BPMN file never names an artefact.** Artefacts hold the links to steps.
+
+### Writing a workflow
+
+**Robinson writes the workflows,** and a writer that keeps Robinson's published rules may write them too ([repository.md](repository.md#data-files)). The rules are Robinson's, published with its binding and tested by its fixtures: every existing id is kept, a new id is usable, each lane's `ratio:element` is kept, and the file passes the binding's checks before it's saved. This is how the Workbench edits workflows.
+
+**Robinson reads Eero's files and never writes them:** the C4 elements its lanes point at, and `uid-history.yml` to repair a lane whose element moved.
+
 ## Model references
 
-A link field points at a model node with a **model reference**, `element/<fqn>` or `deployment/<fqn>` ([identity.md](identity.md#model-references)). `element` and `deployment` are reserved, so no kind may take either name.
+A link field points at a model node with a **model reference**, `element/<fqn>`, `deployment/<fqn>` or `workflow/<fqn>` ([identity.md](identity.md#model-references)). `element`, `deployment` and `workflow` are reserved, so no kind may take any of them.
 
 - **It resolves** to the node with that `node` and `fqn`. One that resolves to no node is `broken-reference` (warning), as for an artefact.
+- **A workflow reference** names the workflow as `workflow/<definitions id>`, and a step as `workflow/<workflow id>.<step id>`: `workflow/opportunity.Activity_Approve`.
 - **It stays within its project.** One qualified with a project ID is `malformed-reference`.
-- **A field allows the model** by naming `element` or `deployment` in its `targets` ([definitions.md](definitions.md#link-fields)). `any` means any kind, and allows neither.
-- **In the graph,** each model node a reference resolves to is a node, keyed by its `uid`, or by `element:<fqn>` or `deployment:<fqn>` when it has none ([graph.md](graph.md#model-nodes)).
+- **A field allows the model** by naming `element`, `deployment` or `workflow` in its `targets` ([definitions.md](definitions.md#link-fields)). `any` means any kind, and allows none of them.
+- **In the graph,** each model node a reference resolves to is a node, keyed by its `uid`, or by `element:<fqn>`, `deployment:<fqn>` or `workflow:<fqn>` when it has none ([graph.md](graph.md#model-nodes)).
 
 ## Links to the model
 
@@ -123,26 +212,28 @@ Six kinds have an `elements` link field, each with its own relationship:
 
 | Kind | Relationship | Inverse | Targets |
 | -- | -- | -- | -- |
-| `requirement` | `allocated-to` | `allocated` | `element`, `deployment` |
-| `risk` | `materialises-in` | `exposed-to` | `element`, `deployment` |
-| `control` | `implemented-by` | `implements` | `element`, `deployment` |
-| `adr` | `affects` | `affected-by` | `element`, `deployment` |
-| `acd` | `concerns` | `concerned-by` | `element`, `deployment` |
+| `requirement` | `allocated-to` | `allocated` | `element`, `deployment`, `workflow` |
+| `risk` | `materialises-in` | `exposed-to` | `element`, `deployment`, `workflow` |
+| `control` | `implemented-by` | `implements` | `element`, `deployment`, `workflow` |
+| `adr` | `affects` | `affected-by` | `element`, `deployment`, `workflow` |
+| `acd` | `concerns` | `concerned-by` | `element`, `deployment`, `workflow` |
 | `stakeholder` | `represented-by` | `represents` | `element` |
 
 ```yaml
 elements:
 - element/close.reconciler
 - deployment/prod.vm
+- workflow/opportunity.Activity_Approve
 elements-pending:
 - Evidence archive
 ```
 
+- **The relationships read correctly for a step:** a requirement is `allocated-to` it, a risk `materialises-in` it, a control is `implemented-by` it, an ADR `affects` it, and an ACD `concerns` it. One field keeps the five kinds simple, though a step isn't strictly an element. `stakeholder` doesn't link to steps: a stakeholder is represented by an actor.
 - **Placeholders are allowed** (`elements-pending`), for a part the model doesn't have yet. Its placeholder node in the graph has no kind ([graph.md](graph.md#other-nodes)). When a model node's `title` matches a placeholder's text, the owner's check script reports it (`resolvable-placeholder`), as for an artefact.
 - **The field isn't expected,** for now: an artefact without it raises nothing. Rules for which artefacts should be linked to the model are deferred.
-- **Adding it migrated nothing.** It's a new optional field, so each kind's next version only loosens ([versions.md](versions.md#a-version-that-only-loosens)).
-- **A link to a retired node** is a warning (`link-to-retired-element`): the field points at a node whose `lifecycle` is `retired`. The link is still read, and still an edge.
-- **Rolling links up to parent elements is for views,** not the graph: a link to `close.reconciler` is an edge to that node alone.
+- **Adding it, and adding `workflow` to its targets, migrated nothing.** Each only loosens, so each kind's next version only loosens ([versions.md](versions.md#a-version-that-only-loosens)): version 2 of each kind added the field, and version 3 of `requirement`, `risk`, `adr` and `acd`, and version 4 of `control`, add `workflow`.
+- **A link to a retired node** is a warning (`link-to-retired-element`): the field points at a node whose `lifecycle` is `retired`. The link is still read, and still an edge. It can't fire for a step, which has no `lifecycle`.
+- **Rolling links up to parent elements is for views,** not the graph: a link to `close.reconciler` is an edge to that node alone, and a link to a step an edge to the step alone.
 
 ## Architecture views
 
@@ -152,7 +243,7 @@ elements-pending:
 | -- | -- | -- |
 | `CTX` | `context` | any |
 | `BBV` | `building-block` | any |
-| `RTV` | `runtime` | `dynamic` |
+| `RTV` | `runtime` | `dynamic` or `workflow` |
 | `DPV` | `deployment` | `deployment` |
 
 ```yaml
@@ -170,24 +261,40 @@ related:
 - **`scope`** is a model reference to the part of the model the diagram shows (`scoped-to`, inverse `scope-of`).
 - **`level`** is how deep the scope sits in the model, the top level being 1. It's `owner-only`: Eero sets it from the scope.
 - **`source`** says where the view came from, as for other kinds. A view written for a request cites the request's `raised-for` records there ([requests.md](requests.md)), so a writer can create it and complete the request in one step. It's optional, and new in version 2 of the definition.
-- **The body has two sections,** `Overview` and `Motivation`. The headings arc42 suggests for each type (Business context, Interfaces, Scenario, Notable aspects and so on) are guidance in Eero's skills, written as text or as headings inside the two sections.
+- **The body has two sections,** `Overview` and `Motivation`. The headings arc42 suggests for each type (Business context, Interfaces, Scenario, Notable aspects and so on) are guidance in the owner's skills, written as text or as headings inside the two sections.
 - **The model view holds the diagram, the artefact the explanation,** and each element's responsibility stays in its own description. Navigation between views stays in the model.
+
+### Views of workflows
+
+**Eero owns every architecture view,** whichever diagram it presents. Robinson writes the views that present workflows, as a writer that isn't the kind's owner, which provenance records (`writer`, [provenance.md](provenance.md)). It leaves `level`, which is `owner-only`, to Eero.
+
+**A workflow view's `scope` is derived, not chosen:** the nearest element that contains every element the workflow's lanes and pools point at. When there's none, as for a workflow that crosses two systems, the view has no scope: choosing where the workflow starts would put a false claim in the graph.
+
+- **`scope` isn't expected,** from version 3 of the definition. A definition can't expect a field of some views and not others, so Eero's check script asks for a scope on views of the C4 model instead. It only loosens, so no view is migrated.
+- **Robinson keeps the scope right.** It sets it when it writes the view, and its check script reports a scope that no longer matches the lanes, fixing it with `--fix`. A writer that changes a workflow's lanes updates its view's scope too. `level` follows when Eero next runs.
 
 ### Checks
 
 | Code | Level | When | Reported |
 | -- | -- | -- | -- |
 | `view-not-in-model` | warning | A `view` entry names a view the model doesn't have | On the artefact |
-| `view-kind-mismatch` | info | An `RTV` presents a view whose `view-kind` isn't `dynamic`, or a `DPV` one that isn't `deployment` | On the artefact |
+| `view-kind-mismatch` | info | An `RTV` presents a view whose `view-kind` is neither `dynamic` nor `workflow`, or a `DPV` one that isn't `deployment` | On the artefact |
 | `view-presented-twice` | warning | Two or more architecture views present the same model view, so two explanations of one picture may contradict each other | In the graph's issues, with the `paths` of the artefacts and the `view` |
 | `view-without-artefact` | info | A model view no architecture view presents: a working view, which is allowed | In the graph's issues, with the `view` |
+| `duplicate-view-id` | error | Two views in the combined model have the same `id`, such as a workflow and a LikeC4 view ([combining the bindings](#combining-the-bindings)) | In the graph's issues, with the `view` |
+| `workflow-element-not-in-model` | warning | A lane or pool points at an element the C4 model doesn't have, so a step's `elements` names it | In the graph's issues, with the workflow's `fqn` and the `reference` |
 | `link-to-retired-element` | warning | A link field points at a node whose `lifecycle` is `retired` | On the artefact |
 
 - **The kind of view is a convention,** so a mismatch is only info: an exported sequence diagram, or a static view of a runtime, is a legitimate choice. A `file` entry is never checked against the type.
 - **A superseded architecture view doesn't count** for `view-presented-twice` or `view-without-artefact`: one whose status is in the `retired` category presents nothing, so its replacement can present the same view. Its own entries are still checked.
+- **`workflow-element-not-in-model` is reported once per workflow and reference,** however many of its steps carry the reference.
 
 ## Deferred
 
 - **Mermaid.** A Mermaid diagram isn't tied to the model, so links and findings can't be shown on it, and it can drift from the model. A Mermaid block in the body is ordinary prose, which the spec ignores. Adding a `mermaid` entry to `diagrams` later only loosens.
 - **Coverage rules,** such as which types of requirement should be allocated to an element. Many requirements are unallocated only because the model has gaps.
 - **IcePanel,** as a second binding or a source of the model.
+- **Lifecycle for workflows,** such as current and target versions of one workflow, or one an ADR weighs as an option.
+- **Navigation between workflows,** through BPMN's call activities.
+- **Executable workflows,** such as CNCF Serverless Workflow. Where a system runs one, its definition is the source of truth and could be a further binding with the same `workflow/` references.
+- **Data models,** such as LinkML: a cross-cutting concept (arc42 §8), whose classes and slots artefacts might link to through another binding. It should reuse this page's rules for combining bindings.
