@@ -1,0 +1,10 @@
+operation: resolve
+description: "The project declares the bpmn binding, but the reader doesn't implement it. A reference to a step is left unchecked: it resolves to nothing, and isn't reported broken."
+input:
+  reference: workflow/daily-reconciliation.Activity_Match
+  model: model.json
+  unreadable-bindings:
+  - bpmn
+expect:
+  value: null
+  issues: []

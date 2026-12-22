@@ -1,8 +1,10 @@
 operation: graph
-description: The sample project's graph. It has no issues, because the sample has no errors. Its solution model's nodes are in model.json.
+description: The sample project's graph. It has no issues, because the sample has no errors. Its solution model's nodes are in model.json, from the LikeC4 binding, and workflows.json, from the BPMN binding.
 input:
   repo: repo
-  model: model.json
+  model:
+  - model.json
+  - workflows.json
 expect:
   graph: expected.json
   issues: []

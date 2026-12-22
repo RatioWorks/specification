@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A business workflow, in BPMN 2.0 (a data file that Robinson owns). Each
+     lane and pool names the C4 element it stands for in ratio:element. Ids are
+     never changed once written: artefacts link to steps by them. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:ratio="https://ratioworks.systems/schemas/bpmn"
+                  id="daily-reconciliation"
+                  targetNamespace="https://ratioworks.systems/fixtures/sample-repo">
+  <bpmn:collaboration id="Collaboration_Close">
+    <bpmn:participant id="Participant_Close" name="Close platform" processRef="Process_Reconciliation" ratio:element="element/close" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Reconciliation" name="Daily bank reconciliation" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Close">
+      <bpmn:lane id="Lane_Engine" name="Reconciliation engine" ratio:element="element/close.reconciler">
+        <bpmn:flowNodeRef>StartEvent_FeedArrives</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_Match</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Unmatched</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Reconciled</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Controller" name="Financial controller" ratio:element="element/finance.controller">
+        <bpmn:flowNodeRef>Activity_Review</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_FeedArrives" name="Bank feed arrives">
+      <bpmn:outgoing>Flow_ToMatch</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Activity_Match" name="Match transactions to the ledger">
+      <bpmn:incoming>Flow_ToMatch</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToCheck</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Unmatched" name="Any unmatched items?">
+      <bpmn:incoming>Flow_ToCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_Review" name="Review unmatched items">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reviewed</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Merge">
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+      <bpmn:incoming>Flow_Reviewed</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToEnd</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_Reconciled" name="Account reconciled">
+      <bpmn:incoming>Flow_ToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_ToMatch" sourceRef="StartEvent_FeedArrives" targetRef="Activity_Match" />
+    <bpmn:sequenceFlow id="Flow_ToCheck" sourceRef="Activity_Match" targetRef="Gateway_Unmatched" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_Unmatched" targetRef="Activity_Review" />
+    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_Unmatched" targetRef="Gateway_Merge" />
+    <bpmn:sequenceFlow id="Flow_Reviewed" sourceRef="Activity_Review" targetRef="Gateway_Merge" />
+    <bpmn:sequenceFlow id="Flow_ToEnd" sourceRef="Gateway_Merge" targetRef="EndEvent_Reconciled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Reconciliation">
+    <bpmndi:BPMNPlane id="Plane_Reconciliation" bpmnElement="Collaboration_Close">
+      <bpmndi:BPMNShape id="Participant_Close_di" bpmnElement="Participant_Close" isHorizontal="true">
+        <dc:Bounds x="100" y="60" width="760" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Engine_di" bpmnElement="Lane_Engine" isHorizontal="true">
+        <dc:Bounds x="130" y="60" width="730" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Controller_di" bpmnElement="Lane_Controller" isHorizontal="true">
+        <dc:Bounds x="130" y="210" width="730" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_FeedArrives_di" bpmnElement="StartEvent_FeedArrives">
+        <dc:Bounds x="172" y="117" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Match_di" bpmnElement="Activity_Match">
+        <dc:Bounds x="260" y="95" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Unmatched_di" bpmnElement="Gateway_Unmatched" isMarkerVisible="true">
+        <dc:Bounds x="415" y="110" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Review_di" bpmnElement="Activity_Review">
+        <dc:Bounds x="520" y="245" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_di" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <dc:Bounds x="675" y="110" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Reconciled_di" bpmnElement="EndEvent_Reconciled">
+        <dc:Bounds x="782" y="117" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ToMatch_di" bpmnElement="Flow_ToMatch">
+        <di:waypoint x="208" y="135" />
+        <di:waypoint x="260" y="135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToCheck_di" bpmnElement="Flow_ToCheck">
+        <di:waypoint x="360" y="135" />
+        <di:waypoint x="415" y="135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
+        <di:waypoint x="440" y="160" />
+        <di:waypoint x="440" y="285" />
+        <di:waypoint x="520" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_No_di" bpmnElement="Flow_No">
+        <di:waypoint x="465" y="135" />
+        <di:waypoint x="675" y="135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reviewed_di" bpmnElement="Flow_Reviewed">
+        <di:waypoint x="620" y="285" />
+        <di:waypoint x="700" y="285" />
+        <di:waypoint x="700" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToEnd_di" bpmnElement="Flow_ToEnd">
+        <di:waypoint x="725" y="135" />
+        <di:waypoint x="782" y="135" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

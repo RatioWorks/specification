@@ -51,18 +51,34 @@ class ProjectFileFixturesTest(unittest.TestCase):
     def project_file(self, name):
         return load_yaml(fixture("project-files", name, PROJECT_FILE))
 
+    # Invalid for a rule a schema can't check: each binding names one directory (solution-model.md, D47).
+    BEYOND_THE_SCHEMA = {"two-directories-share-a-binding"}
+
     def test_the_schema_agrees_with_each_case(self):
         """A case expecting invalid-project-file fails the schema; a 2.x case expecting no error passes it."""
         seen = 0
         for name, case in cases("project-files"):
             doc = load_yaml(fixture("project-files", name, case["input"]["project-file"]))
             with self.subTest(name):
-                if "invalid-project-file" in codes(case):
+                if name in self.BEYOND_THE_SCHEMA:
+                    self.assertEqual(errors(PROJECT_SCHEMA, doc), [])
+                    self.assertIn("invalid-project-file", codes(case))
+                elif "invalid-project-file" in codes(case):
                     self.assertFalse(PROJECT_SCHEMA.is_valid(doc))
                     seen += 1
                 elif "older-project-file" not in codes(case):
                     self.assertEqual(errors(PROJECT_SCHEMA, doc), [])
         self.assertGreaterEqual(seen, 8)
+
+    def test_each_binding_names_one_directory(self):
+        """solution-model.md: two directories with the same model.binding are invalid-project-file."""
+        for name, case in cases("project-files"):
+            doc = load_yaml(fixture("project-files", name, case["input"]["project-file"]))
+            bindings = [d["model"]["binding"] for d in (doc.get("directories") or {}).values()
+                        if isinstance(d, dict) and "model" in d]
+            with self.subTest(name):
+                if len(bindings) != len(set(bindings)):
+                    self.assertIn("invalid-project-file", codes(case))
 
     def test_older_cases_are_1x_project_files(self):
         for name in ("older-without-version", "older-version-1-1"):

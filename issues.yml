@@ -124,6 +124,14 @@ issues:
     level: info
     page: solution-model.md
     summary: A model view that no architecture view presents. A working view is allowed.
+  duplicate-view-id:
+    level: error
+    page: solution-model.md
+    summary: Two views in the combined model have the same id, such as a workflow and a LikeC4 view. Only a reader that combines the bindings can see it.
+  workflow-element-not-in-model:
+    level: warning
+    page: solution-model.md
+    summary: A workflow's lane or pool points at an element the C4 model doesn't have.
 
   # An artefact against its definition (definitions.md)
 

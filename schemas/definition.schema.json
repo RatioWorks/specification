@@ -8,8 +8,8 @@
   "additionalProperties": false,
   "properties": {
     "kind": {
-      "description": "The kind's name. element and deployment are reserved for the solution model's nodes, which references name in the same form.",
-      "allOf": [{"$ref": "#/$defs/name"}, {"not": {"enum": ["element", "deployment"]}}]
+      "description": "The kind's name. element, deployment and workflow are reserved for the solution model's nodes, which references name in the same form.",
+      "allOf": [{"$ref": "#/$defs/name"}, {"not": {"enum": ["element", "deployment", "workflow"]}}]
     },
     "version": {"type": "integer", "minimum": 1},
     "owner": {"$ref": "#/$defs/name"},
@@ -245,13 +245,13 @@
       },
       "if": {"required": ["placeholders"], "properties": {"placeholders": {"const": true}}},
       "then": {
-        "description": "Only a link field with exactly one target kind, or whose targets are only the solution model's (element, deployment), may allow placeholders.",
+        "description": "Only a link field with exactly one target kind, or whose targets are only the solution model's (element, deployment, workflow), may allow placeholders.",
         "properties": {
           "targets": {
             "type": "array",
             "anyOf": [
               {"maxItems": 1},
-              {"items": {"enum": ["element", "deployment"]}}
+              {"items": {"enum": ["element", "deployment", "workflow"]}}
             ]
           }
         }

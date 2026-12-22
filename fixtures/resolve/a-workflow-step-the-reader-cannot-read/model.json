@@ -1,0 +1,87 @@
+{
+  "spec-version": "2.2",
+  "binding": "likec4",
+  "nodes": [
+    {
+      "uid": "9c92e162-cc96-4c10-b878-dfee3a5d5370",
+      "fqn": "prod",
+      "node": "deployment",
+      "c4-kind": "environment",
+      "title": "Production",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "uid": "7f68d2f2-7c86-4be3-a3ed-009ce18a0371",
+      "fqn": "prod.evidence",
+      "node": "deployment",
+      "parent": "prod",
+      "c4-kind": "storage",
+      "title": "Evidence storage",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "uid": "fa64ca8e-546c-4e79-bcdc-59e1afc35c5a",
+      "fqn": "close",
+      "node": "element",
+      "c4-kind": "system",
+      "title": "Close platform",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "uid": "7f38ddba-9dc5-4e28-a652-18327a4095af",
+      "fqn": "close.evidence",
+      "node": "element",
+      "parent": "close",
+      "c4-kind": "container",
+      "title": "Evidence store",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "uid": "4af7385a-8fed-4d58-a211-ba53d47aaf73",
+      "fqn": "close.reconciler",
+      "node": "element",
+      "parent": "close",
+      "c4-kind": "container",
+      "title": "Reconciliation engine",
+      "lifecycle": "proposed",
+      "option": false
+    },
+    {
+      "uid": "1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf",
+      "fqn": "controller",
+      "node": "element",
+      "c4-kind": "actor",
+      "title": "Financial controller",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "fqn": "ledger",
+      "node": "element",
+      "c4-kind": "external",
+      "title": "General ledger",
+      "lifecycle": "current",
+      "option": false
+    },
+    {
+      "uid": "1e7c9ca4-ed7b-4a34-9012-bfbe36a6c835",
+      "fqn": "treasury",
+      "node": "element",
+      "c4-kind": "external",
+      "title": "Treasury bank feed service",
+      "lifecycle": "current",
+      "option": false
+    }
+  ],
+  "views": [
+    {
+      "id": "context",
+      "title": "Finance close in context",
+      "view-kind": "element"
+    }
+  ]
+}

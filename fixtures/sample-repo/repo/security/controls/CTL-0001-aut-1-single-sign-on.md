@@ -13,7 +13,7 @@ created: '2026-12-03'
 updated: '2026-12-22'
 updated-by:
   plugin: cerberus
-  definition: control@3
+  definition: control@4
   architect: Jane Citizen
   session: 2026-12-22-1000
 title: AUT-1 Single sign-on
@@ -57,3 +57,4 @@ The provider's SSO configuration guide, and the identity team's federation recor
 | 2026-12-04 | Status: draft → confirmed | Jane Citizen |
 | 2026-12-18 | Migrated: control@1 → control@2 | Jane Citizen |
 | 2026-12-22 | Migrated: control@2 → control@3 | Jane Citizen |
+| 2026-12-22 | Migrated: control@3 → control@4 | Jane Citizen |

@@ -10,12 +10,12 @@ uid: c525651f-20f3-465b-bc2c-2fcd9c91a018
 project-id: b3a91c4e-6f2d-4e8a-9c57-0d1e4f7a2b68
 kind: adr
 created: '2026-12-04'
-updated: '2026-12-17'
+updated: '2026-12-22'
 updated-by:
   plugin: chesterton
-  definition: adr@2
+  definition: adr@3
   architect: Jane Citizen
-  session: 2026-12-17-1000
+  session: 2026-12-22-1000
 title: Keep close evidence for seven years
 status: proposed
 author: Jane Citizen
@@ -61,3 +61,4 @@ _None._
 | -- | -- | -- |
 | 2026-12-04 | Created | Jane Citizen |
 | 2026-12-17 | Updated: elements | Jane Citizen |
+| 2026-12-22 | Migrated: adr@2 → adr@3 | Jane Citizen |

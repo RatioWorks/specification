@@ -2,7 +2,7 @@
 derived: true
 kind: acd
 owner: needs
-definition: acd@2
+definition: acd@3
 ---
 
 # Format: Assumption, constraint or dependency
@@ -11,7 +11,7 @@ An ACD is an assumption (taken as true without proof), a constraint (a limit the
 
 ```yaml
 kind: acd
-version: 2
+version: 3
 owner: needs
 label: Assumption, constraint or dependency
 label-plural: Assumptions, constraints and dependencies
@@ -90,7 +90,7 @@ fields:
   elements:
     type: array
     title: Elements
-    description: The parts of the solution model it concerns, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    description: The parts of the solution model it concerns, elements, deployment nodes or workflow steps, as element/<fqn>, deployment/<fqn> or workflow/<fqn>. A part the model doesn't have yet goes in elements-pending.
     items: {type: string}
     uniqueItems: true
   tags:
@@ -149,7 +149,7 @@ links:
     targets: any
   elements:
     relationship: concerns
-    targets: [element, deployment]
+    targets: [element, deployment, workflow]
     placeholders: true
 
 lifecycle:

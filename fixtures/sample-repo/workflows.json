@@ -1,0 +1,80 @@
+{
+  "spec-version": "2.2",
+  "binding": "bpmn",
+  "nodes": [
+    {
+      "fqn": "daily-reconciliation",
+      "node": "workflow",
+      "workflow-kind": "process",
+      "title": "Daily bank reconciliation",
+      "option": false
+    },
+    {
+      "fqn": "daily-reconciliation.Activity_Match",
+      "node": "workflow",
+      "parent": "daily-reconciliation",
+      "workflow-kind": "service-task",
+      "elements": [
+        "element/close",
+        "element/close.reconciler"
+      ],
+      "title": "Match transactions to the ledger",
+      "option": false
+    },
+    {
+      "fqn": "daily-reconciliation.Activity_Review",
+      "node": "workflow",
+      "parent": "daily-reconciliation",
+      "workflow-kind": "user-task",
+      "elements": [
+        "element/close",
+        "element/controller"
+      ],
+      "title": "Review unmatched items",
+      "option": false
+    },
+    {
+      "fqn": "daily-reconciliation.EndEvent_Reconciled",
+      "node": "workflow",
+      "parent": "daily-reconciliation",
+      "workflow-kind": "event",
+      "elements": [
+        "element/close",
+        "element/close.reconciler"
+      ],
+      "title": "Account reconciled",
+      "option": false
+    },
+    {
+      "fqn": "daily-reconciliation.Gateway_Unmatched",
+      "node": "workflow",
+      "parent": "daily-reconciliation",
+      "workflow-kind": "gateway",
+      "elements": [
+        "element/close",
+        "element/close.reconciler"
+      ],
+      "title": "Any unmatched items?",
+      "option": false
+    },
+    {
+      "fqn": "daily-reconciliation.StartEvent_FeedArrives",
+      "node": "workflow",
+      "parent": "daily-reconciliation",
+      "workflow-kind": "event",
+      "elements": [
+        "element/close",
+        "element/close.reconciler"
+      ],
+      "title": "Bank feed arrives",
+      "option": false
+    }
+  ],
+  "views": [
+    {
+      "id": "daily-reconciliation",
+      "title": "Daily bank reconciliation",
+      "view-kind": "workflow"
+    }
+  ]
+}

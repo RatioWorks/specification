@@ -72,6 +72,14 @@ directories:
       root: .
       binding: likec4
     data-files: ["**/*.c4", "likec4.config.json", "uid-history.yml"]
+  workflows:
+    path: workflows
+    owner: robinson
+    kinds: {}
+    model:
+      root: .
+      binding: bpmn
+    data-files: ["**/*.bpmn"]
   principles-concepts:
     path: principles-concepts
     owner: sullivan

@@ -13,7 +13,7 @@ created: '2026-12-17'
 updated: '2026-12-22'
 updated-by:
   plugin: eero
-  definition: architecture-view@2
+  definition: architecture-view@3
   architect: Jane Citizen
   session: 2026-12-22-1000
 title: Finance close in context
@@ -46,3 +46,4 @@ The platform is a managed service (adr/ADR-0002), so the diagram shows it as one
 | -- | -- | -- |
 | 2026-12-17 | Created | Jane Citizen |
 | 2026-12-22 | Migrated: architecture-view@1 → architecture-view@2 | Jane Citizen |
+| 2026-12-22 | Migrated: architecture-view@2 → architecture-view@3 | Jane Citizen |

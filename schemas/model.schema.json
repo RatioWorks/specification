@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ratioworks.systems/schemas/specification/model-2.1.schema.json",
   "title": "A solution model's nodes, version 2.1",
-  "description": "The model-node format: what a binding gives a reader from a project's solution model, its elements, deployment nodes and views. See spec/solution-model.md. The order of nodes and views, and that each fqn and uid is unique, are rules a schema can't check.",
+  "description": "The model-node format: what a binding gives a reader from a project's solution model, its elements, deployment nodes, workflows and their steps, and views. Each binding gives one document, and a reader combines them. See spec/solution-model.md. The order of nodes and views, that each fqn and uid is unique, and that view ids stay unique across the bindings, are rules a schema can't check.",
   "type": "object",
   "required": ["spec-version", "binding", "nodes", "views"],
   "additionalProperties": false,
@@ -12,11 +12,11 @@
       "pattern": "^2\\.[0-9]+$"
     },
     "binding": {
-      "description": "The binding that produced the document, such as likec4.",
+      "description": "The binding that produced the document, such as likec4 or bpmn.",
       "$ref": "#/$defs/name"
     },
     "nodes": {
-      "description": "Every element and deployment node, sorted by node, then fqn.",
+      "description": "Every node the binding read, sorted by node, then fqn.",
       "type": "array",
       "items": {"$ref": "#/$defs/node"}
     },
@@ -45,20 +45,33 @@
     },
     "node": {
       "type": "object",
-      "required": ["fqn", "node", "c4-kind", "title", "option"],
+      "required": ["fqn", "node", "title", "option"],
       "additionalProperties": false,
       "properties": {
         "uid": {"$ref": "#/$defs/uuid"},
         "fqn": {"$ref": "#/$defs/fqn"},
-        "node": {"enum": ["element", "deployment"]},
+        "node": {"enum": ["element", "deployment", "workflow"]},
         "parent": {
           "description": "The fqn of the node it sits in, of the same node. Absent at the top level.",
           "$ref": "#/$defs/fqn"
         },
         "c4-kind": {
-          "description": "The model's own kind for the node, such as actor, system, container or environment.",
+          "description": "For an element or a deployment node: the model's own kind for it, such as actor, system, container or environment.",
           "type": "string",
           "minLength": 1
+        },
+        "workflow-kind": {
+          "description": "For a workflow node: the binding's name for what it is, such as process, task, user-task, sub-process, event or gateway.",
+          "$ref": "#/$defs/name"
+        },
+        "elements": {
+          "description": "For a workflow step: the C4 elements of the lanes and pools it sits in, outermost first, as model references. Absent when there are none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^element/[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9][A-Za-z0-9_-]*)*$"
+          }
         },
         "title": {"type": "string", "minLength": 1},
         "tags": {
@@ -73,7 +86,26 @@
       },
       "patternProperties": {
         "^x-[a-z][a-z0-9-]*$": true
-      }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"node": {"enum": ["element", "deployment"]}}},
+          "then": {
+            "description": "An element or a deployment node has a c4-kind, and no workflow-kind or elements.",
+            "required": ["c4-kind"],
+            "not": {"anyOf": [{"required": ["workflow-kind"]}, {"required": ["elements"]}]}
+          }
+        },
+        {
+          "if": {"properties": {"node": {"const": "workflow"}}},
+          "then": {
+            "description": "A workflow node has a workflow-kind, and no c4-kind, uid or lifecycle; its option is always false.",
+            "required": ["workflow-kind"],
+            "properties": {"option": {"const": false}},
+            "not": {"anyOf": [{"required": ["c4-kind"]}, {"required": ["uid"]}, {"required": ["lifecycle"]}]}
+          }
+        }
+      ]
     },
     "view": {
       "type": "object",
@@ -82,7 +114,7 @@
       "properties": {
         "id": {"type": "string", "minLength": 1},
         "title": {"type": "string", "minLength": 1},
-        "view-kind": {"enum": ["element", "dynamic", "deployment"]}
+        "view-kind": {"enum": ["element", "dynamic", "deployment", "workflow"]}
       },
       "patternProperties": {
         "^x-[a-z][a-z0-9-]*$": true

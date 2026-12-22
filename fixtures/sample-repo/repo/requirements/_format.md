@@ -2,7 +2,7 @@
 derived: true
 kind: requirement
 owner: needs
-definition: requirement@2
+definition: requirement@3
 ---
 
 # Format: Requirement
@@ -11,7 +11,7 @@ A requirement says what the solution must do, or how well, as one testable shall
 
 ```yaml
 kind: requirement
-version: 2
+version: 3
 owner: needs
 label: Requirement
 label-plural: Requirements
@@ -139,7 +139,7 @@ fields:
   elements:
     type: array
     title: Elements
-    description: The parts of the solution model it's allocated to, the elements or deployment nodes that are to meet it, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    description: The parts of the solution model it's allocated to, the elements, deployment nodes or workflow steps that are to meet it, as element/<fqn>, deployment/<fqn> or workflow/<fqn>. A part the model doesn't have yet goes in elements-pending.
     items: {type: string}
     uniqueItems: true
   satisfies:
@@ -231,7 +231,7 @@ links:
     targets: any
   elements:
     relationship: allocated-to
-    targets: [element, deployment]
+    targets: [element, deployment, workflow]
     placeholders: true
 
 lifecycle:

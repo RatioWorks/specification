@@ -172,7 +172,7 @@
           "uniqueItems": true
         },
         "model": {
-          "description": "For the directory that holds the solution model: where the model's root is, relative to the directory, and which binding reads it into model nodes. See spec/solution-model.md.",
+          "description": "For a directory that holds part of the solution model: where the model's root is, relative to the directory, and which binding reads it into model nodes. Each binding names one directory, a rule the schema can't check. See spec/solution-model.md.",
           "type": "object",
           "required": ["root", "binding"],
           "properties": {
@@ -183,7 +183,7 @@
               "pattern": "^(?!/)(?!.*//)(?!.*/$)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
             },
             "binding": {
-              "description": "The binding that reads the model, such as likec4.",
+              "description": "The binding that reads the model, such as likec4 or bpmn.",
               "$ref": "#/$defs/name"
             }
           }

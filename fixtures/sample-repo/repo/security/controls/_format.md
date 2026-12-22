@@ -2,7 +2,7 @@
 derived: true
 kind: control
 owner: cerberus
-definition: control@3
+definition: control@4
 ---
 
 # Format: Control
@@ -11,7 +11,7 @@ A control record says how one security control from the catalogue is met by this
 
 ```yaml
 kind: control
-version: 3
+version: 4
 owner: cerberus
 label: Control
 label-plural: Controls
@@ -124,7 +124,7 @@ fields:
   elements:
     type: array
     title: Elements
-    description: The parts of the solution model that implement it, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    description: The parts of the solution model that implement it, elements, deployment nodes or workflow steps, as element/<fqn>, deployment/<fqn> or workflow/<fqn>. A part the model doesn't have yet goes in elements-pending.
     items: {type: string}
     uniqueItems: true
   source:
@@ -164,7 +164,7 @@ links:
     targets: [adr, risk, requirement, acd]
   elements:
     relationship: implemented-by
-    targets: [element, deployment]
+    targets: [element, deployment, workflow]
     placeholders: true
 
 lifecycle:

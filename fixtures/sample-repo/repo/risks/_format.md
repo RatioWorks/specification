@@ -2,7 +2,7 @@
 derived: true
 kind: risk
 owner: whiskey-tango
-definition: risk@2
+definition: risk@3
 ---
 
 # Format: Risk
@@ -11,7 +11,7 @@ A risk is an uncertain event that would affect the solution's objectives if it h
 
 ```yaml
 kind: risk
-version: 2
+version: 3
 owner: whiskey-tango
 label: Risk
 label-plural: Risks
@@ -119,7 +119,7 @@ fields:
   elements:
     type: array
     title: Elements
-    description: The parts of the solution model it would materialise in, as element/<fqn> or deployment/<fqn>. A part the model doesn't have yet goes in elements-pending.
+    description: The parts of the solution model it would materialise in, elements, deployment nodes or workflow steps, as element/<fqn>, deployment/<fqn> or workflow/<fqn>. A part the model doesn't have yet goes in elements-pending.
     items: {type: string}
     uniqueItems: true
   component:
@@ -191,7 +191,7 @@ links:
     targets: any
   elements:
     relationship: materialises-in
-    targets: [element, deployment]
+    targets: [element, deployment, workflow]
     placeholders: true
 
 lifecycle:

@@ -1,0 +1,8 @@
+operation: check-project-file
+description: Two directories declare the model with the same binding. Each binding names one directory, so it's an error in the project file (solution-model.md, D47).
+input:
+  project-file: .project.yml
+expect:
+  issues:
+  - code: invalid-project-file
+    level: error

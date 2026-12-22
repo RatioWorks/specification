@@ -1,0 +1,13 @@
+operation: graph
+description: 'The workflow''s Financial controller lane points at element/finance.controller, which the C4 model doesn''t have: a warning in the graph''s issues, with the workflow and the reference. It''s reported once, though it''s only the review step''s lane. The step''s elements keep the reference, as the binding gives it, and the rest of the graph is the sample''s.'
+input:
+  model:
+  - model.json
+  - workflows.json
+expect:
+  graph: expected.json
+  issues:
+  - code: workflow-element-not-in-model
+    level: warning
+    fqn: daily-reconciliation
+    reference: element/finance.controller

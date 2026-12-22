@@ -1,0 +1,10 @@
+operation: resolve
+description: "A step resolves against the workflows' nodes, combined with the C4 model's, to its key: workflow:<fqn>, since a workflow node has no uid."
+input:
+  reference: workflow/daily-reconciliation.Activity_Match
+  model:
+  - model.json
+  - workflows.json
+expect:
+  value: workflow:daily-reconciliation.Activity_Match
+  issues: []
