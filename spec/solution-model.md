@@ -39,7 +39,7 @@ workflows:
 | `model.root` | The model's root folder, relative to the directory. `.` is the directory itself |
 | `model.binding` | The binding that reads the model into nodes, such as `likec4` or `bpmn` |
 
-- **The model's sources are data files** ([repository.md](repository.md#data-files)), and only their directory's owner, or a writer that keeps its published rules, writes them. In `solution-model/` they sit beside `architecture-views/`, in any folders. LikeC4 keeps its manual layouts in `.likec4/`, a dot-directory, which readers ignore.
+- **The model's sources are data files** ([repository.md](repository.md#data-files)), and only their directory's owner, or a writer that keeps its published rules, writes them: Eero's for the C4 model ([writing the C4 model](#writing-the-c4-model)) and Robinson's for workflows ([writing a workflow](#writing-a-workflow)). In `solution-model/` they sit beside `architecture-views/`, in any folders. LikeC4 keeps its manual layouts in `.likec4/`, a dot-directory, which readers ignore.
 - **`uid-history.yml` is a data file too,** in the C4 model's root folder: Eero's record of the references each uid in the model has had, oldest first. The binding repairs a link to an element that moved with it. Only Eero writes it, and it can't be regenerated, so it's committed with the model.
 - **The project has one model,** read from several directories. Each binding gives its own model-node document, and a reader combines them ([combining the bindings](#combining-the-bindings)).
 - **A binding names one directory.** Two directories whose entries have the same `model.binding` are an error in the project file (`invalid-project-file`).
@@ -126,6 +126,41 @@ A reader reads the document of each binding it can read, and combines them into 
 - **Nodes are combined as they are.** No two bindings give nodes of the same `node`, so an FQN stays unique within its `node`. The combined nodes are sorted by `node`, then `fqn`, as in one document.
 - **Views are combined too,** and their ids must stay unique. Two views with the same `id` from different bindings, such as a workflow and a LikeC4 view, are `duplicate-view-id`. Only a reader that combines the bindings can see it. Until it's fixed, a `view` entry naming that id presents each of them.
 - **A workflow step's `elements`** are resolved against the C4 model's nodes. One that resolves to no element is `workflow-element-not-in-model`, a warning. A reader that can't read the C4 model's binding doesn't check them.
+
+## Writing the C4 model
+
+**Eero writes the C4 model's sources,** and a writer that keeps Eero's published rules may write them too ([repository.md](repository.md#data-files)). The rules are Eero's, as the LikeC4 binding is. They're set out here so that every writer keeps the same ones, and the writer fixtures test a writer against them ([conformance.md](conformance.md#writer-fixtures)). This is how the Workbench edits the C4 model directly.
+
+A change is checked as the model's directory before it and after it, and the files that differ are what it wrote. A **node** here is an element or a deployment node.
+
+- **Every uid is kept.** A node that has a uid keeps it, unchanged, and no other node is given it. A node that's removed takes its uid with it: that's a removal, not a lost uid.
+- **A node with a uid keeps its reference.** Changing a node's id, or moving it to another parent, changes its FQN and the FQNs of everything inside it. Links to the old name can be repaired only once `uid-history.yml` records it, and only Eero writes that file, so only Eero renames a node with a uid. A node without a uid that's renamed reads as removed, and links to its old name break.
+- **A node gets a uid when an artefact first links to it,** through the uid edit below, and never by hand. A check of the model's files can't see the links, so this rule has no code: the writer keeps it.
+- **Every node the change adds or changes has exactly one lifecycle tag,** and `#option` only with `#proposed`. A warning the model already had, on a node the change doesn't touch, doesn't stop the change.
+- **A writer writes only the model's `.c4` files:** those under the model's root, outside `.likec4/`. Never `likec4.config.json`, `uid-history.yml`, LikeC4's manual layouts or any other file in the directory.
+- **The model reads after the change,** with no error from the binding that it didn't have before.
+- **What a change removes is reported:** the nodes and views that are gone, for the writer to match against the artefacts that link to them and the architecture views that present them before it asks the person. A node whose uid is at another reference has moved, and isn't reported as removed.
+- **An edit changes only the text it's about,** at the places LikeC4's parse tree gives, so the comments, formatting and everything else in the files are kept, and the diff is the change.
+
+**The uid edit (`ensure-uid`)** gives each node it names a uid, `metadata { uid '<uuid>' }`. It goes into the node's `metadata` block if it has one, otherwise as a new block after the node's tags, otherwise as a new body for a node with none, each one level deeper than the node. The uids are given in the order the nodes are named. A node that has a uid keeps it, and nothing changes. A reference to a node the model doesn't have is `not-found`. Every writer that links artefacts to the model needs this edit, so the fixtures check its output byte for byte.
+
+**The codes are Eero's,** as the binding's are, so they aren't in `issues.yml`. A change with an error isn't saved.
+
+| Code | Level | Meaning |
+| -- | -- | -- |
+| `uid-lost` | error | A node that had a uid is still there, without it |
+| `uid-changed` | error | A node has another uid than it had |
+| `uid-copied` | error | Two nodes have a uid that only one had |
+| `fqn-changed` | error | A node with a uid is at another reference. For Eero, only when `uid-history.yml` doesn't record the old one |
+| `lifecycle-tag` | error | A node the change adds or changes has no lifecycle tag, or more than one. The binding reports it as a warning when it reads the model |
+| `option-not-proposed` | error | A node the change adds or changes has `#option` and isn't `#proposed`. A warning when the binding reads the model |
+| `invalid-uid` | error | The change brings a uid that isn't a lower-case canonical UUID |
+| `invalid-fqn` | error | The change brings an id that a model reference can't hold |
+| `not-a-model-file` | error | A writer changed a file that isn't one of the model's `.c4` files |
+| `model-invalid` | error | LikeC4 can't read the model after the change |
+| `not-found` | error | The uid edit names a node the model doesn't have |
+| `elements-removed` | warning | The nodes the change removes, by reference |
+| `views-removed` | warning | The views the change removes, by id |
 
 ## Workflows
 

@@ -1,0 +1,9 @@
+operation: check-write
+description: A writer adds an element whose id starts with an underscore, which a model reference can't
+  hold.
+as: writer
+expect:
+  issues:
+  - code: invalid-fqn
+    level: error
+    node: element/close._portal

@@ -1,0 +1,9 @@
+operation: check-write
+description: The general ledger has no lifecycle tag, and a writer retitles it. An element the change
+  changes must have exactly one.
+as: writer
+expect:
+  issues:
+  - code: lifecycle-tag
+    level: error
+    node: element/ledger

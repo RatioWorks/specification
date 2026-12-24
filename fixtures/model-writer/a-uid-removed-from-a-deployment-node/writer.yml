@@ -1,0 +1,8 @@
+operation: check-write
+description: A writer removes a deployment node's uid. Deployment nodes keep theirs as elements do.
+as: writer
+expect:
+  issues:
+  - code: uid-lost
+    level: error
+    node: deployment/prod

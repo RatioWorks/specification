@@ -1,0 +1,11 @@
+model {
+  extend close {
+    portal = container 'Controller portal' {
+      #proposed
+      metadata {
+        uid '6d1f0e3a-2b4c-4d5e-8f7a-9b0c1d2e3f4a'
+      }
+      description 'Where the controller reviews each close'
+    }
+  }
+}

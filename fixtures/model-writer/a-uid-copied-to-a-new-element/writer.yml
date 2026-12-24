@@ -1,0 +1,7 @@
+operation: check-write
+description: A writer adds an element with the reconciliation engine's uid. A uid is never copied.
+as: writer
+expect:
+  issues:
+  - code: uid-copied
+    level: error

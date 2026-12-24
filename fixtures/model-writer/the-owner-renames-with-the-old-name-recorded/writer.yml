@@ -1,0 +1,5 @@
+operation: check-write
+description: Eero renames the reconciliation engine, having recorded its old name in uid-history.yml first.
+as: owner
+expect:
+  issues: []

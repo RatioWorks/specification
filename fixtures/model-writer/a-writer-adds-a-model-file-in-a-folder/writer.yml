@@ -1,0 +1,6 @@
+operation: check-write
+description: A writer adds a .c4 file in a folder under the model's root, extending the platform. The
+  model's sources may sit in folders.
+as: writer
+expect:
+  issues: []

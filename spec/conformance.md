@@ -25,6 +25,7 @@ fixtures/
   migrate/          older file → issues, the fields to confirm, and the bytes after
   writer/           the writer operations, attach and detach included
   sample-repo/      the sample project (below)
+  model-writer/     a change to the C4 model's sources → Eero's issues, or the files after (below)
 ```
 
 ### `case.yml`
@@ -88,6 +89,36 @@ The specification defines every kind, but each kind is implemented by its owner,
 
 **A plugin conforms to a version** when it passes the cases about its own kinds, on a core that implements that version. It says which version of the core it passed with.
 
+## Writer fixtures
+
+`fixtures/model-writer/` tests a writer of the C4 model's sources against Eero's rules ([solution-model.md](solution-model.md#writing-the-c4-model)). Its cases aren't for the core: each has a `writer.yml` and no `case.yml`, so a core's runner never finds them. They're run by Eero, and by any writer that keeps its rules, such as the Workbench.
+
+```
+fixtures/model-writer/
+  a-writer-renames-an-element-with-a-uid/
+    writer.yml
+    before/           the model's directory before the change
+    after/            after it, or for the uid edit, the files expected
+```
+
+`before/` and `after/` each hold the model's whole directory: its `.c4` files, `likec4.config.json` and `uid-history.yml`. The model's root is the directory itself.
+
+```yaml
+operation: check-write          # or ensure-uid
+description: A writer changes the reconciliation engine's id, and every reference to it.
+as: writer                      # check-write: writer, or owner for Eero
+expect:
+  issues:
+  - code: fqn-changed
+    level: error
+    node: element/close.reconciler
+```
+
+- **`check-write`** checks the change from `before/` to `after/`, as a writer or, with `as: owner`, as Eero. The files that differ are what the change wrote. For the owner, the record of earlier names is `before/uid-history.yml`.
+- **`ensure-uid`** applies the uid edit to `before/`, giving the nodes in `input.refs` the uids in `fixed.uids`, in that order. The files after must be exactly `after/`, byte for byte, and with nothing to change, `after/` is `before/`.
+- **Issues match by `code` and `level`,** and by `node`, `refs` or `path` where the case gives them, `refs` in any order. Every issue a case expects must be found, and every issue found must match one it expects, so a code may be found more than once: LikeC4 may give `model-invalid` for each error in the text. Messages are never compared.
+- **The codes are Eero's,** in the table on [solution-model.md](solution-model.md#writing-the-c4-model), not in `issues.yml`.
+
 ## Issues
 
 Every issue an implementation reports, whether it's checking a file, refusing an operation or building a graph, has a code from `issues.yml`, at the root of this repository. Its schema is `schemas/issues.schema.json`.
@@ -144,6 +175,7 @@ CI in this repository checks only that the specification agrees with itself:
 - `issues.yml` and `relationships.yml` match their schemas, every issue code is named on its page, and wherever a page gives a code's level, it's the level in `issues.yml`;
 - every `case.yml` matches its schema, every model file a case names matches `schemas/model.schema.json`, every `_format.md` in a case is exactly the format of the definition version it names ([formats.md](formats.md)), every expected file parses, every issue code is in `issues.yml` at its level, every definition and scheme a case names exists, and every input a case names exists. Pending cases are reported;
 - every issue code in `issues.yml` is expected by at least one fixture, except `path-in-plugin-tree`, deferred until a page says what a plugin's own tree is. `file-exists` is a guard only a race reaches in `create` ([identity.md](identity.md#checking-before-using-anything-up)), and has a fixture through `attach`;
+- every writer fixture has a `writer.yml` and no `case.yml`, its `before/` and `after/`, and only Eero's codes at their levels, and every one of those codes is expected by at least one writer fixture;
 - every relative link in the pages resolves.
 
 It doesn't run any implementation.

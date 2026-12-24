@@ -1,0 +1,8 @@
+model {
+  extend close {
+    portal = container 'Controller portal' {
+      #proposed
+      description 'Where the controller reviews each close'
+    }
+  }
+}

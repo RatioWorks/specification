@@ -1,0 +1,10 @@
+operation: check-write
+description: 'A writer removes the reconciliation engine and its relationships. Its uid goes with it:
+  that''s a removal, not a lost uid.'
+as: writer
+expect:
+  issues:
+  - code: elements-removed
+    level: warning
+    refs:
+    - element/close.reconciler

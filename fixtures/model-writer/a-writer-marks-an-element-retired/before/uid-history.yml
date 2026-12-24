@@ -1,0 +1,12 @@
+# Eero's record of the references each uid in the solution model has had, oldest first:
+# the last is its reference now. Eero repairs links to an older one (element-moved).
+# Written by Eero only. It can't be regenerated, so commit it with the model.
+uids:
+  1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf:
+  - element/controller
+  4af7385a-8fed-4d58-a211-ba53d47aaf73:
+  - element/close.reconciler
+  9c2d7e4b-3a1f-4b8e-a6d5-2f0e8c7b1a93:
+  - deployment/prod
+  fa64ca8e-546c-4e79-bcdc-59e1afc35c5a:
+  - element/close

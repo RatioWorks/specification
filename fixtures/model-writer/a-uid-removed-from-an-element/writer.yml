@@ -1,0 +1,9 @@
+operation: check-write
+description: A writer removes the reconciliation engine's metadata block, and with it the uid. A uid is
+  kept once given.
+as: writer
+expect:
+  issues:
+  - code: uid-lost
+    level: error
+    node: element/close.reconciler

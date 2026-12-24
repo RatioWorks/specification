@@ -1,0 +1,16 @@
+operation: check-write
+description: 'A writer changes the platform''s id. Its containers'' FQNs change with it: the one with
+  a uid has moved, and the one without is gone, as far as links to it go.'
+as: writer
+expect:
+  issues:
+  - code: fqn-changed
+    level: error
+    node: element/close
+  - code: fqn-changed
+    level: error
+    node: element/close.reconciler
+  - code: elements-removed
+    level: warning
+    refs:
+    - element/close.evidence

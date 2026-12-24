@@ -1,0 +1,12 @@
+operation: ensure-uid
+description: Two elements in one edit get the fixed uids in the order the input lists them.
+input:
+  refs:
+  - element/close.evidence
+  - element/ledger
+fixed:
+  uids:
+  - 6d1f0e3a-2b4c-4d5e-8f7a-9b0c1d2e3f4a
+  - 7e2a1f4b-3c5d-4e6f-9a8b-0c1d2e3f4a5b
+expect:
+  issues: []

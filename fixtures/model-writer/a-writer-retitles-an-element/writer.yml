@@ -1,0 +1,5 @@
+operation: check-write
+description: A writer retitles an element that has a uid. Its uid and FQN are kept, so nothing is wrong.
+as: writer
+expect:
+  issues: []

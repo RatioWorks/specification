@@ -1,0 +1,10 @@
+operation: check-write
+description: 'A writer changes the evidence store''s id. It has no uid, so nothing links to it by identity:
+  the change reads as removing it, and a link to the old name breaks.'
+as: writer
+expect:
+  issues:
+  - code: elements-removed
+    level: warning
+    refs:
+    - element/close.evidence

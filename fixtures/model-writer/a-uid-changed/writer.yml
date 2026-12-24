@@ -1,0 +1,8 @@
+operation: check-write
+description: A writer changes the platform's uid. A uid is never changed.
+as: writer
+expect:
+  issues:
+  - code: uid-changed
+    level: error
+    node: element/close

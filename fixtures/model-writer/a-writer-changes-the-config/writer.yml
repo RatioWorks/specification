@@ -1,0 +1,8 @@
+operation: check-write
+description: A writer changes likec4.config.json. Only the model's .c4 files are a writer's to write.
+as: writer
+expect:
+  issues:
+  - code: not-a-model-file
+    level: error
+    path: likec4.config.json

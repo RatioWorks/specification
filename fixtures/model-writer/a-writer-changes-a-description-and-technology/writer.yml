@@ -1,0 +1,5 @@
+operation: check-write
+description: A writer changes an element's description and technology. Nothing is wrong.
+as: writer
+expect:
+  issues: []
