@@ -1,0 +1,69 @@
+// The finance close platform's solution model, in LikeC4: a data file that
+// Eero owns, which a writer keeping Eero's rules may change.
+
+specification {
+  element actor
+  element system
+  element external
+  element container
+  deploymentNode environment
+  tag proposed
+  tag current
+  tag retiring
+  tag retired
+  tag option
+}
+
+model {
+  controller = actor 'Financial controller' {
+    #current
+    description 'Runs the monthly close'
+    metadata {
+      uid '1f9ee1fb-c763-4ef2-ad08-c8ff1f0caacf'
+    }
+  }
+
+  ledger = external 'General ledger' {
+    #current
+    description 'The finance system of record'
+  }
+
+  close = system 'Close platform' {
+    #current
+    description 'Runs the steps of the monthly close'
+    metadata {
+      uid 'fa64ca8e-546c-4e79-bcdc-59e1afc35c5a'
+    }
+
+    reconciler = container 'Reconciliation engine' {
+      #proposed
+      description 'Matches each bank account against the general ledger'
+      technology 'Python'
+      metadata {
+        uid '4af7385a-8fed-4d58-a211-ba53d47aaf73'
+      }
+    }
+
+    evidence = container 'Evidence store' {
+      #proposed
+      description 'Keeps the evidence of each close for the auditors'
+    }
+
+    portal = container 'Controller portal' {
+      description 'Where the controller reviews each close'
+    }
+  }
+
+  controller -> close 'runs the close in'
+  close.reconciler -> ledger 'reads balances from'
+  close.reconciler -> close.evidence 'files evidence in'
+}
+
+deployment {
+  prod = environment 'Production' {
+    #current
+    metadata {
+      uid '9c2d7e4b-3a1f-4b8e-a6d5-2f0e8c7b1a93'
+    }
+  }
+}

@@ -1,0 +1,8 @@
+operation: check-write
+description: A writer gives the general ledger a uid that isn't a UUID.
+as: writer
+expect:
+  issues:
+  - code: invalid-uid
+    level: error
+    node: element/ledger

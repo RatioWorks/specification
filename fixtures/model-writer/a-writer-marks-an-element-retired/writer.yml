@@ -1,0 +1,6 @@
+operation: check-write
+description: 'A writer marks an element #retired rather than deleting it, so its links still resolve.
+  Nothing is wrong.'
+as: writer
+expect:
+  issues: []

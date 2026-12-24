@@ -1,0 +1,6 @@
+operation: check-write
+description: 'The general ledger already has no lifecycle tag. A writer retitles another element: the
+  warning it didn''t bring doesn''t stop the change.'
+as: writer
+expect:
+  issues: []

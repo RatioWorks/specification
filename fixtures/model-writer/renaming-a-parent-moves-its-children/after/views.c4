@@ -1,0 +1,11 @@
+views {
+  view index {
+    title 'Finance close'
+    include *
+  }
+
+  view close-platform of platform {
+    title 'Close platform'
+    include *
+  }
+}

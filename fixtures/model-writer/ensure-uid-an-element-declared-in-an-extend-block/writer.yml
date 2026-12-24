@@ -1,0 +1,10 @@
+operation: ensure-uid
+description: The portal is declared inside `extend close`, in a file in a folder.
+input:
+  refs:
+  - element/close.portal
+fixed:
+  uids:
+  - 6d1f0e3a-2b4c-4d5e-8f7a-9b0c1d2e3f4a
+expect:
+  issues: []

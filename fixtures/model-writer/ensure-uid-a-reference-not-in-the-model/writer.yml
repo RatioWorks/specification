@@ -1,0 +1,12 @@
+operation: ensure-uid
+description: 'No element has the reference: nothing changes, and the writer says so.'
+input:
+  refs:
+  - element/close.portal
+fixed:
+  uids: []
+expect:
+  issues:
+  - code: not-found
+    level: error
+    node: element/close.portal

@@ -1,0 +1,9 @@
+operation: check-write
+description: Eero renames the reconciliation engine, but uid-history.yml doesn't record its uid's old
+  name.
+as: owner
+expect:
+  issues:
+  - code: fqn-changed
+    level: error
+    node: element/close.reconciler

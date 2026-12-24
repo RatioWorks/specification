@@ -1,0 +1,9 @@
+operation: check-write
+description: A writer adds an element with no lifecycle tag. The binding's warning is an error for an
+  element the change adds.
+as: writer
+expect:
+  issues:
+  - code: lifecycle-tag
+    level: error
+    node: element/close.portal

@@ -1,0 +1,5 @@
+operation: check-write
+description: 'A writer adds an element tagged #proposed and #option: an option not yet chosen is proposed.'
+as: writer
+expect:
+  issues: []

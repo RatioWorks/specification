@@ -1,0 +1,10 @@
+operation: check-write
+description: A writer removes the evidence store, and the relationship to it. The removal is reported,
+  for the writer to match against the artefacts that link to it.
+as: writer
+expect:
+  issues:
+  - code: elements-removed
+    level: warning
+    refs:
+    - element/close.evidence

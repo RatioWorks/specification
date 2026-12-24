@@ -1,0 +1,6 @@
+operation: check-write
+description: 'A writer adds a container inside the platform, #proposed and with no uid, and a relationship
+  to it.'
+as: writer
+expect:
+  issues: []

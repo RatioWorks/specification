@@ -2145,6 +2145,30 @@ A small binding read both prototypes: 46 nodes for Opportunity and 37 for Initia
 - **A case gives one model document per binding,** as a list in `input.model`, and `input.unreadable-bindings` stands for a reader that doesn't implement a binding. A runner gives it none of their nodes.
 - **What a graph holds for a binding a reader can't read** stays with RAT-456, as for a whole model.
 
+## 2026-12-24
+
+### D48. Writing the C4 model: Eero's published rules (RAT-550)
+
+**Where this comes from.** The Workbench's plan for C4 diagrams, Phase 2 (23 December 2026), lets a person edit the C4 model directly in Archway's panels. That makes the Workbench a writer of Eero's data files that isn't their owner, which `repository.md` allows only under rules the owner publishes, with fixtures that test a writer against them. Eero published none. The rules here are the ones Eero's `/eero:model` skill and its uid edit already keep, and the Workbench's `@ratioworks/likec4` follows (RAT-549).
+
+**Eero's rules for writing the C4 model are in the spec, as "Writing the C4 model"** in [solution-model.md](../spec/solution-model.md#writing-the-c4-model): every uid is kept, never changed or copied; a node with a uid keeps its reference, so only Eero renames one, once `uid-history.yml` records the old name; a uid only when an artefact first links to a node, through the uid edit; one lifecycle tag on every node the change adds or changes, and `#option` only with `#proposed`; only the model's `.c4` files, outside `.likec4/`; and the model reads after the change. What a change removes is reported, for the writer to match against links. The uid edit, `ensure-uid`, is defined as Eero makes it, down to where the block goes.
+
+- **The codes are Eero's,** as the binding's are, and aren't in `issues.yml`. `lifecycle-tag` and `option-not-proposed` are warnings when the binding reads a model and errors on a change that brings them, and `issues.yml` gives a code one level.
+- **The writer fixtures are in the spec,** in `fixtures/model-writer/`, as each case's `model.c4` is: the spec's CI checks they're well-formed, and Eero and the Workbench run them. Each has a `writer.yml`, not a `case.yml`, so a core's runner never finds one, and neither the core library nor the Workbench's core changes.
+- **Two operations:** `check-write`, a change from `before/` to `after/` as a writer or as the owner, and `ensure-uid`, whose files after are compared byte for byte. The Workbench's own edits (`set-element`, `add-element` and the rest) aren't fixtures: how they lay out new text is the Workbench's.
+- **Issues match as found,** each expected one found and each found one expected, so LikeC4 may report `model-invalid` once for each error in the text.
+
+**Considered:**
+- **The fixtures in Eero's repository,** as "Writing a workflow" says of Robinson's. One place for both writers to pin is simpler, and the spec already holds LikeC4 sources in its cases.
+- **A `case.yml` for each,** with a key that tells a core's runner to skip it. The core library and the Workbench's runner would both have changed, and every Python plugin re-vendored, for cases none of them runs.
+- **The codes in `issues.yml`.** One code can't be a warning in one place and an error in another, and the binding's codes have never been there.
+- **Checking a uid's first link.** It needs the artefacts, not the model's files, so it's a rule for the writer with no code.
+
+**What the peers must change:**
+- **Eero:** check a change against the rules (`binding/check-model-write.mjs`), give uids in the order the nodes are named, and run the writer fixtures.
+- **The Workbench:** run the writer fixtures against `@ratioworks/likec4`, and extend its uid rules and its uid edit to deployment nodes.
+- **The other peers:** nothing. The fixtures reach them at their next re-vendor, and no runner of theirs reads them.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

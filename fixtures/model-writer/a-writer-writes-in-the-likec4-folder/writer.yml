@@ -1,0 +1,8 @@
+operation: check-write
+description: A writer adds a .c4 file in .likec4/, the dot-directory every reader ignores.
+as: writer
+expect:
+  issues:
+  - code: not-a-model-file
+    level: error
+    path: .likec4/notes.c4

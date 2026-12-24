@@ -1,0 +1,9 @@
+operation: ensure-uid
+description: 'The platform has a uid already: it keeps it, and nothing changes.'
+input:
+  refs:
+  - element/close
+fixed:
+  uids: []
+expect:
+  issues: []

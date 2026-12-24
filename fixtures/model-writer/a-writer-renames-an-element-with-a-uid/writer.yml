@@ -1,0 +1,9 @@
+operation: check-write
+description: 'A writer changes the reconciliation engine''s id, and every reference to it. An element
+  with a uid keeps its FQN: a rename is the owner''s.'
+as: writer
+expect:
+  issues:
+  - code: fqn-changed
+    level: error
+    node: element/close.reconciler

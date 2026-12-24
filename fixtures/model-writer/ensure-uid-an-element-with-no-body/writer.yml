@@ -1,0 +1,10 @@
+operation: ensure-uid
+description: An element declared with no body gets one.
+input:
+  refs:
+  - element/bank
+fixed:
+  uids:
+  - 6d1f0e3a-2b4c-4d5e-8f7a-9b0c1d2e3f4a
+expect:
+  issues: []
