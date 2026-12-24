@@ -1,0 +1,7 @@
+operation: check-write
+description: The same change, when the person chose the lane's element, is kept.
+input:
+  lanes:
+    - Lane_Office
+expect:
+  issues: []

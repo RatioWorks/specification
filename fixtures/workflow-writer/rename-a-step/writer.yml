@@ -1,0 +1,4 @@
+operation: check-write
+description: A writer renames a step. Its id is kept, so links to it still resolve.
+expect:
+  issues: []

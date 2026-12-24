@@ -1,0 +1,12 @@
+operation: check-write
+description: A gateway that loses its name breaks bpmnlint's recommended rules (a diverging gateway needs a label), and stops being a step.
+expect:
+  issues:
+    - code: lint
+      level: error
+      id: Gateway_Complete
+      rule: label-required
+    - code: steps-removed
+      level: warning
+      refs:
+        - workflow/let-a-plot.Gateway_Complete

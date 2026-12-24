@@ -1,0 +1,6 @@
+operation: check-write
+description: A file that isn't BPMN 2.0 XML is refused.
+expect:
+  issues:
+    - code: workflow-invalid
+      level: error

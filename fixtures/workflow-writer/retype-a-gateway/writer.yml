@@ -1,0 +1,12 @@
+operation: check-write
+description: A writer makes an exclusive gateway a parallel one under the same id, dropping its default flow and its flows' conditions, which a parallel gateway can't have. bpmnlint warns that the flows' labels now say nothing, which doesn't stop the change.
+expect:
+  issues:
+    - code: lint
+      level: warning
+      id: Flow_No
+      rule: superfluous-label
+    - code: lint
+      level: warning
+      id: Flow_Yes
+      rule: superfluous-label

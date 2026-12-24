@@ -1,0 +1,8 @@
+operation: check-write
+description: "A step can be deleted: the change says which, for a writer to match against the artefacts that link to it."
+expect:
+  issues:
+    - code: steps-removed
+      level: warning
+      refs:
+        - workflow/let-a-plot.Event_Wait

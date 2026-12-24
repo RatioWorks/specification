@@ -1,0 +1,7 @@
+operation: check-write
+description: The person makes a lane that stood for nothing stand for a C4 element, and the writer says so (`lanes`), so it's kept.
+input:
+  lanes:
+    - Lane_Volunteer
+expect:
+  issues: []

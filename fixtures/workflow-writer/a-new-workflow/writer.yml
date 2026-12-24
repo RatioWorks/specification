@@ -1,0 +1,4 @@
+operation: check-write
+description: "A new workflow has no before: everything in it is checked as new."
+expect:
+  issues: []
