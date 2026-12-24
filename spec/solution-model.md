@@ -227,7 +227,28 @@ A lane or pool names the C4 element it stands for in one attribute in Ratio's na
 
 ### Writing a workflow
 
-**Robinson writes the workflows,** and a writer that keeps Robinson's published rules may write them too ([repository.md](repository.md#data-files)). The rules are Robinson's, published with its binding and tested by its fixtures: every existing id is kept, a new id is usable, each lane's `ratio:element` is kept, and the file passes the binding's checks before it's saved. This is how the Workbench edits workflows.
+**Robinson writes the workflows,** and a writer that keeps Robinson's published rules may write them too ([repository.md](repository.md#data-files)). The rules are Robinson's, as the BPMN binding is. They're set out here so that every writer keeps the same ones, and the writer fixtures test a writer against them ([conformance.md](conformance.md#writer-fixtures)). This is how the Workbench edits workflows.
+
+A change is checked as the file before it and after it. A new workflow has no file before.
+
+- **Every existing id is kept.** A step that's gone while a step of the same name, under a new id, is where it was (its shape overlapping the old one's, or sharing one of its flows) has lost its id, and links to it would break. The workflow's own id, the `definitions` element's, names it and its steps in every reference, so it never changes.
+- **A new id is usable:** one a reference can hold, of ASCII letters, digits, `_` and `-`, starting with a letter or digit.
+- **Each lane's `ratio:element` is kept,** unless the person chose another for that lane or pool, or none. The writer says which lanes and pools the person chose. One that keeps its id and loses or changes its element otherwise is refused.
+- **The file passes the binding's checks after the change,** and bpmnlint's recommended rules (its `bpmnlint:recommended` configuration), each finding at its rule's level.
+- **A problem the file already had doesn't stop a change.** Only the binding's issues and the lint findings that the file before didn't have count, so a file another tool wrote can still be edited. With no file before, everything in the file counts.
+- **What a change removes is reported:** the steps that are gone, by reference, for the writer to match against the artefacts that link to them before it asks the person.
+
+**The codes are Robinson's,** as the binding's are, so they aren't in `issues.yml`. A change with an error isn't saved.
+
+| Code | Level | Meaning |
+| -- | -- | -- |
+| `id-lost` | error | A step is under a new id where it was, or the workflow's own id changed |
+| `unusable-id` | error | The change brings an id that a reference can't hold |
+| `lane-element-dropped` | error | A lane or pool kept its id but lost or changed its `ratio:element`, and the person didn't choose it |
+| `lint` | error or warning | A finding of bpmnlint's recommended rules that the file before didn't have, at its rule's level, with the rule's name |
+| `workflow-invalid` | error | The file isn't BPMN 2.0 XML, or its `definitions` element has no id |
+| `one-diagram` | error | The file has no process diagram, or more than one |
+| `steps-removed` | warning | The steps the change removes, by reference |
 
 **Robinson reads Eero's files and never writes them:** the C4 elements its lanes point at, and `uid-history.yml` to repair a lane whose element moved.
 

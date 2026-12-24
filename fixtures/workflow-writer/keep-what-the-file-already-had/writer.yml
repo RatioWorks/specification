@@ -1,0 +1,4 @@
+operation: check-write
+description: "A problem the file already had doesn't stop a change: here, a gateway with no label, when another step is renamed."
+expect:
+  issues: []

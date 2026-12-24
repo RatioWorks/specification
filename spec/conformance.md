@@ -26,6 +26,7 @@ fixtures/
   writer/           the writer operations, attach and detach included
   sample-repo/      the sample project (below)
   model-writer/     a change to the C4 model's sources → Eero's issues, or the files after (below)
+  workflow-writer/  a change to a workflow's BPMN file → Robinson's issues (below)
 ```
 
 ### `case.yml`
@@ -118,6 +119,36 @@ expect:
 - **`ensure-uid`** applies the uid edit to `before/`, giving the nodes in `input.refs` the uids in `fixed.uids`, in that order. The files after must be exactly `after/`, byte for byte, and with nothing to change, `after/` is `before/`.
 - **Issues match by `code` and `level`,** and by `node`, `refs` or `path` where the case gives them, `refs` in any order. Every issue a case expects must be found, and every issue found must match one it expects, so a code may be found more than once: LikeC4 may give `model-invalid` for each error in the text. Messages are never compared.
 - **The codes are Eero's,** in the table on [solution-model.md](solution-model.md#writing-the-c4-model), not in `issues.yml`.
+
+`fixtures/workflow-writer/` does the same for a writer of business workflows, against Robinson's rules ([solution-model.md](solution-model.md#writing-a-workflow)). Each case has a `writer.yml` and no `case.yml`. It's run by Robinson, and by any writer that keeps its rules, such as the Workbench.
+
+```
+fixtures/workflow-writer/
+  change-a-steps-id/
+    writer.yml
+    before.bpmn       the workflow's file before the change; none for a new workflow
+    after.bpmn        after it
+```
+
+```yaml
+operation: check-write
+description: A step that keeps its name and place under a new id has lost its id, so links to it would break.
+input:
+  lanes: [Lane_Office]          # the lanes and pools whose element the person chose; none if omitted
+expect:
+  issues:
+  - code: id-lost
+    level: error
+    id: Activity_Approve
+  - code: steps-removed
+    level: warning
+    refs: [workflow/let-a-plot.Activity_Approve]
+```
+
+- **`check-write`** checks the change from `before.bpmn` to `after.bpmn`, or of `after.bpmn` as a new file where there's no `before.bpmn`. It's the only operation: how a writer makes a change, and lays out the file, is its own.
+- **Issues match by `code` and `level`,** and by `id`, `rule` or `refs` where the case gives them, `refs` in any order. Every issue a case expects must be found, and every issue found must match one it expects. Messages are never compared.
+- **The lint findings are bpmnlint 12's,** whose recommended rules the cases were made with. A later bpmnlint that adds a rule may find more in a case, which is a change to the fixtures.
+- **The codes are Robinson's,** in the table on [solution-model.md](solution-model.md#writing-a-workflow), not in `issues.yml`.
 
 ## Issues
 

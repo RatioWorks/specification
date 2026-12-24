@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:ratio="https://ratioworks.systems/schemas/bpmn" id="let-a-plot" targetNamespace="https://ratioworks.systems/fixtures/workflow-writer">
+  <bpmn:collaboration id="Collaboration_Garden">
+    <bpmn:participant id="Participant_Garden" name="Garden plots" processRef="Process_LetAPlot" ratio:element="element/garden" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_LetAPlot" name="Let a plot" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Garden">
+      <bpmn:lane id="Lane_Office" name="Office" ratio:element="element/garden.office">
+        <bpmn:flowNodeRef>StartEvent_Received</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Complete</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Rejected</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Volunteer" name="Volunteer">
+        <bpmn:flowNodeRef>Activity_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_Wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Let</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Received" name="Application received">
+      <bpmn:outgoing>Flow_ToCheck</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Received" />
+    </bpmn:startEvent>
+    <bpmn:scriptTask id="Activity_Check" name="Check the application" scriptFormat="javascript">
+      <bpmn:documentation>Every field is filled in.</bpmn:documentation>
+      <bpmn:incoming>Flow_ToCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToComplete</bpmn:outgoing>
+      <bpmn:script>checkFields()</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Gateway_Complete" name="Complete?" default="Flow_No">
+      <bpmn:incoming>Flow_ToComplete</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_Rejected" name="Application rejected">
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Activity_Approve" name="Approve the application">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToWait</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_Wait" name="A week passes">
+      <bpmn:incoming>Flow_ToWait</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToLet</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Wait" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="EndEvent_Let" name="Plot let">
+      <bpmn:incoming>Flow_ToLet</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_ToCheck" sourceRef="StartEvent_Received" targetRef="Activity_Check" />
+    <bpmn:sequenceFlow id="Flow_ToComplete" sourceRef="Activity_Check" targetRef="Gateway_Complete" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_Complete" targetRef="Activity_Approve">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">complete</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_Complete" targetRef="EndEvent_Rejected" />
+    <bpmn:sequenceFlow id="Flow_ToWait" sourceRef="Activity_Approve" targetRef="Event_Wait" />
+    <bpmn:sequenceFlow id="Flow_ToLet" sourceRef="Event_Wait" targetRef="EndEvent_Let" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Garden">
+    <bpmndi:BPMNPlane id="BPMNPlane_Garden" bpmnElement="Collaboration_Garden">
+      <bpmndi:BPMNShape id="Participant_Garden_di" bpmnElement="Participant_Garden" isHorizontal="true">
+        <dc:Bounds x="100" y="50" width="800" height="400" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Office_di" bpmnElement="Lane_Office" isHorizontal="true">
+        <dc:Bounds x="130" y="50" width="770" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Volunteer_di" bpmnElement="Lane_Volunteer" isHorizontal="true">
+        <dc:Bounds x="130" y="250" width="770" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Received_di" bpmnElement="StartEvent_Received">
+        <dc:Bounds x="172" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Check_di" bpmnElement="Activity_Check">
+        <dc:Bounds x="250" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Complete_di" bpmnElement="Gateway_Complete" isMarkerVisible="true">
+        <dc:Bounds x="405" y="125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Rejected_di" bpmnElement="EndEvent_Rejected">
+        <dc:Bounds x="522" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Approve_di" bpmnElement="Activity_Approve">
+        <dc:Bounds x="490" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Wait_di" bpmnElement="Event_Wait">
+        <dc:Bounds x="662" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Let_di" bpmnElement="EndEvent_Let">
+        <dc:Bounds x="782" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ToCheck_di" bpmnElement="Flow_ToCheck">
+        <di:waypoint x="208" y="150" />
+        <di:waypoint x="250" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToComplete_di" bpmnElement="Flow_ToComplete">
+        <di:waypoint x="350" y="150" />
+        <di:waypoint x="405" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
+        <di:waypoint x="430" y="175" />
+        <di:waypoint x="430" y="350" />
+        <di:waypoint x="490" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_No_di" bpmnElement="Flow_No">
+        <di:waypoint x="455" y="150" />
+        <di:waypoint x="522" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToWait_di" bpmnElement="Flow_ToWait">
+        <di:waypoint x="590" y="350" />
+        <di:waypoint x="662" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToLet_di" bpmnElement="Flow_ToLet">
+        <di:waypoint x="698" y="350" />
+        <di:waypoint x="782" y="350" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

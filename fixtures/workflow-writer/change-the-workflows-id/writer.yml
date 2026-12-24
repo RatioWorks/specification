@@ -1,0 +1,7 @@
+operation: check-write
+description: The definitions element's id is the workflow's name in every reference to it and its steps, so it's kept.
+expect:
+  issues:
+    - code: id-lost
+      level: error
+      id: let-a-plot

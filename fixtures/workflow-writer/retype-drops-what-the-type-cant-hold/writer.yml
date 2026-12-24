@@ -1,0 +1,4 @@
+operation: check-write
+description: A writer makes a script task a user task under the same id, keeping its documentation and dropping its script.
+expect:
+  issues: []

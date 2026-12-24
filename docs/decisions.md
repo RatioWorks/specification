@@ -2169,6 +2169,26 @@ A small binding read both prototypes: 46 nodes for Opportunity and 37 for Initia
 - **The Workbench:** run the writer fixtures against `@ratioworks/likec4`, and extend its uid rules and its uid edit to deployment nodes.
 - **The other peers:** nothing. The fixtures reach them at their next re-vendor, and no runner of theirs reads them.
 
+### D49. Writing a workflow: Robinson's published rules (RAT-515)
+
+**Where this comes from.** D47 let a writer that keeps Robinson's published rules write business workflows, "published with its binding and tested by its fixtures". Robinson has published neither yet, and the Workbench now edits workflows (its BPMN workflows plan, Phase 2, December 2026), keeping the rules D47 names through `@ratioworks/bpmn` and testing them with its own cases.
+
+**Robinson's rules for writing a workflow are in the spec,** in "Writing a workflow" in [solution-model.md](../spec/solution-model.md#writing-a-workflow), as Eero's are (D48): every existing id kept, the workflow's own too; a new id usable; each lane's and pool's `ratio:element` kept unless the person chose another; the binding's checks and bpmnlint's recommended rules passed; only the problems a change brings counted; and the steps a change removes reported.
+
+- **The writer fixtures are in the spec,** in `fixtures/workflow-writer/`, 19 cases, each a `writer.yml`, not a `case.yml`, with the file before and after. The spec's CI checks they're well-formed and cover every code; Robinson and the Workbench run them.
+- **One operation, `check-write`.** The Workbench's own edits (renaming a step, changing its type, choosing a lane's element) aren't fixtures, as D48 left out its edits to the C4 model: how a writer makes a change is its own. Several cases are the files those edits give, checked, so they show a step keeps its id through a change of type.
+- **The codes are Robinson's,** in a table on the page, not in `issues.yml`. `lint` has its rule's level, error or warning, as bpmnlint gives it; the codes `issues.yml` holds have one level each.
+- **bpmnlint's recommended rules, as bpmnlint 12 has them.** A later version may add a rule, and the cases change with it.
+
+**Considered:**
+- **The fixtures in Robinson's repository,** as D47 said. D48 put Eero's in the spec, so that both writers pin one place, and the same holds for Robinson's. D47's "published with its binding" now means here.
+- **The Workbench's edits as fixtures,** each an edit and the file it gives. A peer that edits workflows differently would have to implement the Workbench's operations to pass them.
+
+**What the peers must change:**
+- **Robinson:** check a change against the rules, and run the writer fixtures, when it has a binding.
+- **The Workbench:** run `fixtures/workflow-writer/` from the pin, in place of its own copies, once the pin has them.
+- **The other peers:** nothing.
+
 ## Open
 
 Each has an issue in Linear (P-RAT-14).

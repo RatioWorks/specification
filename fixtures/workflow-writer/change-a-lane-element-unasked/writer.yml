@@ -1,0 +1,7 @@
+operation: check-write
+description: A lane's element changed by a whole-file save, without the person choosing it, is refused.
+expect:
+  issues:
+    - code: lane-element-dropped
+      level: error
+      id: Lane_Office

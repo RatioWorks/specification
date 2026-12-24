@@ -1,0 +1,4 @@
+operation: check-write
+description: A writer makes a user task a service task under the same id, in the same lane, with the same flows.
+expect:
+  issues: []

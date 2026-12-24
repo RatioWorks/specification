@@ -1,0 +1,7 @@
+operation: check-write
+description: The person makes a lane stand for no element, and the writer says so (`lanes`), so it's kept.
+input:
+  lanes:
+    - Lane_Office
+expect:
+  issues: []

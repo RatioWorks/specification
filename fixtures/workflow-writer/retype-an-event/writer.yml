@@ -1,0 +1,4 @@
+operation: check-write
+description: A writer makes a message start event a timer start event under the same id.
+expect:
+  issues: []

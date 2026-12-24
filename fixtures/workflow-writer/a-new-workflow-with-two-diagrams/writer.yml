@@ -1,0 +1,6 @@
+operation: check-write
+description: A workflow has one process diagram, so a new file with two is refused.
+expect:
+  issues:
+    - code: one-diagram
+      level: error

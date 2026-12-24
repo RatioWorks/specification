@@ -1,0 +1,11 @@
+operation: check-write
+description: "A step that keeps its name and place under a new id has lost its id: links to it would break."
+expect:
+  issues:
+    - code: id-lost
+      level: error
+      id: Activity_Approve
+    - code: steps-removed
+      level: warning
+      refs:
+        - workflow/let-a-plot.Activity_Approve

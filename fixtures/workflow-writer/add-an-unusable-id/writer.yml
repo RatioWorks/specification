@@ -1,0 +1,6 @@
+operation: check-write
+description: "A new id must be one a reference can hold: no dot."
+expect:
+  issues:
+    - code: unusable-id
+      level: error
